@@ -23,6 +23,17 @@ function inlineMarkup(s: string): string {
     .replace(/\n/g, '<br/>');
 }
 
+/** A bare number in math delimiters, e.g. "$-21$" or "$3.5$". */
+const PLAIN_NUMBER = /^\s*[-\u2212]?\s*\d[\d,]*(?:\.\d+)?\s*$/;
+
+/**
+ * Renders a bare number as plain text (with a true minus sign) instead of KaTeX, so "$-21$" looks
+ * like the plain "21" beside it in an answer list or a sentence rather than switching font.
+ */
+function plainNumber(tex: string): string {
+  return escapeHtml(tex.replace(/\s+/g, '').replace(/^-/, '\u2212'));
+}
+
 function renderInline(text: string): string {
   const out: string[] = [];
   const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
@@ -32,6 +43,11 @@ function renderInline(text: string): string {
     out.push(inlineMarkup(text.slice(last, m.index)));
     const block = m[1] !== undefined;
     const tex = (block ? m[1] : m[2]) ?? '';
+    if (!block && PLAIN_NUMBER.test(tex)) {
+      out.push(plainNumber(tex));
+      last = m.index + m[0].length;
+      continue;
+    }
     try {
       // trust:false + no \href etc.: content is staff-authored but still treated as untrusted.
       out.push(
