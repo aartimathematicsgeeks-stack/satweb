@@ -15,7 +15,7 @@ export function deletionDate(from = new Date()): Date {
 
 /**
  * Right to erasure. Requests are recorded immediately (children are hidden at once via soft delete);
- * `processDue()` hard-deletes the data once the grace period has passed. It runs hourly via Vercel Cron
+ * `processDue()` hard-deletes the data once the grace period has passed. It runs daily via Vercel Cron
  * (`/api/cron/process-deletions`) and can also be invoked directly (ops scripts, tests).
  */
 export class DeletionService {

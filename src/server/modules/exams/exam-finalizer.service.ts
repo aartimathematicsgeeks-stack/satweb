@@ -29,7 +29,7 @@ export async function lockAttempt(tx: Tx, attemptId: string): Promise<void> {
 }
 
 /**
- * Finalises attempts exactly once. Manual submit, the exam-sweep cron (every minute) and lazy
+ * Finalises attempts exactly once. Manual submit, the exam-sweep cron (daily) and lazy
  * enforcement on read/write all funnel through finalize(), which:
  *   1. locks the attempt row (SELECT … FOR UPDATE),
  *   2. moves it out of IN_PROGRESS/PAUSED with a conditional update,

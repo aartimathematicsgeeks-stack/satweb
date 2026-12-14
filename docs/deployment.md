@@ -18,7 +18,11 @@ service below must be a new project or account made for SATPrep.
 | Google OAuth | Optional | A Web client ID and secret, for "Continue with Google". |
 | Google Tag Manager / GA4 | Optional | A new container and property for SATPrep. |
 
-Vercel Cron runs `exam-sweep` and `send-emails` every minute, which needs a Vercel Pro plan.
+Every Vercel Cron job runs once a day, so the project works on the Vercel Hobby plan (which allows
+daily crons only). Emails are normally sent right after the request that queues them; the daily
+`send-emails` run (18:00 UTC) delivers the rest, up to 50 per run. On a Pro plan you can set
+`exam-sweep` and `send-emails` back to every minute (`* * * * *`) and `process-deletions` to hourly
+(`0 * * * *`) in `vercel.json`.
 
 ## 2. Supabase settings
 
