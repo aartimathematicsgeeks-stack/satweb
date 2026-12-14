@@ -1,0 +1,38 @@
+node_modules/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+!.env.test
+src/server/db/generated/
+.DS_Store
+*.log
+playwright-report/
+test-results/
+supabase/.branches
+supabase/.temp
+.next/
+.next-*/
+.vercel
+*.pem
+tmp/
+
+# Agent worktrees
+.claude/worktrees/
+
+# Official sample papers (third-party copyright): kept locally for difficulty calibration only
+docs/research/sample-papers/**/*.pdf
+
+# Rendered marketing videos (generator: scripts/explainer-video/)
+marketing/videos/
+
+# Rendered YouTube library videos (manifest: scripts/youtube-library/)
+marketing/youtube/library/renders/
+
+# Website copies of the lesson videos (scripts/youtube-library/site-videos.ts); hosted on R2 in production
+/public/lesson-videos/

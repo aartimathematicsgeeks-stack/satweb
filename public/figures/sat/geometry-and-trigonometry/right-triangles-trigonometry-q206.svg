@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="Inter, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <polygon points="90,83.7 378,250 90,250" fill="none" stroke="#111827" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="79.5" y="76.5" font-size="14" fill="#111827" text-anchor="middle">A</text><text x="393.4" y="259.3" font-size="14" fill="#111827" text-anchor="middle">B</text><text x="76.1" y="262.9" font-size="14" fill="#111827" text-anchor="middle">C</text><polyline points="90,239 101,239 101,250" fill="none" stroke="#111827" stroke-width="1"/><text x="234" y="268.9" font-size="14" fill="#111827" text-anchor="middle">9</text><path d="M 338,250 A 40 40 0 0 1 343.4,230" fill="none" stroke="#111827" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="318.1" y="238.9" font-size="14" fill="#111827" text-anchor="middle">30°</text>
+  <text x="16" y="290" font-size="12" fill="#475569">Note: Figure not drawn to scale.</text>
+</svg>

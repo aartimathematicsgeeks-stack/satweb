@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="Inter, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <circle cx="150" cy="155" r="85" fill="none" stroke="#111827" stroke-width="2"/><line x1="178.9" y1="75.1" x2="400" y2="155" stroke="#111827" stroke-width="2" stroke-linecap="round"/><line x1="178.9" y1="234.9" x2="400" y2="155" stroke="#111827" stroke-width="2" stroke-linecap="round"/><circle cx="150" cy="155" r="3" fill="#111827"/><text x="136" y="159.9" font-size="14" fill="#111827" text-anchor="middle">O</text><text x="174.9" y="66" font-size="14" fill="#111827" text-anchor="middle">A</text><text x="174.9" y="255.8" font-size="14" fill="#111827" text-anchor="middle">B</text><text x="414" y="159.9" font-size="14" fill="#111827" text-anchor="middle">P</text><text x="294.3" y="106.5" font-size="14" fill="#111827" text-anchor="middle">2<tspan font-style="italic">x</tspan> + 3</text><text x="294.3" y="213.3" font-size="14" fill="#111827" text-anchor="middle">5<tspan font-style="italic">x</tspan> − 9</text>
+  <text x="16" y="290" font-size="12" fill="#475569">Note: Figure not drawn to scale.</text>
+</svg>

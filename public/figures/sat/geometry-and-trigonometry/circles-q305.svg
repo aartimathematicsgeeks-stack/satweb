@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="Inter, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <circle cx="240" cy="150" r="115" fill="none" stroke="#111827" stroke-width="2"/><polygon points="131.9,189.3 200.7,41.9 351.1,120.2 260,263.3" fill="none" stroke="#111827" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="118.8" y="199" font-size="14" fill="#111827" text-anchor="middle">A</text><text x="195.9" y="33.7" font-size="14" fill="#111827" text-anchor="middle">B</text><text x="364.6" y="121.5" font-size="14" fill="#111827" text-anchor="middle">C</text><text x="262.4" y="281.9" font-size="14" fill="#111827" text-anchor="middle">D</text><text x="181.5" y="178.6" font-size="14" fill="#111827" text-anchor="middle">(2<tspan font-style="italic">x</tspan> + 10)°</text><text x="300.9" y="138.6" font-size="14" fill="#111827" text-anchor="middle">(3<tspan font-style="italic">x</tspan> − 5)°</text>
+  <text x="16" y="290" font-size="12" fill="#475569">Note: Figure not drawn to scale.</text>
+</svg>

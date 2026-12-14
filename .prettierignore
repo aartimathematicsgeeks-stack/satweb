@@ -1,0 +1,15 @@
+node_modules
+dist
+src/server/db/generated
+prisma/migrations
+package-lock.json
+supabase
+test-results
+playwright-report
+.next
+.next-*
+next-env.d.ts
+docs/research
+tmp
+
+.claude/

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" font-family="Inter, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<line x1="72" y1="302" x2="72" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="101.54" y1="302" x2="101.54" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="131.08" y1="302" x2="131.08" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="160.62" y1="302" x2="160.62" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="190.15" y1="302" x2="190.15" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="219.69" y1="302" x2="219.69" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="249.23" y1="302" x2="249.23" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="278.77" y1="302" x2="278.77" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="308.31" y1="302" x2="308.31" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="337.85" y1="302" x2="337.85" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="367.38" y1="302" x2="367.38" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="396.92" y1="302" x2="396.92" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="426.46" y1="302" x2="426.46" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="456" y1="302" x2="456" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="302" x2="456" y2="302" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="264.57" x2="456" y2="264.57" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="227.14" x2="456" y2="227.14" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="189.71" x2="456" y2="189.71" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="152.29" x2="456" y2="152.29" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="114.86" x2="456" y2="114.86" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="77.43" x2="456" y2="77.43" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="40" x2="456" y2="40" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="72" y1="302" x2="464" y2="302" stroke="#111827" stroke-width="1"/>
+<line x1="72" y1="302" x2="72" y2="32" stroke="#111827" stroke-width="1"/>
+<polygon points="470,302 462,298 462,306" fill="#111827"/>
+<polygon points="72,26 68,34 76,34" fill="#111827"/>
+<line x1="72" y1="302" x2="72" y2="307" stroke="#94a3b8" stroke-width="1"/>
+<text x="72" y="320" font-size="12" fill="#111827" text-anchor="middle">0</text>
+<line x1="131.08" y1="302" x2="131.08" y2="307" stroke="#94a3b8" stroke-width="1"/>
+<text x="131.08" y="320" font-size="12" fill="#111827" text-anchor="middle">4</text>
+<line x1="190.15" y1="302" x2="190.15" y2="307" stroke="#94a3b8" stroke-width="1"/>
+<text x="190.15" y="320" font-size="12" fill="#111827" text-anchor="middle">8</text>
+<line x1="249.23" y1="302" x2="249.23" y2="307" stroke="#94a3b8" stroke-width="1"/>
+<text x="249.23" y="320" font-size="12" fill="#111827" text-anchor="middle">12</text>
+<line x1="308.31" y1="302" x2="308.31" y2="307" stroke="#94a3b8" stroke-width="1"/>
+<text x="308.31" y="320" font-size="12" fill="#111827" text-anchor="middle">16</text>
+<line x1="367.38" y1="302" x2="367.38" y2="307" stroke="#94a3b8" stroke-width="1"/>
+<text x="367.38" y="320" font-size="12" fill="#111827" text-anchor="middle">20</text>
+<line x1="426.46" y1="302" x2="426.46" y2="307" stroke="#94a3b8" stroke-width="1"/>
+<text x="426.46" y="320" font-size="12" fill="#111827" text-anchor="middle">24</text>
+<line x1="67" y1="302" x2="72" y2="302" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="306" font-size="12" fill="#111827" text-anchor="end">0</text>
+<line x1="67" y1="264.57" x2="72" y2="264.57" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="268.57" font-size="12" fill="#111827" text-anchor="end">10</text>
+<line x1="67" y1="227.14" x2="72" y2="227.14" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="231.14" font-size="12" fill="#111827" text-anchor="end">20</text>
+<line x1="67" y1="189.71" x2="72" y2="189.71" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="193.71" font-size="12" fill="#111827" text-anchor="end">30</text>
+<line x1="67" y1="152.29" x2="72" y2="152.29" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="156.29" font-size="12" fill="#111827" text-anchor="end">40</text>
+<line x1="67" y1="114.86" x2="72" y2="114.86" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="118.86" font-size="12" fill="#111827" text-anchor="end">50</text>
+<line x1="67" y1="77.43" x2="72" y2="77.43" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="81.43" font-size="12" fill="#111827" text-anchor="end">60</text>
+<line x1="67" y1="40" x2="72" y2="40" stroke="#94a3b8" stroke-width="1"/>
+<text x="64" y="44" font-size="12" fill="#111827" text-anchor="end">70</text>
+<text x="264" y="350" font-size="14" fill="#111827" text-anchor="middle">Number of rides</text>
+<text x="18" y="171" font-size="14" fill="#111827" text-anchor="middle" transform="rotate(-90 18 171)">Balance (dollars)</text>
+<text x="240" y="22" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">Transit Card Balance</text>
+<line x1="72" y1="77.43" x2="426.46" y2="302" stroke="#0e7490" stroke-width="2" stroke-linecap="round"/>
+<circle cx="72" cy="77.43" r="4" fill="#111827"/>
+<text x="80" y="71.43" font-size="14" fill="#111827" text-anchor="start">(0, 60)</text>
+<circle cx="219.69" cy="171" r="4" fill="#111827"/>
+<text x="227.69" y="163" font-size="14" fill="#111827" text-anchor="start">(10, 35)</text>
+</svg>
