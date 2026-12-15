@@ -413,8 +413,17 @@ export type AchievementCriterion = (typeof AchievementCriterion)[keyof typeof Ac
  */
 export const PRACTICE_MAX_QUESTIONS = 2000;
 export const LEARN_PRACTICE_QUESTIONS = 30;
-/** Questions in a lesson's "Check your understanding" part (the authored one plus more from its skill). */
-export const KNOWLEDGE_CHECK_QUESTIONS = 15;
+/**
+ * Questions in a lesson's "Check your understanding" part (the authored one plus more from its
+ * skill), by default. Admins can change it under Settings (SettingKey.KNOWLEDGE_CHECK_QUESTIONS).
+ */
+export const KNOWLEDGE_CHECK_QUESTIONS = 30;
+export const KNOWLEDGE_CHECK_LIMITS = { min: 1, max: 100 } as const;
+
+/** App settings the code reads (Admin → Settings). */
+export const SettingKey = {
+  KNOWLEDGE_CHECK_QUESTIONS: 'learn.knowledge_check_questions',
+} as const;
 
 /** Mastery threshold (0–1) at which a topic counts as "strong". Below WEAK it is "needs practice". */
 export const MASTERY_STRONG = 0.8;

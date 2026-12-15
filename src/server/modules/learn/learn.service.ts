@@ -1,5 +1,5 @@
 import { lessonVideo } from './lesson-videos';
-import { ActivityType, ErrorCode, type Difficulty } from '@/shared/constants';
+import { ActivityType, ErrorCode, SettingKey, type Difficulty } from '@/shared/constants';
 import { ProgressStatus } from '@/server/db/generated/enums';
 import type {
   AnswerRevealDto,
@@ -41,6 +41,7 @@ import {
   knowledgeCheckQuestionIds,
 } from './domain/knowledge-check';
 import { readSnapshot, snapshotQuestionIds, type LessonSnapshot } from './domain/lesson-snapshot';
+import type { AppSettingsService } from '@/server/settings/app-settings.service';
 
 const TX_OPTS = { maxWait: 10_000, timeout: 30_000 } as const;
 type LessonStatus = LessonDetailDto['progress']['status'];
@@ -65,6 +66,7 @@ export class LearnService {
     private readonly gamification: GamificationService,
     private readonly practice: PracticeService,
     private readonly exams: ExamCatalogService,
+    private readonly settings: AppSettingsService,
   ) {}
 
   private async servableLessons(chapterIds: string[]): Promise<LessonRow[]> {
@@ -503,7 +505,7 @@ export class LearnService {
 
   /**
    * More questions from the lesson's skill (or its chapter, for a lesson without one) for its
-   * "Check your understanding" part, up to KNOWLEDGE_CHECK_QUESTIONS in all. Deterministic, so the
+   * "Check your understanding" part, up to the admin setting (default KNOWLEDGE_CHECK_QUESTIONS) in all. Deterministic, so the
    * knowledge check accepts exactly the questions the lesson shows.
    */
   private async checkExtras(
@@ -520,6 +522,7 @@ export class LearnService {
       },
       select: { id: true, publishedVersion: { select: { difficulty: true } } },
     });
+    const total = await this.settings.number(SettingKey.KNOWLEDGE_CHECK_QUESTIONS);
     return knowledgeCheckExtras(
       knowledgeCheckQuestionIds(snapshot),
       rows.flatMap((r) =>
@@ -527,6 +530,7 @@ export class LearnService {
           ? [{ id: r.id, difficulty: r.publishedVersion.difficulty as Difficulty }]
           : [],
       ),
+      total,
     );
   }
 

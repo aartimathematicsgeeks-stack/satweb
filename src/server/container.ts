@@ -50,6 +50,7 @@ import { ReviewQueueService } from './modules/content/review/review-queue.servic
 import { InMemoryStorageProvider } from './modules/content/storage/in-memory-storage.provider';
 import type { StorageProvider } from './modules/content/storage/storage.provider';
 import { SupabaseStorageProvider } from './modules/content/storage/supabase-storage.provider';
+import { AppSettingsService } from './settings/app-settings.service';
 import { AssignmentsService } from './modules/assignments/assignments.service';
 import { ExamAttemptService } from './modules/exams/exam-attempt.service';
 import { ExamCatalogService } from './modules/exams/exam-catalog.service';
@@ -105,6 +106,9 @@ export class Container {
   }
   get audit(): AuditService {
     return this.once('audit', () => new AuditService(this.prisma));
+  }
+  get settings(): AppSettingsService {
+    return this.once('settings', () => new AppSettingsService(this.prisma));
   }
   get flags(): FeatureFlagsService {
     return this.once('flags', () => new FeatureFlagsService(this.prisma));
@@ -292,6 +296,7 @@ export class Container {
           this.gamification,
           this.practice,
           this.examCatalog,
+          this.settings,
         ),
     );
   }
@@ -539,7 +544,14 @@ export class Container {
     return this.once(
       'admin',
       () =>
-        new AdminService(this.prisma, this.audit, this.permissions, this.flags, this.supabaseAdmin),
+        new AdminService(
+          this.prisma,
+          this.audit,
+          this.permissions,
+          this.flags,
+          this.supabaseAdmin,
+          this.settings,
+        ),
     );
   }
 }

@@ -12,7 +12,9 @@ import {
   Page,
   PageHeader,
   Switch,
+  TextField,
 } from '@/components/ui';
+import { KNOWLEDGE_CHECK_LIMITS, KNOWLEDGE_CHECK_QUESTIONS, SettingKey } from '@/shared/constants';
 import { errorMessage } from '@/lib/api';
 import { FlashBanner, FormSection } from '../components/admin-ui';
 import { JsonView } from '../components/json-view';
@@ -50,10 +52,62 @@ export function parseJsonText(
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2) ?? 'null';
 
+const TYPED = new Set<string>(Object.values(SettingKey));
+
+/** How many questions a lesson's "Check your understanding" part shows. */
+function KnowledgeCheckSetting({
+  value,
+  onSuccess,
+}: {
+  value: number | null;
+  onSuccess: (m: string) => void;
+}) {
+  const current = value ?? KNOWLEDGE_CHECK_QUESTIONS;
+  const [text, setText] = useState(String(current));
+  const update = useUpdateAppSetting();
+  const n = Number(text);
+  const { min, max } = KNOWLEDGE_CHECK_LIMITS;
+  const valid = Number.isInteger(n) && n >= min && n <= max;
+  const dirty = valid && n !== current;
+  const save = async () => {
+    await update.mutateAsync({ key: SettingKey.KNOWLEDGE_CHECK_QUESTIONS, value: n });
+    onSuccess(`Lessons now show up to ${n} questions in their quick check.`);
+  };
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (dirty) void save();
+      }}
+    >
+      <div className="w-full max-w-xs">
+        <TextField
+          label="Questions in a lesson’s quick check"
+          type="number"
+          min={min}
+          max={max}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          error={valid ? undefined : `Enter a whole number from ${min} to ${max}.`}
+          hint={`The lesson’s own question plus more from its skill (fewer when the skill has fewer).${value === null ? ` Default ${KNOWLEDGE_CHECK_QUESTIONS}.` : ''}`}
+        />
+      </div>
+      <Button type="submit" size="sm" icon={Save} disabled={!dirty} loading={update.isPending}>
+        Save
+      </Button>
+      {update.error ? <Banner tone="danger">{errorMessage(update.error)}</Banner> : null}
+    </form>
+  );
+}
+
 export function SettingsScreen() {
   const flags = useFeatureFlags();
   const settings = useAppSettings();
   const { flash, success, error, clear } = useFlash();
+  const knowledgeCheck = settings.data?.find((s) => s.key === SettingKey.KNOWLEDGE_CHECK_QUESTIONS);
+  // Settings with their own fields above aren't repeated as raw JSON.
+  const other = settings.data?.filter((s) => !TYPED.has(s.key)) ?? [];
   return (
     <Page width="wide">
       <PageHeader
@@ -62,6 +116,22 @@ export function SettingsScreen() {
         subtitle="Feature flags and application settings. Changes apply immediately and are recorded in the audit log."
       />
       <FlashBanner flash={flash} onDismiss={clear} />
+      <FormSection
+        title="Learning"
+        description="How lessons behave for every student. Changes show within a minute."
+      >
+        {settings.error && !settings.data ? (
+          <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+        ) : settings.isLoading ? (
+          <LoadingState />
+        ) : (
+          <KnowledgeCheckSetting
+            key={knowledgeCheck?.updatedAt ?? 'default'}
+            value={typeof knowledgeCheck?.value === 'number' ? knowledgeCheck.value : null}
+            onSuccess={success}
+          />
+        )}
+      </FormSection>
       <FormSection title="Feature flags" description="Turn features on or off for everyone.">
         {flags.error && !flags.data ? (
           <ErrorState error={flags.error} onRetry={() => void flags.refetch()} />
@@ -85,11 +155,11 @@ export function SettingsScreen() {
           <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
         ) : settings.isLoading ? (
           <LoadingState />
-        ) : !settings.data?.length ? (
-          <EmptyState title="No app settings" />
+        ) : !other.length ? (
+          <EmptyState title="No other app settings" />
         ) : (
           <ul className="flex flex-col gap-4">
-            {settings.data.map((s) => (
+            {other.map((s) => (
               <SettingEditor key={`${s.key}-${s.updatedAt}`} setting={s} onSuccess={success} />
             ))}
           </ul>

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { RoleCode } from '@/shared/constants';
 import { createTestApp, type TestApp } from './harness';
 import { publishedLesson, studentFixture } from './fixtures';
 
@@ -152,11 +153,11 @@ describe('Learn: scope, lessons and progress', () => {
     expect(tp.attempted).toBe(1);
   });
 
-  it('fills the knowledge check up to 15 questions from the lesson skill', async () => {
+  it('fills the knowledge check up to 30 questions (an admin setting) from the lesson skill', async () => {
     const f = await studentFixture(t);
     const difficulties = ['EASY', 'MEDIUM', 'HARD', 'CHALLENGE'] as const;
     const pool = [];
-    for (let i = 0; i < 20; i++)
+    for (let i = 0; i < 40; i++)
       pool.push(
         (await t.factory.publishedQuestion(f.a.topic.id, { difficulty: difficulties[i % 4] }))
           .question,
@@ -185,11 +186,11 @@ describe('Learn: scope, lessons and progress', () => {
       questionId?: string;
       question: unknown;
     }[];
-    expect(blocks[0]!.text).toBe('Try these 15 test-style questions before you practice.');
+    expect(blocks[0]!.text).toBe('Try these 30 test-style questions before you practice.');
     const ids = blocks.filter((b) => b.type === 'question').map((b) => b.questionId!);
-    expect(ids).toHaveLength(15);
+    expect(ids).toHaveLength(30);
     expect(ids[0]).toBe(authored.id);
-    expect(new Set(ids).size).toBe(15);
+    expect(new Set(ids).size).toBe(30);
     expect(blocks.filter((b) => b.type === 'question').every((b) => b.question)).toBe(true);
     expect(ids).not.toContain(otherSkill.id);
     // Same lesson, same set.
@@ -210,6 +211,17 @@ describe('Learn: scope, lessons and progress', () => {
         body: { questionId: otherSkill.id, response: { type: 'SINGLE_CHOICE', optionKey: 'B' } },
       })
       .expect(404);
+
+    // An admin changes the size under Settings; bad values are refused.
+    const admin = await t.factory.staff([RoleCode.SUPER_ADMIN]);
+    const setting = '/api/v1/admin/settings/learn.knowledge_check_questions';
+    for (const value of [0, 101, 2.5, '10'])
+      await t.call('PATCH', setting, { token: admin.token, body: { value } }).expect(400);
+    await t.call('PATCH', setting, { token: admin.token, body: { value: 10 } }).expect(200);
+    const smaller = (await get()).body.sections[1].blocks.filter(
+      (b: { type: string }) => b.type === 'question',
+    );
+    expect(smaller).toHaveLength(10);
   });
 
   it('records section progress idempotently and completes the lesson once', async () => {

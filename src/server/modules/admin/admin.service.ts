@@ -28,6 +28,7 @@ import { Errors } from '@/server/http/errors';
 import { orderBy, pageArgs, paginated } from '@/server/http/pagination';
 import { Prisma, PrismaService } from '@/server/db/prisma';
 import { SupabaseAdminService } from '../auth/supabase-admin.service';
+import { settingProblem, type AppSettingsService } from '@/server/settings/app-settings.service';
 
 const USER_INCLUDE = {
   roles: { include: { role: { select: { code: true } } } },
@@ -77,6 +78,7 @@ export class AdminService {
     private readonly permissions: PermissionService,
     private readonly flags: FeatureFlagsService,
     private readonly supabase: SupabaseAdminService,
+    private readonly settings: AppSettingsService,
   ) {}
 
   // ---------------------------------------------------------------- stats
@@ -350,12 +352,15 @@ export class AdminService {
   ): Promise<AppSettingDto> {
     if (!/^[a-z0-9][a-z0-9._-]{0,99}$/i.test(key)) throw Errors.validation('Invalid setting key');
     if (value === undefined) throw Errors.validation('A value is required');
+    const problem = settingProblem(key, value);
+    if (problem) throw Errors.validation(problem);
     const json = value === null ? Prisma.JsonNull : (value as Prisma.InputJsonValue);
     const s = await this.prisma.appSetting.upsert({
       where: { key },
       create: { key, value: json },
       update: { value: json },
     });
+    this.settings.invalidate();
     await this.audit.record(principal, {
       action: 'admin.setting_update',
       entityType: 'APP_SETTING',
