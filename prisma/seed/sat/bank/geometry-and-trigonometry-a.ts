@@ -764,7 +764,7 @@ export const BANK: SatBank = {
           {
             value: 157.5,
             type: 'METHOD',
-            why: 'You used $8 \\cdot 180 = 1{,}440$ for the angle sum. The formula is $(n - 2) \\cdot 180$.',
+            why: 'You used $(8 - 1) \\cdot 180 = 1{,}260$ for the angle sum, then divided by 8. The formula is $(n - 2) \\cdot 180$.',
           },
         ],
         figure: {
@@ -929,7 +929,7 @@ export const BANK: SatBank = {
           {
             value: 300,
             type: 'CALCULATION',
-            why: "You multiplied the legs $15 \\cdot 20$ but forgot that a triangle\\'s area is half of that.",
+            why: "You multiplied the legs $15 \\cdot 20$ but forgot that a triangle's area is half of that.",
           },
           {
             value: 6,
@@ -958,7 +958,7 @@ export const BANK: SatBank = {
           },
           '3': {
             type: 'CONCEPT',
-            why: 'You halved $60$, as if the distance were opposite the $30^\\circ$ angle. The height $60$ is the side opposite $30^\\circ$.',
+            why: 'You halved $60$, as if $60$ were the hypotenuse. The height $60$ is the short leg, opposite $30^\\circ$, so the distance is $60\\sqrt{3}$.',
           },
         },
         figure: {
@@ -1038,7 +1038,7 @@ export const BANK: SatBank = {
           },
           '1': {
             type: 'MISREAD',
-            why: "$7$ feet is the vertical rise of the ramp. The question asks for the ramp\\'s length.",
+            why: "$7$ feet is the vertical rise of the ramp. The question asks for the ramp's length.",
           },
           '3': {
             type: 'CONCEPT',
@@ -1407,7 +1407,7 @@ export const BANK: SatBank = {
           },
           '3': {
             type: 'METHOD',
-            why: 'You found $\\frac{1}{2}$ of base times height but forgot the $\\frac{1}{2}$, doubling the area.',
+            why: 'You multiplied base times height, $6\\sqrt{3} \\cdot 9$, but forgot the $\\frac{1}{2}$ in the triangle area, doubling it.',
           },
         },
         figure: {

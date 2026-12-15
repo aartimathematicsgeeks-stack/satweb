@@ -10,12 +10,12 @@
 // ---------------------------------------------------------------------------
 export const DEFAULT_BRAND = {
   productName: 'SATGenius',
-  companyName: 'Mathematics Geeks',
+  companyName: 'Mathematics Geek',
   tagline: 'Your SAT. Your strategy. Your score.',
   supportEmail: 'hello@satprep.app',
   youtubeUrl: '',
 } as const;
-/** The Mathematics Geeks main site; this app is its SAT subdomain. */
+/** The Mathematics Geek main site; this app is its SAT subdomain. */
 export const MAIN_SITE_URL = 'https://www.mathematicsgeek.com';
 export type BrandConfig = {
   productName: string;

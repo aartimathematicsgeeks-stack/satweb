@@ -350,13 +350,13 @@ export const BANK: SatBank = {
         id: 'q112',
         difficulty: 'HARD',
         passage:
-          'While researching a topic, a student has taken the following notes:\n• Traditionally, archaeologists mapped sites in dense forest by walking the ground and clearing vegetation.\n• Mapping a few square kilometers this way could take years.\n• Lidar is a remote-sensing method in which aircraft fire laser pulses at the ground.\n• Some pulses pass through gaps in the forest canopy, revealing the ground beneath.\n• In 2018, a lidar survey mapped more than 2,100 square kilometers of forest in Guatemala, revealing thousands of previously unknown Maya structures.',
+          'While researching a topic, a student has taken the following notes:\n• Traditionally, archaeologists mapped sites in dense forest by walking the ground and clearing vegetation.\n• Mapping a few square kilometers this way could take years.\n• Lidar is a remote-sensing method in which aircraft fire laser pulses at the ground.\n• Some pulses pass through gaps in the forest canopy, revealing the ground beneath.\n• In 2018, researchers reported that a lidar survey had mapped more than 2,100 square kilometers of forest in Guatemala, revealing thousands of previously unknown Maya structures.',
         stem: 'The student wants to emphasize an advantage of lidar over traditional mapping methods. Which choice most effectively uses relevant information from the notes to accomplish this goal?',
         choices: [
           'Lidar is a remote-sensing method in which laser pulses fired from aircraft pass through gaps in the forest canopy to reveal the ground beneath.',
-          'In 2018, a lidar survey mapped more than 2,100 square kilometers of forest in Guatemala, revealing thousands of previously unknown Maya structures.',
+          'In 2018, researchers reported that a lidar survey had mapped more than 2,100 square kilometers of forest in Guatemala, revealing thousands of previously unknown Maya structures.',
           'Traditionally, archaeologists mapping sites in dense forest walked the ground and cleared vegetation, a process that could take years.',
-          'Whereas mapping a few square kilometers of dense forest on foot could take years, a lidar survey in 2018 mapped more than 2,100 square kilometers of forest in Guatemala.',
+          'Whereas mapping a few square kilometers of dense forest on foot could take years, a lidar survey reported in 2018 mapped more than 2,100 square kilometers of forest in Guatemala.',
         ],
         correct: 3,
         explanation:

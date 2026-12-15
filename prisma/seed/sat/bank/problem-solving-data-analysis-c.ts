@@ -769,7 +769,7 @@ export const BANK: SatBank = {
         choices: ['0.035', '0.065', '0.65', '0.965'],
         correct: 3,
         explanation:
-          'A battery is either defective or not, so the two probabilities add to 1: $1 - 0.035 = 0.965$.\n\n“0.065” and “0.65” come from subtracting with the decimal places misaligned. “0.035” is the probability of the event itself, not its complement.',
+          'A battery is either defective or not, so the two probabilities add to 1: $1 - 0.035 = 0.965$.\n\n“0.065” subtracts 0.035 from 0.1 instead of 1, and “0.65” subtracts 0.35 instead of 0.035. “0.035” is the probability of the event itself, not its complement.',
         hint: 'The probability of an event and the probability of its complement add to 1.',
         traps: {
           0: {
@@ -778,7 +778,7 @@ export const BANK: SatBank = {
           },
           1: {
             type: 'CALCULATION',
-            why: 'You subtracted as if 0.035 were 0.935. Line up the decimals: $1.000 - 0.035 = 0.965$.',
+            why: 'You subtracted 0.035 from 0.1 instead of from 1. Line up the decimals: $1.000 - 0.035 = 0.965$.',
           },
           2: {
             type: 'CALCULATION',
@@ -1115,7 +1115,7 @@ export const BANK: SatBank = {
       {
         id: 'q306',
         difficulty: 'MEDIUM',
-        stem: 'A cereal company surveyed members of its customer rewards program, and 72% of the members who responded said they prefer the company\'s cereal to all other brands. An advertisement then claimed, "72% of shoppers prefer our cereal." Why is this claim not supported by the survey?',
+        stem: 'A cereal company surveyed members of its customer rewards program online, and 72% of the members who responded said they prefer the company\'s cereal to all other brands. An advertisement then claimed, "72% of shoppers prefer our cereal." Why is this claim not supported by the survey?',
         choices: [
           'The company should have asked the question in person instead of online.',
           'The survey did not have enough respondents to calculate a percent.',

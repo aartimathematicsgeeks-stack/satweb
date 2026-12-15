@@ -28,7 +28,7 @@ test.describe('Public website @mobile', () => {
       await page.goto(path);
       await expect(page.getByText(/^Effective /).first()).toBeVisible();
       await expect(page.getByRole('link', { name: 'hello@satprep.app' }).first()).toBeVisible();
-      await expect(page.getByText(/Mathematics Geeks/).first()).toBeVisible();
+      await expect(page.getByText(/Mathematics Geek/).first()).toBeVisible();
       await expect(page.getByText(/draft/i)).toHaveCount(0);
     }
   });

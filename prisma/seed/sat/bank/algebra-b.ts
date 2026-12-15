@@ -57,7 +57,7 @@ export const BANK: SatBank = {
         choices: ['8', '3', '24', '48'],
         correct: 2,
         explanation:
-          'Subtract $2x$: $2x - 7 = 9$. Add 7: $2x = 16$, so $x = 8$ and $3x = 24$.\n"8" is $x$, not $3x$. "3" comes from subtracting 7 instead of adding it ($2x = 2$, so $x = 1$). "48" triples $2x = 16$ twice over: $3 \\cdot 16$.',
+          'Subtract $2x$: $2x - 7 = 9$. Add 7: $2x = 16$, so $x = 8$ and $3x = 24$.\n"8" is $x$, not $3x$. "3" comes from subtracting 7 instead of adding it ($2x = 2$, so $x = 1$). "48" multiplies $2x = 16$ by 3, which gives $6x$, not $3x$.',
         hint: 'Find $x$ first, then multiply by 3.',
         traps: {
           0: {
@@ -719,7 +719,7 @@ export const BANK: SatBank = {
         stem: 'The graph shows the total cost, in dollars, of a membership at Gym A and at Gym B for up to 8 months. Gym A charges a one-time joining fee plus a monthly fee, and Gym B charges only a monthly fee. Which statement is supported by the graph?',
         figure: {
           file: 'systems-of-linear-equations-q203.svg',
-          alt: 'Graph titled Gym Membership Costs. Horizontal axis: months, 0 to 8. Vertical axis: total cost in dollars, 0 to 300. Gym A, dashed, goes from (0, 60) to (8, 220). Gym B goes from (0, 0) to (8, 280). The lines cross at (4, 140).',
+          alt: 'Graph titled Gym Membership Costs. Horizontal axis: months, 0 to 8. Vertical axis: total cost in dollars, 0 to 300. Gym A, dashed, goes from (0, 60) to (8, 220). Gym B goes from (0, 0) to (8, 280). The lines cross at the marked point (4, 140).',
         },
         choices: [
           'Gym A costs less than Gym B for memberships shorter than 4 months.',

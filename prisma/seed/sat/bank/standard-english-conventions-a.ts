@@ -225,7 +225,7 @@ export const BANK: SatBank = {
         id: 'q109',
         difficulty: 'MEDIUM',
         passage:
-          'Archivists restoring a 1962 concert recording from Accra, Ghana, could not identify several of the performers until they found an unexpected source. The ______ now ninety-one years old, recognized his own solo within seconds and named every musician on the stage.',
+          'Archivists restoring a 1962 concert recording from Accra, Ghana, could not identify several of the performers until they found an unexpected source. Veteran ______ now ninety-one years old, recognized his own solo within seconds and named every musician on the stage.',
         stem: STEM,
         choices: [
           'trumpeter, Kofi Mensah,',
@@ -235,12 +235,12 @@ export const BANK: SatBank = {
         ],
         correct: 1,
         explanation:
-          'In "The trumpeter Kofi Mensah," the name is essential: "The trumpeter" by itself does not tell you which trumpeter, so the name is not set off with commas. The phrase "now ninety-one years old" is extra information, so it must be set off by a pair of commas, the second of which already appears after "old." That means a comma is needed after "Mensah": "trumpeter Kofi Mensah," is correct. "trumpeter, Kofi Mensah," treats the name as removable extra information. "trumpeter, Kofi Mensah" does the same and also fails to open the phrase about his age. "trumpeter Kofi Mensah" leaves the age phrase with a closing comma but no opening one.',
-        hint: 'Would "The trumpeter" alone tell you who is meant? Then check the phrase that ends with "old,": where does it begin?',
+          'In "Veteran trumpeter Kofi Mensah," the words "Veteran trumpeter" work as a title in front of the name, like "Professor" or "Captain," so no comma separates them from the name; "Veteran trumpeter" cannot stand alone as the subject, so the name is not removable information. The phrase "now ninety-one years old" is extra information, so it must be set off by a pair of commas, the second of which already appears after "old." That means a comma is needed after "Mensah": "trumpeter Kofi Mensah," is correct. "trumpeter, Kofi Mensah," treats the name as removable extra information, splitting the title from the name it belongs to. "trumpeter, Kofi Mensah" does the same and also fails to open the phrase about his age. "trumpeter Kofi Mensah" leaves the age phrase with a closing comma but no opening one.',
+        hint: 'Could "Veteran trumpeter" stand alone as the subject without the name? Then check the phrase that ends with "old,": where does it begin?',
         traps: {
           0: {
             type: 'CONCEPT',
-            why: 'Commas around the name treat it as optional, but "The trumpeter" alone does not identify the person; the name is essential.',
+            why: 'Commas around the name treat it as optional, but "Veteran trumpeter" is a title that leads straight into the name; it takes no comma.',
           },
           2: {
             type: 'CONCEPT',

@@ -271,7 +271,7 @@ export const BANK: SatBank = {
         choices: ['$216 - 288\\pi$', '$216 - 27\\pi$', '$216 - 36\\pi$', '$36\\pi$'],
         correct: 2,
         explanation:
-          'The cube\\\'s edge is $\\sqrt[3]{216} = 6$, so the sphere\\\'s diameter is $6$ and its radius is $3$.\nSphere volume $= \\frac{4}{3}\\pi(3)^3 = 36\\pi$.\nSpace outside the sphere $= 216 - 36\\pi$ cubic inches.\n"$216 - 288\\pi$" uses radius $6$ (and is negative, which is impossible), and "$36\\pi$" is only the sphere.',
+          'The cube\'s edge is $\\sqrt[3]{216} = 6$, so the sphere\'s diameter is $6$ and its radius is $3$.\nSphere volume $= \\frac{4}{3}\\pi(3)^3 = 36\\pi$.\nSpace outside the sphere $= 216 - 36\\pi$ cubic inches.\n"$216 - 288\\pi$" uses radius $6$ (and is negative, which is impossible), and "$36\\pi$" is only the sphere.',
         hint: 'How is the diameter of the sphere related to the edge of the cube?',
         traps: {
           '0': {
@@ -299,16 +299,16 @@ export const BANK: SatBank = {
         choices: ['$96\\pi$', '$\\frac{416}{3}\\pi$', '$128\\pi$', '$\\frac{256}{3}\\pi$'],
         correct: 1,
         explanation:
-          'Full cone: $\\frac{1}{3}\\pi(6)^2(12) = 144\\pi$.\nThe removed cone has height $12 - 8 = 4$, which is $\\frac{1}{3}$ of the full height, so its radius is $\\frac{1}{3}(6) = 2$.\nRemoved cone: $\\frac{1}{3}\\pi(2)^2(4) = \\frac{16}{3}\\pi$.\nRemaining: $144\\pi - \\frac{16}{3}\\pi = \\frac{432 - 16}{3}\\pi = \\frac{416}{3}\\pi$.\n"$128\\pi$" removes one third of the volume, but a cone scaled by $\\frac{1}{3}$ has $\\left(\\frac{1}{3}\\right)^3 = \\frac{1}{27}$ of the volume.',
+          'Full cone: $\\frac{1}{3}\\pi(6)^2(12) = 144\\pi$.\nThe removed cone has height $12 - 8 = 4$, which is $\\frac{1}{3}$ of the full height, so its radius is $\\frac{1}{3}(6) = 2$.\nRemoved cone: $\\frac{1}{3}\\pi(2)^2(4) = \\frac{16}{3}\\pi$.\nRemaining: $144\\pi - \\frac{16}{3}\\pi = \\frac{432 - 16}{3}\\pi = \\frac{416}{3}\\pi$.\n"$96\\pi$" removes one third of the volume, but a cone scaled by $\\frac{1}{3}$ has $\\left(\\frac{1}{3}\\right)^3 = \\frac{1}{27}$ of the volume. "$128\\pi$" leaves the $\\frac{1}{3}$ out of the small cone\'s volume.',
         hint: 'The removed top is a smaller cone similar to the original. Find its radius from the ratio of heights.',
         traps: {
           '0': {
-            type: 'METHOD',
-            why: 'You found a cone of height $8$ with radius $6$. The remaining solid is not a cone; subtract the small top cone from the big one.',
+            type: 'CONCEPT',
+            why: 'You removed one third of the volume because the top is one third of the height. Volume scales by $(\\frac{1}{3})^3 = \\frac{1}{27}$, so only $\\frac{16}{3}\\pi$ is removed.',
           },
           '2': {
-            type: 'CONCEPT',
-            why: 'You assumed the removed cone is $\\frac{1}{3}$ of the volume because it is $\\frac{1}{3}$ of the height. Volume scales by $(\\frac{1}{3})^3$.',
+            type: 'CALCULATION',
+            why: 'You subtracted $\\pi(2)^2(4) = 16\\pi$ for the small cone, leaving out the $\\frac{1}{3}$. The small cone holds $\\frac{16}{3}\\pi$.',
           },
           '3': {
             type: 'METHOD',
@@ -429,9 +429,9 @@ export const BANK: SatBank = {
             why: 'You found the measure of angle $ACD$, $5(20) = 100$. The question asks for $x$.',
           },
           {
-            value: 8,
+            value: 40,
             type: 'CALCULATION',
-            why: 'You subtracted the $40$ the wrong way or mixed terms. From $5x = 3x + 40$, you get $2x = 40$.',
+            why: 'You reached $2x = 40$ and stopped. Divide both sides by $2$ to get $x = 20$.',
           },
         ],
         figure: {
@@ -607,7 +607,7 @@ export const BANK: SatBank = {
       {
         id: 'q209',
         difficulty: 'MEDIUM',
-        stem: "At the same time of day, a vertical pole $6$ feet tall casts a shadow $4$ feet long, and a vertical tree casts a shadow $18$ feet long. The sun\\'s rays make the same angle with the ground in both cases, so the two triangles shown are similar. What is the height $h$ of the tree, in feet?",
+        stem: "At the same time of day, a vertical pole $6$ feet tall casts a shadow $4$ feet long, and a vertical tree casts a shadow $18$ feet long. The sun's rays make the same angle with the ground in both cases, so the two triangles shown are similar. What is the height $h$ of the tree, in feet?",
         spr: {
           value: 27,
           display: '27',
@@ -815,7 +815,7 @@ export const BANK: SatBank = {
         choices: ['$0.64$', '$0.8$', '$0.36$', '$0.6$'],
         correct: 2,
         explanation:
-          'The acute angles of a right triangle add to $90^\\circ$, so $y = 90 - x$.\nThe side adjacent to $x^\\circ$ is the side opposite $y^\\circ$, so $\\sin(y^\\circ) = \\cos(x^\\circ) = 0.36$.\n"$0.8$" would be $\\sin(x^\\circ)$, not $\\sin(y^\\circ)$.',
+          'The acute angles of a right triangle add to $90^\\circ$, so $y = 90 - x$.\nThe side adjacent to $x^\\circ$ is the side opposite $y^\\circ$, so $\\sin(y^\\circ) = \\cos(x^\\circ) = 0.36$.\n"$0.8$" is $\\sqrt{1 - 0.36}$, which treats $0.36$ as $\\cos^2$; it is not the sine of either angle.',
         hint: 'How are $x$ and $y$ related, and how does that connect sine and cosine?',
         traps: {
           '0': {
@@ -824,7 +824,7 @@ export const BANK: SatBank = {
           },
           '1': {
             type: 'METHOD',
-            why: 'You used $\\sin^2 + \\cos^2 = 1$ for the same angle. Here the angles are different and complementary, so $\\sin y = \\cos x$.',
+            why: 'You computed $\\sqrt{1 - 0.36}$, as if $0.36$ were $\\cos^2 x$. The angles are complementary, so $\\sin y = \\cos x = 0.36$ exactly.',
           },
           '3': {
             type: 'CALCULATION',
@@ -1355,7 +1355,7 @@ export const BANK: SatBank = {
           },
           '3': {
             type: 'CALCULATION',
-            why: 'You divided the radius by the arc length. Use $\\theta = \\frac{s}{r} = \\frac{6\\pi}{8}$.',
+            why: 'You divided $8$ by $6$ instead of $6$ by $8$. Use $\\theta = \\frac{s}{r} = \\frac{6\\pi}{8} = \\frac{3\\pi}{4}$.',
           },
         },
       },
@@ -1430,8 +1430,8 @@ export const BANK: SatBank = {
             why: 'You added $PA$ and $PB$. The question asks for the length of one tangent segment.',
           },
           '3': {
-            type: 'METHOD',
-            why: 'You added the expressions and set them equal to something. Two tangent segments from one point are equal: $2x + 3 = 5x - 9$.',
+            type: 'CALCULATION',
+            why: 'You found $x = 4$ but computed $4 + 3$, dropping the coefficient $2$. Substitute carefully: $PA = 2(4) + 3 = 11$.',
           },
         },
         figure: {

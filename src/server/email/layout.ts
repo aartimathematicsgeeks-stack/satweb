@@ -8,7 +8,7 @@
 
 import { DEFAULT_BRAND } from '@/shared/constants';
 
-/** The app's palette: cyan primary, ink text on cool gray paper (Mathematics Geeks palette). */
+/** The app's palette: cyan primary, ink text on cool gray paper (Mathematics Geek palette). */
 export const COLORS = {
   page: '#F9FAFB',
   card: '#FFFFFF',

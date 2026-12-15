@@ -1256,17 +1256,17 @@ export const BANK: SatBank = {
       {
         id: 'q210',
         difficulty: 'HARD',
-        passage: `In eighteenth-century Britain, most novels were published anonymously, and many readers assumed that the authors of popular novels were men. By studying letters, publishers' account books, and other records, scholars have since identified the authors of many novels from the period. Among the novels from the 1780s whose authors are now known, more than half were written by women. Because anonymous publication kept authors' identities hidden from readers, this finding suggests that ______`,
+        passage: `In eighteenth-century Britain, most novels were published anonymously, and for a long time histories of the English novel focused mainly on a handful of famous male novelists of the period. By studying letters, publishers' account books, and other records, scholars have since identified the authors of many novels from the period. Among the novels from the 1780s whose authors are now known, more than half were written by women. This finding suggests that ______`,
         stem: 'Which choice most logically completes the text?',
         choices: [
           'women wrote more than half of all books of every kind published in Britain during the 1780s.',
           'women novelists of the 1780s preferred to publish anonymously more than men novelists did.',
-          'readers’ assumptions about who was writing novels in the 1780s may not have matched who was actually writing them.',
+          'the traditional picture of who was writing novels in the 1780s may not have matched who was actually writing them.',
           'eighteenth-century readers were not interested in knowing who had written the novels they read, as long as the stories entertained them.',
         ],
         correct: 2,
-        explanation: `Readers often assumed popular novelists were men, but among identified novels from the 1780s, more than half were by women. Since anonymity hid the authors, readers' beliefs could easily differ from reality. That supports "readers' assumptions about who was writing novels in the 1780s may not have matched who was actually writing them."\n\n"women wrote more than half of all books of every kind" overreaches twice: the finding covers only novels, and only those whose authors are now known. Most novels were anonymous, so the text gives no basis for saying women preferred anonymity more than men did. Readers' assumptions about authors suggest they did care who wrote the books.`,
-        hint: 'Compare what readers assumed with what scholars later found. Be careful how far the finding extends.',
+        explanation: `Histories of the novel long focused on a few famous male novelists, but among identified novels from the 1780s, more than half were by women. Because most novels were anonymous, the traditional picture could easily differ from reality. That supports "the traditional picture of who was writing novels in the 1780s may not have matched who was actually writing them."\n\n"women wrote more than half of all books of every kind" overreaches twice: the finding covers only novels, and only those whose authors are now known. Most novels were anonymous, so the text gives no basis for saying women preferred anonymity more than men did. The text says nothing about whether readers cared who wrote the books.`,
+        hint: 'Compare the traditional focus of literary history with what scholars later found. Be careful how far the finding extends.',
         traps: {
           0: {
             type: 'TRAP',
@@ -1278,7 +1278,7 @@ export const BANK: SatBank = {
           },
           3: {
             type: 'TRAP',
-            why: 'Readers made assumptions about authors, which suggests they did care. Nothing supports this claim.',
+            why: 'The text never describes what readers wanted to know. Anonymous publication alone does not show that readers did not care.',
           },
         },
       },

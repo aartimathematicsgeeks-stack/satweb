@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" font-family="Inter, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <path d="M 240,170 L 357.5,127.2 A 125 125 0 0 0 235.6,45.1 Z" fill="#0e7490" fill-opacity="0.22" stroke="none"/>
+  <circle cx="240" cy="170" r="125" fill="none" stroke="#111827" stroke-width="2"/>
+  <line x1="240.0" y1="170.0" x2="357.5" y2="127.2" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+  <line x1="240.0" y1="170.0" x2="235.6" y2="45.1" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="240.0" cy="170.0" r="3" fill="#111827"/>
+  <text x="232.0" y="190.0" font-size="14" fill="#111827" text-anchor="end">O</text>
+  <text x="369.5" y="131.2" font-size="14" fill="#111827" text-anchor="start">A</text>
+  <text x="235.6" y="35.1" font-size="14" fill="#111827" text-anchor="middle">B</text>
+  <path d="M 264.4,161.1 A 26 26 0 0 0 239.1,144.0" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="264.6" y="133.5" font-size="13" fill="#111827" text-anchor="middle">72°</text>
+  <text x="302.7" y="168.6" font-size="14" fill="#111827" text-anchor="middle">10</text>
+</svg>

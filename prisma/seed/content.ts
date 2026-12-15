@@ -6,9 +6,11 @@
  *   with the production answer evaluator before it is written.
  * - Reading and Writing items store their short text at the top of the stem, followed by a "---"
  *   divider line and the question (see splitPassageStem): the question view shows them side by side.
- * - INSERT-ONLY and idempotent: questions are keyed by externalId
- *   (`seed:sat:<section>:<domain>:<skill>:<id>`) and lessons by (chapterId, title). Existing rows are
- *   never changed (published content is immutable; edit it in the admin instead). Safe to run
+ * - Idempotent: questions are keyed by externalId (`seed:sat:<section>:<domain>:<skill>:<id>`) and
+ *   lessons by (chapterId, title). Published versions are never changed in place: when the seed
+ *   text of a question differs from its live version (a content correction), a NEW published version
+ *   is added and past attempts keep the version they saw. Questions touched in the admin (any
+ *   version or draft written by a person) are left alone. Lessons are insert-only. Safe to run
  *   against production (see scripts/sync-content.ts).
  */
 import type { LessonSectionKind } from '@/shared/constants';
@@ -25,7 +27,12 @@ import { PASSAGE_SEPARATOR } from '../../src/features/content/math-markup';
 import { Prisma, type PrismaClient } from '../../src/server/db/generated/client';
 import type { QuestionTrap } from '../../src/shared/mistakes';
 import { evaluateAnswer } from '../../src/server/modules/questions/domain/answer-evaluator';
-import { createQuestionRecord } from '../../src/server/modules/questions/domain/question-writer';
+import {
+  contentHashOf,
+  createQuestionRecord,
+  versionChildren,
+  versionScalars,
+} from '../../src/server/modules/questions/domain/question-writer';
 import { SAT_LEVEL } from './academics';
 import { SAT_CONTENT } from './sat';
 import type { SatDomain, SatItem, SatLesson, SatSectionCode, SatSkill } from './sat/types';
@@ -71,7 +78,13 @@ export function satQuestionInput(
   const base = {
     format: item.figure ? 'DIAGRAM' : 'TEXT',
     assets: item.figure
-      ? [{ url: `/figures/sat/${domain.slug}/${item.figure.file}`, alt: item.figure.alt.trim(), role: 'STEM' }]
+      ? [
+          {
+            url: `/figures/sat/${domain.slug}/${item.figure.file}`,
+            alt: item.figure.alt.trim(),
+            role: 'STEM',
+          },
+        ]
       : [],
     topicId,
     difficulty: item.difficulty,
@@ -96,7 +109,10 @@ export function satQuestionInput(
         ...base,
         type: 'SINGLE_CHOICE',
         options: (item.choices ?? []).map((label, i) => ({ key: KEYS[i]!, label })),
-        answerKey: { type: 'SINGLE_CHOICE', correct: item.correct === undefined ? undefined : KEYS[item.correct] },
+        answerKey: {
+          type: 'SINGLE_CHOICE',
+          correct: item.correct === undefined ? undefined : KEYS[item.correct],
+        },
       };
   const parsed = createQuestionSchema.safeParse(raw);
   if (!parsed.success) throw new Error(`${where}: invalid question: ${parsed.error.message}`);
@@ -212,7 +228,13 @@ async function seedLesson(
             blocks: sec.blocks as Prisma.InputJsonValue,
           },
         });
-        snapshotSections.push({ id: row.id, kind: sec.kind, title: sec.title, order: i, blocks: sec.blocks });
+        snapshotSections.push({
+          id: row.id,
+          kind: sec.kind,
+          title: sec.title,
+          order: i,
+          blocks: sec.blocks,
+        });
       }
       await tx.lesson.update({
         where: { id: lesson.id },
@@ -237,8 +259,76 @@ export function satTraps(item: SatItem): QuestionTrap[] | null {
   const traps: QuestionTrap[] = [];
   for (const [i, t] of Object.entries(item.traps ?? {}))
     if (t) traps.push({ key: KEYS[Number(i)], type: t.type, why: t.why.trim() });
-  for (const t of item.sprTraps ?? []) traps.push({ value: t.value, type: t.type, why: t.why.trim() });
+  for (const t of item.sprTraps ?? [])
+    traps.push({ value: t.value, type: t.type, why: t.why.trim() });
   return traps.length ? traps : null;
+}
+
+const LIVE_VERSION_SELECT = {
+  id: true,
+  version: true,
+  createdById: true,
+  type: true,
+  format: true,
+  difficulty: true,
+  stem: true,
+  answerKey: true,
+  explanation: true,
+  hint: true,
+  traps: true,
+  options: { select: { key: true, label: true }, orderBy: { order: 'asc' } },
+  assets: { select: { url: true, alt: true }, orderBy: { order: 'asc' } },
+} satisfies Prisma.QuestionVersionSelect;
+
+type LiveVersion = Prisma.QuestionVersionGetPayload<{ select: typeof LIVE_VERSION_SELECT }>;
+
+/** Canonical JSON of the parts of a version a seed correction can change. */
+function versionFingerprint(v: {
+  type: string;
+  format: string;
+  difficulty: string;
+  stem: string;
+  answerKey: unknown;
+  explanation: string;
+  hint: string | null;
+  traps: unknown;
+  options: { key: string; label: string }[];
+  assets: { url: string; alt: string }[];
+}): string {
+  const key = v.answerKey as Record<string, unknown>;
+  return JSON.stringify([
+    v.type,
+    v.format,
+    v.difficulty,
+    v.stem,
+    key.type,
+    key.correct ?? null,
+    key.value ?? null,
+    key.tolerance ?? 0,
+    v.explanation,
+    v.hint ?? null,
+    Array.isArray(v.traps)
+      ? (v.traps as QuestionTrap[]).map((t) => [t.key ?? null, t.value ?? null, t.type, t.why])
+      : null,
+    v.options.map((o) => [o.key, o.label]),
+    v.assets.map((a) => [a.url, a.alt]),
+  ]);
+}
+
+/** True when the seed content of an item differs from the live version of its question. */
+export function seedDiffers(
+  input: CreateQuestionInput,
+  traps: QuestionTrap[] | null,
+  live: LiveVersion,
+) {
+  const scalars = versionScalars(input);
+  const next = versionFingerprint({
+    ...scalars,
+    traps,
+    options: input.options.map((o) => ({ key: o.key, label: o.label })),
+    assets: input.assets.map((a) => ({ url: a.url, alt: a.alt })),
+  });
+  return next !== versionFingerprint(live);
 }
 
 // ---------------------------------------------------------------------------------------- seeding
@@ -248,6 +338,7 @@ export async function seedContent(prisma: PrismaClient, log: (s: string) => void
   let present = 0;
   let lessonsCreated = 0;
   let trapsFilled = 0;
+  let corrected = 0;
   const bySection: Record<string, { mc: number; spr: number }> = {};
 
   for (const { section, domains } of SAT_CONTENT) {
@@ -271,17 +362,70 @@ export async function seedContent(prisma: PrismaClient, log: (s: string) => void
         }));
         const existing = await prisma.question.findMany({
           where: { externalId: { startsWith: prefix } },
-          select: { externalId: true, id: true },
+          select: {
+            externalId: true,
+            id: true,
+            status: true,
+            archivedAt: true,
+            createdById: true,
+            currentVersion: true,
+            versions: { select: { createdById: true } },
+            publishedVersion: { select: LIVE_VERSION_SELECT },
+          },
         });
         const ids = new Map(existing.map((e) => [e.externalId!, e.id]));
+        const rows = new Map(existing.map((e) => [e.externalId!, e]));
         await prisma.$transaction(
           async (tx) => {
             for (const q of inputs) {
               if (q.item.spr) counts.spr++;
               else counts.mc++;
               let id = ids.get(q.externalId);
-              if (id) present++;
-              else {
+              const row = rows.get(q.externalId);
+              if (id) {
+                present++;
+                // Content correction: only for questions nobody has touched in the admin (seed
+                // authored, live, no newer draft), and only when the seed text really changed.
+                const live = row?.publishedVersion;
+                const traps = satTraps(q.item);
+                if (
+                  row &&
+                  live &&
+                  row.status === 'PUBLISHED' &&
+                  !row.archivedAt &&
+                  row.createdById === null &&
+                  row.versions.every((v) => v.createdById === null) &&
+                  live.version === row.currentVersion &&
+                  seedDiffers(q.input, traps, live)
+                ) {
+                  const version = live.version + 1;
+                  const v = await tx.questionVersion.create({
+                    data: {
+                      questionId: id,
+                      version,
+                      status: 'PUBLISHED',
+                      ...versionScalars(q.input),
+                      traps: traps ? (traps as unknown as Prisma.InputJsonValue) : Prisma.DbNull,
+                      changeNote: 'Content correction (seed sync)',
+                      createdById: null,
+                      ...versionChildren(q.input),
+                    },
+                    select: { id: true },
+                  });
+                  await tx.question.update({
+                    where: { id },
+                    data: {
+                      currentVersion: version,
+                      publishedVersionId: v.id,
+                      contentHash: contentHashOf(q.input),
+                      type: q.input.type,
+                      format: q.input.format,
+                      difficulty: q.input.difficulty,
+                    },
+                  });
+                  corrected++;
+                }
+              } else {
                 id = await createQuestionRecord(tx, q.input, {
                   createdById: null,
                   status: 'PUBLISHED',
@@ -323,8 +467,11 @@ export async function seedContent(prisma: PrismaClient, log: (s: string) => void
     }
   }
   log(`content: questions created ${created}, already present ${present}`);
+  log(`content: corrected questions republished as a new version: ${corrected}`);
   for (const [section, c] of Object.entries(bySection))
     log(`content: ${section} ${c.mc} multiple choice, ${c.spr} student-produced response`);
   log(`content: wrong-answer diagnoses added to ${trapsFilled} question versions`);
-  log(`content: lessons created ${lessonsCreated} (one per skill; existing lessons left unchanged)`);
+  log(
+    `content: lessons created ${lessonsCreated} (one per skill; existing lessons left unchanged)`,
+  );
 }

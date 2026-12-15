@@ -2,9 +2,9 @@ import { cn } from '@/lib/cn';
 import { brand } from '@/lib/config';
 
 /**
- * The SATGenius lockup, built like the Mathematics Geeks main site's (mathematicsgeek.com): the
+ * The SATGenius lockup, built like the Mathematics Geek main site's (mathematicsgeek.com): the
  * round badge, the product name in the cyan→amber gradient, and a small line under it naming the
- * company ("by Mathematics Geeks"), where the main site says "Merit Score Expert".
+ * company ("by Mathematics Geek"), where the main site says "Merit Score Expert".
  */
 export function LogoMark({
   size = 36,

@@ -77,7 +77,7 @@ export const BANK: SatBank = {
           },
           '2': {
             type: 'CALCULATION',
-            why: 'You took half the perimeter, $18$, as two sides and got $12$ for a side. Each side is $36 \\div 4 = 9$.',
+            why: 'You divided the perimeter by $3$ and got a side of $12$. A square has $4$ sides, so each side is $36 \\div 4 = 9$.',
           },
           '3': {
             type: 'METHOD',
@@ -108,9 +108,9 @@ export const BANK: SatBank = {
             why: 'You took half the circle. The arc from $A$ to $C$ with center $D$ is a quarter circle.',
           },
           {
-            value: 5,
+            value: 6.25,
             type: 'CALCULATION',
-            why: 'You used a radius of $5$, half the side. The radius is the full side $DA = 10$.',
+            why: 'You used a radius of $5$, half the side, so $k = \\frac{25}{4}$. The radius is the full side $DA = 10$.',
           },
         ],
         figure: {
@@ -177,7 +177,7 @@ export const BANK: SatBank = {
         choices: ['$64\\pi$', '$16\\pi$', '$32\\pi$', '$8\\pi$'],
         correct: 1,
         explanation:
-          'The side of the square is $\\sqrt{64} = 8$.\nThe inscribed circle\\\'s diameter equals the side, so its radius is $4$.\nArea $= \\pi(4)^2 = 16\\pi$.\n"$64\\pi$" uses the side as the radius, and "$8\\pi$" is the circumference.',
+          'The side of the square is $\\sqrt{64} = 8$.\nThe inscribed circle\'s diameter equals the side, so its radius is $4$.\nArea $= \\pi(4)^2 = 16\\pi$.\n"$64\\pi$" uses the side as the radius, and "$8\\pi$" is the circumference.',
         hint: 'How does the diameter of the circle compare with a side of the square?',
         traps: {
           '0': {
@@ -284,7 +284,7 @@ export const BANK: SatBank = {
         ],
         figure: {
           file: 'area-volume-q310.svg',
-          alt: 'A cylindrical glass with inside radius 4 centimeters, partly filled with water, with three equal metal balls resting on the bottom under the water.',
+          alt: 'A cylindrical glass with inside radius 4 centimeters, partly filled with water, with three equal metal balls submerged in the water.',
         },
       },
       {
@@ -428,7 +428,7 @@ export const BANK: SatBank = {
         ],
         figure: {
           file: 'lines-angles-triangles-q302.svg',
-          alt: 'Triangle ABC with AB and AC marked equal. Point D is on AC, and segment BD is drawn. AD, BD and BC are marked equal to one another.',
+          alt: 'Triangle ABC. Point D is on AC, and segment BD is drawn. AD, BD and BC are marked equal to one another.',
         },
       },
       {
@@ -821,7 +821,7 @@ export const BANK: SatBank = {
         traps: {
           '1': {
             type: 'CONCEPT',
-            why: "The ladder does not slide the same amount at both ends. Its length stays $25$, so recompute the foot\\'s distance.",
+            why: "The ladder does not slide the same amount at both ends. Its length stays $25$, so recompute the foot's distance.",
           },
           '2': {
             type: 'MISREAD',
@@ -1464,7 +1464,7 @@ export const BANK: SatBank = {
           },
           '3': {
             type: 'CALCULATION',
-            why: 'You read the center as $(4, -4)$ without halving. $-16x$ gives $h = 8$; the radius is $\\sqrt{112}$, not $8$.',
+            why: 'The center is $(8, -8)$, but the constant $16$ changes the radius: $r^2 = 64 + 64 - 16 = 112$, so $r \\ne 8$ and the circle crosses both axes.',
           },
         },
       },

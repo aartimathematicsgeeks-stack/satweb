@@ -902,7 +902,7 @@ export const MATH_ALGEBRA: SatDomain = {
             {
               value: -5,
               type: 'CALCULATION',
-              why: 'You used slope $\\frac{3}{2}$ and kept the sign. A perpendicular slope is the negative reciprocal, $-\\frac{3}{2}$.',
+              why: 'You flipped the fraction to $\\frac{3}{2}$ but did not change the sign. A perpendicular slope is the negative reciprocal, $-\\frac{3}{2}$.',
             },
             {
               value: -5 / 3,
@@ -1338,7 +1338,7 @@ export const MATH_ALGEBRA: SatDomain = {
           choices: ['8', '13', '23', '26'],
           correct: 2,
           explanation:
-            'Infinitely many solutions means the equations describe the same line, so one is a multiple of the other. The $y$-coefficients go from 4 to 8 (factor 2), so the second equation must be exactly twice the first: $2a = 6$ and $2(10) = b$. Thus $a = 3$, $b = 20$ and $a + b = 23$.\n"13" uses $b = 10$, forgetting to double the constant. "26" uses $a = 6$, forgetting to scale the $x$-coefficient. "8" uses neither scaling correctly.',
+            'Infinitely many solutions means the equations describe the same line, so one is a multiple of the other. The $y$-coefficients go from 4 to 8 (factor 2), so the second equation must be exactly twice the first: $2a = 6$ and $2(10) = b$. Thus $a = 3$, $b = 20$ and $a + b = 23$.\n"13" uses $b = 10$, forgetting to double the constant. "26" uses $a = 6$, forgetting to scale the $x$-coefficient. "8" halves the constant instead of doubling it ($a = 3$, $b = 5$).',
           hint: 'What number turns the first equation’s $4y$ into $8y$? Apply the same factor to every term.',
           traps: {
             0: {

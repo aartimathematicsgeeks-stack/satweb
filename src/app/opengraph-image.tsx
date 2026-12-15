@@ -6,7 +6,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = `${brand.productName} by ${brand.companyName}: Digital SAT preparation`;
 
-/** Social share card (WhatsApp, LinkedIn, X, etc.), in the Mathematics Geeks style. */
+/** Social share card (WhatsApp, LinkedIn, X, etc.), in the Mathematics Geek style. */
 export default async function OpengraphImage() {
   const [badge, inter] = await Promise.all([badgeDataUrl(), interExtraBold()]);
   return new ImageResponse(

@@ -1042,7 +1042,7 @@ export const BANK: SatBank = {
         stem: 'Kai babysits for 15 dollars per hour and tutors for 25 dollars per hour. This month he can work at most 20 hours in total and wants to earn at least 400 dollars. The shaded region shows the possible combinations of $x$ hours babysitting and $y$ hours tutoring. Which combination meets both conditions?',
         figure: {
           file: 'linear-inequalities-q306.svg',
-          alt: 'Graph of hours babysitting (x, 0 to 30) and hours tutoring (y, 0 to 24). Line x + y = 20 runs from (0, 20) to (20, 0). Line 15x + 25y = 400 runs from (0, 16) to (26 and 2 thirds, 0). The shaded triangle has corners (0, 16), (0, 20) and (10, 10).',
+          alt: 'Graph of hours babysitting (x, 0 to 28) and hours tutoring (y, 0 to 24). Line x + y = 20 runs from (0, 20) to (20, 0). Line 15x + 25y = 400 runs from (0, 16) to (26 and 2 thirds, 0). The shaded triangle has corners (0, 16), (0, 20) and (10, 10).',
         },
         choices: [
           '12 hours babysitting and 8 hours tutoring',

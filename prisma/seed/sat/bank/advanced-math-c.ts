@@ -269,7 +269,7 @@ export const BANK: SatBank = {
           display: '40',
         },
         explanation:
-          'Write 8 as $2^3$: $8^{x + 1} = 8^x \\cdot 8^1 = (2^3)^x \\cdot 8 = 2^{3x} \\cdot 8$.\nSubstitute $2^{3x} = 5$: $8^{x + 1} = 5 \\cdot 8 = 40$.\nAnswering 6 adds 1 to 5, treating the $+1$ in the exponent as adding 1 to the value. Answering 13 adds 8 instead of multiplying.',
+          'Write 8 as $2^3$: $8^{x + 1} = 8^x \\cdot 8^1 = (2^3)^x \\cdot 8 = 2^{3x} \\cdot 8$.\nSubstitute $2^{3x} = 5$: $8^{x + 1} = 5 \\cdot 8 = 40$.\nAnswering 6 adds 1 to 5, treating the $+1$ in the exponent as adding 1 to the value. Answering 13 adds 8 instead of multiplying. Answering 10 rewrites $8^{x + 1}$ as $2^{3x + 1}$.',
         hint: 'Notice that $8^x$ and $2^{3x}$ are the same thing.',
         sprTraps: [
           {
@@ -283,9 +283,9 @@ export const BANK: SatBank = {
             why: '$8^{x + 1} = 8^x \\cdot 8^1$, a product. Exponents add when powers multiply, not when values add.',
           },
           {
-            value: 25,
-            type: 'METHOD',
-            why: '$8^x$ is $(2^3)^x = 2^{3x} = 5$, not $5^2$. Then multiply by 8.',
+            value: 10,
+            type: 'CALCULATION',
+            why: '$8^{x + 1} = 2^{3(x + 1)} = 2^{3x + 3}$, not $2^{3x + 1}$. The 3 multiplies the 1 too, so multiply 5 by $2^3 = 8$, not by 2.',
           },
         ],
       },
@@ -1057,7 +1057,7 @@ export const BANK: SatBank = {
           {
             value: 7,
             type: 'MISREAD',
-            why: 'At $t = 7$, $h(t) = 0$: the rocket hits the ground. The top of the path is halfway between, at $t = 3$.',
+            why: 'At $t = 7$, $h(t) = 0$: the rocket hits the ground. The vertex is halfway between the zeros $t = -1$ and $t = 7$, at $t = 3$.',
           },
           {
             value: 6,

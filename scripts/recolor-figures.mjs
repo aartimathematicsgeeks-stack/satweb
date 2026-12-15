@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Moves SAT question figures (public/figures/sat/**.svg) onto the Mathematics Geeks palette:
+ * Moves SAT question figures (public/figures/sat/**.svg) onto the Mathematics Geek palette:
  * the old teal/coral/ink values become cyan/amber/gray-900. Safe to re-run.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,9 @@ const MAP = {
 };
 const root = new URL('../public/figures/sat/', import.meta.url).pathname;
 const walk = (d) =>
-  readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+  readdirSync(d).flatMap((n) =>
+    statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)],
+  );
 let changed = 0;
 for (const f of walk(root).filter((f) => f.endsWith('.svg'))) {
   const src = readFileSync(f, 'utf8');

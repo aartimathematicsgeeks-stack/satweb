@@ -142,7 +142,7 @@ export const BANK: SatBank = {
         ],
         correct: 3,
         explanation:
-          'Factor the numerator as a difference of squares: $x^2 - 16 = (x - 4)(x + 4)$.\nFactor the denominator: $x^2 - 2x - 8 = (x - 4)(x + 2)$.\nCancel the common factor $x - 4$ (allowed because $x \\ne 4$): $\\frac{x + 4}{x + 2}$.\n"$\\frac{8}{x + 4}$" comes from canceling the $x^2$ terms, which is not allowed because they are terms, not factors. "$\\frac{x - 4}{x + 2}$" factors $x^2 - 16$ as $(x - 4)^2$. "$\\frac{x + 4}{x - 2}$" uses the wrong signs in the denominator.',
+          'Factor the numerator as a difference of squares: $x^2 - 16 = (x - 4)(x + 4)$.\nFactor the denominator: $x^2 - 2x - 8 = (x - 4)(x + 2)$.\nCancel the common factor $x - 4$ (allowed because $x \\ne 4$): $\\frac{x + 4}{x + 2}$.\n"$\\frac{8}{x + 4}$" comes from canceling the $x^2$ terms, which is not allowed because they are terms, not factors. "$\\frac{x - 4}{x + 2}$" factors $x^2 - 16$ as $(x - 4)^2$. "$\\frac{x + 4}{x - 2}$" factors the denominator as $(x - 4)(x - 2)$, which has the wrong sign in the second factor.',
         hint: 'Factor the top and the bottom completely, then look for a factor they share.',
         traps: {
           '0': {
@@ -155,7 +155,7 @@ export const BANK: SatBank = {
           },
           '2': {
             type: 'CALCULATION',
-            why: '$(x + 4)(x - 2)$ expands to $x^2 + 2x - 8$. The denominator is $x^2 - 2x - 8 = (x - 4)(x + 2)$.',
+            why: '$(x - 4)(x - 2)$ expands to $x^2 - 6x + 8$. The denominator is $x^2 - 2x - 8 = (x - 4)(x + 2)$.',
           },
         },
       },
@@ -196,11 +196,11 @@ export const BANK: SatBank = {
           '$\\frac{2x^7}{y^5}$',
           '$\\frac{2x^4}{y^7}$',
           '$\\frac{2x^7}{y^7}$',
-          '$\\frac{6x^7}{y^7}$',
+          '$\\frac{3x^7}{2y^7}$',
         ],
         correct: 2,
         explanation:
-          'Raise each factor to the third power: $(2x^3y^{-2})^3 = 2^3 x^{9} y^{-6} = 8x^9y^{-6}$.\nDivide: $\\frac{8}{4} = 2$, $\\frac{x^9}{x^2} = x^7$ and $\\frac{y^{-6}}{y} = y^{-7}$. So the expression is $2x^7y^{-7} = \\frac{2x^7}{y^7}$.\n"$\\frac{2x^7}{y^5}$" computes $-6 - 1$ as $-5$. "$\\frac{2x^4}{y^7}$" adds $3 + 3$ instead of multiplying $3 \\cdot 3$ for the power of $x$. "$\\frac{6x^7}{y^7}$" multiplies the 2 by 3 instead of cubing it.',
+          'Raise each factor to the third power: $(2x^3y^{-2})^3 = 2^3 x^{9} y^{-6} = 8x^9y^{-6}$.\nDivide: $\\frac{8}{4} = 2$, $\\frac{x^9}{x^2} = x^7$ and $\\frac{y^{-6}}{y} = y^{-7}$. So the expression is $2x^7y^{-7} = \\frac{2x^7}{y^7}$.\n"$\\frac{2x^7}{y^5}$" computes $-6 - 1$ as $-5$. "$\\frac{2x^4}{y^7}$" adds $3 + 3$ instead of multiplying $3 \\cdot 3$ for the power of $x$. "$\\frac{3x^7}{2y^7}$" multiplies the 2 by 3 instead of cubing it, so the coefficient becomes $\\frac{6}{4}$.',
         hint: 'A power of a power multiplies exponents. Dividing powers of the same base subtracts exponents.',
         traps: {
           '0': {
@@ -213,7 +213,7 @@ export const BANK: SatBank = {
           },
           '3': {
             type: 'CALCULATION',
-            why: 'The coefficient is cubed too: $2^3 = 8$, and $\\frac{8}{4} = 2$. You multiplied 2 by 3.',
+            why: 'The coefficient is cubed too: $2^3 = 8$, and $\\frac{8}{4} = 2$. You multiplied 2 by 3 and got $\\frac{6}{4} = \\frac{3}{2}$.',
           },
         },
       },
@@ -1310,7 +1310,7 @@ export const BANK: SatBank = {
           display: '7',
         },
         explanation:
-          'Expand: $f(x) = x^2 - (p + q)x + pq$.\nThe vertex is at $x = \\frac{p + q}{2} = 4$, so $p + q = 8$ and $f(x) = x^2 - 8x + pq$.\nThe vertex height is $f(4) = 16 - 32 + pq = -9$, so $pq = 7$. (Indeed $p$ and $q$ are 1 and 7.)\nAnswering $-9$ confuses $pq$, which is $f(0)$, with the minimum value. Answering 25 computes $16 + 9$ and loses the $-32$.',
+          'Expand: $f(x) = x^2 - (p + q)x + pq$.\nThe vertex is at $x = \\frac{p + q}{2} = 4$, so $p + q = 8$ and $f(x) = x^2 - 8x + pq$.\nThe vertex height is $f(4) = 16 - 32 + pq = -9$, so $pq = 7$. (Indeed $p$ and $q$ are 1 and 7.)\nAnswering $-9$ confuses $pq$, which is $f(0)$, with the minimum value. Answering $-25$ drops the $-32$ and solves $16 + pq = -9$.',
         hint: 'The vertex lies halfway between the zeros $p$ and $q$. What is $f(0)$ in terms of $p$ and $q$?',
         sprTraps: [
           {
@@ -1319,7 +1319,7 @@ export const BANK: SatBank = {
             why: '$pq$ is $f(0)$, the $y$-intercept, not the minimum value. You still have to use $f(4) = -9$ to find it.',
           },
           {
-            value: 25,
+            value: -25,
             type: 'CALCULATION',
             why: '$f(4) = 16 - 8(4) + pq$. You dropped the $-32$; solving $16 - 32 + pq = -9$ gives $pq = 7$.',
           },

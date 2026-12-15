@@ -69,6 +69,47 @@ describe('SAT seeds', () => {
     await seedContent(db(), log);
     expect(logs.join('\n')).toMatch(/questions created 0/);
     expect(logs.join('\n')).toMatch(/lessons created 0/);
+    expect(logs.join('\n')).toMatch(/republished as a new version: 0/);
+
+    // A seed correction (here: the stored text drifts from the seed) adds a new published
+    // version; the old one stays for past attempts. Admin-edited questions are left alone.
+    const [fixed, edited] = await t.prisma.question.findMany({
+      where: { externalId: { startsWith: 'seed:sat:math:' } },
+      orderBy: { externalId: 'asc' },
+      take: 2,
+      include: { publishedVersion: true },
+    });
+    for (const q of [fixed!, edited!])
+      await t.prisma.questionVersion.update({
+        where: { id: q.publishedVersionId! },
+        data: { explanation: 'Outdated explanation.' },
+      });
+    const staff = await t.factory.staff([RoleCode.SUPER_ADMIN]);
+    await t.prisma.questionVersion.update({
+      where: { id: edited!.publishedVersionId! },
+      data: { createdById: staff.user.id },
+    });
+    logs.length = 0;
+    await seedContent(db(), log);
+    expect(logs.join('\n')).toMatch(/republished as a new version: 1/);
+    const after = await t.prisma.question.findUniqueOrThrow({
+      where: { id: fixed!.id },
+      include: { publishedVersion: true, versions: true },
+    });
+    expect(after.currentVersion).toBe(2);
+    expect(after.versions).toHaveLength(2);
+    expect(after.publishedVersion!.explanation).toBe(fixed!.publishedVersion!.explanation);
+    expect(after.publishedVersion!.status).toBe('PUBLISHED');
+    const untouched = await t.prisma.question.findUniqueOrThrow({
+      where: { id: edited!.id },
+      include: { publishedVersion: true },
+    });
+    expect(untouched.currentVersion).toBe(1);
+    expect(untouched.publishedVersion!.explanation).toBe('Outdated explanation.');
+
+    logs.length = 0;
+    await seedContent(db(), log);
+    expect(logs.join('\n')).toMatch(/republished as a new version: 0/);
   }, 600_000);
 
   it('builds valid mock tests in the Digital SAT format', async () => {

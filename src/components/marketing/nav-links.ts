@@ -35,7 +35,7 @@ export const FOOTER_GROUPS: { title: string; links: SiteLink[] }[] = [
   {
     title: 'Company',
     links: [
-      { href: MAIN_SITE_URL, label: 'Mathematics Geeks main site' },
+      { href: MAIN_SITE_URL, label: 'Mathematics Geek main site' },
       { href: '/about', label: 'About us' },
       { href: '/contact', label: 'Contact us' },
       { href: '/terms', label: 'Terms of Service' },

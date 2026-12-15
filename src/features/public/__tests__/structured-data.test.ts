@@ -85,7 +85,7 @@ describe('JSON-LD builders', () => {
       url: `${O}/`,
       email: 'hello@satprep.app',
       logo: `${O}/brand/badge-512.png`,
-      parentOrganization: { '@type': 'Organization', name: 'Mathematics Geeks' },
+      parentOrganization: { '@type': 'Organization', name: 'Mathematics Geek' },
     });
     expect(websiteJsonLd(O, brand)).toMatchObject({
       '@type': 'WebSite',

@@ -4,7 +4,7 @@
 @custom-variant short (@media (max-height: 820px));
 
 /*
- * Design tokens, shared with the Mathematics Geeks main site (mathematicsgeek.com) so the SAT
+ * Design tokens, shared with the Mathematics Geek main site (mathematicsgeek.com) so the SAT
  * subdomain reads as the same family: cool gray paper with a faint grid, cyan primary, amber
  * accent, a cyan→amber gradient for signature moments, and one sans face (Inter) set heavy for
  * headlines. Use these via Tailwind classes (bg-primary, text-accent, font-display, bg-night…).
@@ -522,7 +522,7 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* Signature gradients shared with the Mathematics Geeks main site. */
+/* Signature gradients shared with the Mathematics Geek main site. */
 @utility text-gradient-cyan {
   background-image: linear-gradient(90deg, #0e7490, #06b6d4);
   background-clip: text;

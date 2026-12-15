@@ -9,7 +9,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-white border-primary hover:bg-primary-hover hover:border-primary-hover',
-  /** The cyan→amber gradient of the Mathematics Geeks main site, for the headline call to action. */
+  /** The cyan→amber gradient of the Mathematics Geek main site, for the headline call to action. */
   brand:
     'bg-gradient-brand text-white border-transparent shadow-[0_8px_24px_-8px_rgb(14_116_144/0.55)] hover:brightness-110',
   secondary: 'bg-surface text-ink border-border-strong hover:bg-surface-muted',

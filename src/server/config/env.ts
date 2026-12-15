@@ -14,7 +14,7 @@ const schema = z.object({
   PUBLIC_WEB_URL: z.string().url().default('http://localhost:8081'),
 
   BRAND_PRODUCT_NAME: z.string().default('SATGenius'),
-  BRAND_COMPANY_NAME: z.string().default('Mathematics Geeks'),
+  BRAND_COMPANY_NAME: z.string().default('Mathematics Geek'),
   BRAND_SUPPORT_EMAIL: z.string().default('hello@satprep.app'),
 
   DATABASE_URL: z.string().min(1),

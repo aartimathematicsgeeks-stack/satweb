@@ -124,7 +124,7 @@ export const BANK: SatBank = {
       {
         id: 'q305',
         difficulty: 'MEDIUM',
-        passage: `The Japanese haiku is often described in English as a three-line poem of five, seven, and five syllables. But the units that Japanese poets count, called on, are not the same as English syllables. The name "Tokyo," for example, has two syllables in English but four on in Japanese. As a result, an English poem of seventeen syllables usually holds noticeably more words and ideas than a Japanese haiku of seventeen on, and many translators now write English haiku with fewer syllables in order to capture the form's brevity.`,
+        passage: `The Japanese haiku is often described in English as a three-line poem of five, seven, and five syllables. But the units that Japanese poets count, called on, are not the same as English syllables. The name "Tokyo," for example, has three syllables in English but four on in Japanese. As a result, an English poem of seventeen syllables usually holds noticeably more words and ideas than a Japanese haiku of seventeen on, and many translators now write English haiku with fewer syllables in order to capture the form's brevity.`,
         stem: 'Which choice best states the main idea of the text?',
         choices: [
           'Because Japanese on differ from English syllables, the usual English rule makes haiku longer than the originals, so some translators use fewer syllables.',
@@ -401,7 +401,7 @@ export const BANK: SatBank = {
         traps: {
           0: {
             type: 'TRAP',
-            why: 'If she would hate the capital, she has no wish to leave. This shows only one side, and not the claim’s side.',
+            why: 'If she would hate the capital, she has no wish to leave, and the line never mentions her father. It shows no conflict.',
           },
           1: {
             type: 'TRAP',

@@ -408,7 +408,7 @@ const PERCENTAGES: SatSkill = {
         },
         1: {
           type: 'CALCULATION',
-          why: '154 adds only 4 members, as if 40% were 0.04 of 100. 40% of 150 is $0.4 \\times 150 = 60$.',
+          why: '154 adds only 4 members, treating 40% as 4 people. 40% of 150 is $0.4 \\times 150 = 60$.',
         },
         2: {
           type: 'CONCEPT',
@@ -423,7 +423,7 @@ const PERCENTAGES: SatSkill = {
       choices: ['80%', '95%', '100%', '105%'],
       correct: 2,
       explanation:
-        'Use multipliers. Raising by 25% multiplies by 1.25; lowering by 20% multiplies by 0.80. Combined: $1.25 \\times 0.80 = 1.00$. The final price is 100% of the original.\n\nCheck with a number: an original price of 40 dollars rises to 50 dollars, and 20% of 50 is 10, so the final price is 40 dollars again.\n\n“105%” comes from adding the percents ($+25 - 20 = +5$), but the 20% is taken from a larger price. “95%” and “80%” come from mixing up which price each percent is applied to.',
+        'Use multipliers. Raising by 25% multiplies by 1.25; lowering by 20% multiplies by 0.80. Combined: $1.25 \\times 0.80 = 1.00$. The final price is 100% of the original.\n\nCheck with a number: an original price of 40 dollars rises to 50 dollars, and 20% of 50 is 10, so the final price is 40 dollars again.\n\n“105%” comes from adding the percents ($+25 - 20 = +5$), but the 20% is taken from a larger price. “80%” applies only the 20% decrease, and “95%” assumes the decrease outweighs the increase; neither combines the two multipliers.',
       hint: 'Turn each change into a multiplier and multiply them.',
       traps: {
         0: {
@@ -431,8 +431,8 @@ const PERCENTAGES: SatSkill = {
           why: '80% applies only the 20% decrease. The 25% increase came first, and $1.25 \\times 0.80 = 1.00$.',
         },
         1: {
-          type: 'METHOD',
-          why: '95% comes from combining the percents by adding and subtracting. Percent changes combine by multiplying factors: $1.25 \\times 0.80$.',
+          type: 'TRAP',
+          why: '95% guesses that the 20% cut outweighs the 25% raise. Multiply the factors instead: $1.25 \\times 0.80 = 1.00$, so the price ends where it started.',
         },
         3: {
           type: 'METHOD',

@@ -4,7 +4,7 @@ import { badgeDataUrl } from '@/components/brand/badge-data';
 export const size = { width: 180, height: 180 };
 export const contentType = 'image/png';
 
-/** Home-screen icon (iOS "Add to Home Screen"): the Mathematics Geeks badge on white. */
+/** Home-screen icon (iOS "Add to Home Screen"): the Mathematics Geek badge on white. */
 export default async function AppleIcon() {
   const badge = await badgeDataUrl();
   return new ImageResponse(

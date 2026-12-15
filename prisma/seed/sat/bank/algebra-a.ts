@@ -646,7 +646,7 @@ export const BANK: SatBank = {
           {
             value: -5.5,
             type: 'CALCULATION',
-            why: 'A sign slipped while distributing $-3(5 - k)$. It equals $-15 + 3k$, which leads to $2k = 11$.',
+            why: 'A sign slipped at the last step. From $k - 3k = -15 + 4$ you get $-2k = -11$, and dividing by $-2$ makes $k$ positive.',
           },
         ],
       },
@@ -685,7 +685,7 @@ export const BANK: SatBank = {
         choices: ['$\\frac{4}{3}$', '12', '$-12$', '18'],
         correct: 1,
         explanation:
-          '$x$-intercept: set $y = 0$, so $4x = 24$ and $x = 6$. $y$-intercept: set $x = 0$, so $y = \\frac{24}{k}$.\nThe condition is $6 = 3 \\cdot \\frac{24}{k}$, so $6k = 72$ and $k = 12$. Check: the intercepts are $(6, 0)$ and $(0, 2)$, and $6 = 3(2)$. ✓\n"$\\frac{4}{3}$" reverses the relationship (makes the $y$-intercept 3 times the $x$-intercept). "18" is the $y$-intercept in that reversed setup. "$-12$" is ruled out because $k$ is positive.',
+          '$x$-intercept: set $y = 0$, so $4x = 24$ and $x = 6$. $y$-intercept: set $x = 0$, so $y = \\frac{24}{k}$.\nThe condition is $6 = 3 \\cdot \\frac{24}{k}$, so $6k = 72$ and $k = 12$. Check: the intercepts are $(6, 0)$ and $(0, 2)$, and $6 = 3(2)$. ✓\n"$\\frac{4}{3}$" reverses the relationship (makes the $y$-intercept 3 times the $x$-intercept). "18" is the $y$-intercept in that reversed setup. "$-12$" gives a $y$-intercept of $-2$, and $3(-2) = -6$, not 6 (and $k$ must be positive anyway).',
         hint: 'Find each intercept in terms of $k$. Then translate "is 3 times" into an equation, keeping track of which is bigger.',
         traps: {
           0: {
@@ -694,7 +694,7 @@ export const BANK: SatBank = {
           },
           2: {
             type: 'CALCULATION',
-            why: 'The problem says $k$ is positive, and $-12$ gives a $y$-intercept of $-2$, which does not fit "3 times" with $x = 6$.',
+            why: 'A sign slip: $-12$ gives a $y$-intercept of $-2$, and $3(-2) = -6$, not 6. Also, the problem says $k$ is positive.',
           },
           3: {
             type: 'MISREAD',

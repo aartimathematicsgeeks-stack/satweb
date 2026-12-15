@@ -1202,16 +1202,16 @@ export const RW_INFORMATION_IDEAS: SatDomain = {
         {
           id: 'q11',
           difficulty: 'HARD',
-          passage: `| Pond | Average water temperature (°C) | Frogs tested | Frogs infected |\n| A | 21 | 50 | 9 |\n| B | 18 | 40 | 14 |\n| C | 15 | 60 | 12 |\n| D | 12 | 25 | 4 |\n\nBiologist Nadia Petrov hypothesized that a fungus infecting frogs in a mountain region spreads more readily in cooler water. She tested frogs from four ponds at different elevations. Petrov's data, however, do not consistently support her hypothesis: for example, ______`,
+          passage: `| Pond | Average water temperature (°C) | Frogs tested | Frogs infected |\n| A | 21 | 50 | 9 |\n| B | 18 | 40 | 14 |\n| C | 15 | 60 | 6 |\n| D | 12 | 25 | 4 |\n\nBiologist Nadia Petrov hypothesized that a fungus infecting frogs in a mountain region spreads more readily in cooler water. She tested frogs from four ponds at different elevations. Petrov's data, however, do not consistently support her hypothesis: for example, ______`,
           stem: 'Which choice most effectively uses data from the table to complete the example?',
           choices: [
             'Pond D, the coolest pond, had a smaller proportion of infected frogs (4 of 25) than Pond A, the warmest pond (9 of 50).',
             "Pond B had more infected frogs than Pond A did, even though Pond B's water was cooler.",
-            'Pond C had the largest number of frogs tested, 60, but only 12 of them were infected.',
+            'Pond C had the largest number of frogs tested, 60, but only 6 of them were infected.',
             'Pond D had fewer infected frogs, 4, than any other pond.',
           ],
           correct: 0,
-          explanation: `The example must show something that conflicts with "cooler water, more infection." Because different numbers of frogs were tested, the fair comparison is the proportion infected. Pond D (12°C) had 4 of 25 infected, or 16%, while Pond A (21°C) had 9 of 50, or 18%. The coolest pond had a *lower* infection rate than the warmest, which undercuts the hypothesis.\n\n"Pond D had fewer infected frogs, 4, than any other pond" is the trap: the raw count is low partly because only 25 frogs were tested there, so the count alone does not show a lower rate. "Pond B had more infected frogs than Pond A did, even though Pond B's water was cooler" actually fits the hypothesis, so it is not an example of the data failing to support it. The Pond C figures are accurate but make no temperature comparison.`,
+          explanation: `The example must show something that conflicts with "cooler water, more infection." Because different numbers of frogs were tested, the fair comparison is the proportion infected. Pond D (12°C) had 4 of 25 infected, or 16%, while Pond A (21°C) had 9 of 50, or 18%. The coolest pond had a *lower* infection rate than the warmest, which undercuts the hypothesis.\n\n"Pond D had fewer infected frogs, 4, than any other pond" is the trap: the raw count is low partly because only 25 frogs were tested there, and in fact Pond D's rate (16%) is higher than Pond C's (6 of 60, or 10%), so the count alone is misleading. "Pond B had more infected frogs than Pond A did, even though Pond B's water was cooler" actually fits the hypothesis, so it is not an example of the data failing to support it. The Pond C figures are accurate but make no temperature comparison.`,
           hint: 'Different numbers of frogs were tested at each pond. What kind of comparison is fair?',
           traps: {
             1: {
@@ -1224,7 +1224,7 @@ export const RW_INFORMATION_IDEAS: SatDomain = {
             },
             3: {
               type: 'METHOD',
-              why: 'Pond D tested only 25 frogs, so a low count can come from a small sample. Compare proportions, not raw counts.',
+              why: 'Pond D tested only 25 frogs, so its low count reflects a small sample; its rate (16%) is above Pond C’s (10%). Compare proportions, not counts.',
             },
           },
         },

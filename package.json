@@ -2,7 +2,7 @@
   "name": "satprep",
   "private": true,
   "version": "0.2.0",
-  "description": "SATGenius by Mathematics Geeks: Digital SAT preparation platform (single Next.js app: web + API)",
+  "description": "SATGenius by Mathematics Geek: Digital SAT preparation platform (single Next.js app: web + API)",
   "engines": {
     "node": ">=22"
   },

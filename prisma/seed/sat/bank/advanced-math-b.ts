@@ -746,7 +746,7 @@ export const BANK: SatBank = {
           display: '13/2, 6.5',
         },
         explanation:
-          'Factor the second equation: $x^2 - y^2 = (x - y)(x + y) = 36$.\nSubstitute $x - y = 4$: $4(x + y) = 36$, so $x + y = 9$.\nAdd the equations $x - y = 4$ and $x + y = 9$: $2x = 13$, so $x = \\frac{13}{2}$ (or 6.5). Then $y = \\frac{5}{2}$.\nAnswering 9 gives $x + y$. Answering $\\frac{5}{2}$ gives $y$. Answering 10 assumes $x^2 - y^2 = (x - y)^2$, which gives $16 \\ne 36$ and an inconsistent setup.',
+          'Factor the second equation: $x^2 - y^2 = (x - y)(x + y) = 36$.\nSubstitute $x - y = 4$: $4(x + y) = 36$, so $x + y = 9$.\nAdd the equations $x - y = 4$ and $x + y = 9$: $2x = 13$, so $x = \\frac{13}{2}$ (or 6.5). Then $y = \\frac{5}{2}$.\nAnswering 9 gives $x + y$. Answering $\\frac{5}{2}$ gives $y$. Answering 6 solves $x^2 = 36$ as if $y$ were 0; but then $y = 2$ and $x^2 - y^2 = 32$, not 36.',
         hint: 'Factor $x^2 - y^2$. You already know one of its factors.',
         sprTraps: [
           {
@@ -760,9 +760,9 @@ export const BANK: SatBank = {
             why: '2.5 is $y$. Add 4 to get $x$, or add the two linear equations.',
           },
           {
-            value: 5,
-            type: 'CALCULATION',
-            why: 'From $4(x + y) = 36$, $x + y = 9$, not 6. Then $2x = 13$.',
+            value: 6,
+            type: 'METHOD',
+            why: 'You solved $x^2 = 36$ and ignored $y$. With $x = 6$, $y = 2$ and $x^2 - y^2 = 32$, not 36. Factor $x^2 - y^2$ instead.',
           },
         ],
       },
@@ -963,7 +963,7 @@ export const BANK: SatBank = {
           display: '24',
         },
         explanation:
-          'Substitute $-3$ for $x$: $f(-3) = (-3)^2 - 5(-3) = 9 + 15 = 24$.\nAnswering $-6$ uses $-5(-3) = -15$. Answering $-24$ squares $-3$ as $-9$.',
+          'Substitute $-3$ for $x$: $f(-3) = (-3)^2 - 5(-3) = 9 + 15 = 24$.\nAnswering $-6$ uses $-5(-3) = -15$. Answering 6 squares $-3$ as $-9$.',
         hint: 'Put $-3$ in parentheses everywhere you see $x$.',
         sprTraps: [
           {
@@ -972,9 +972,9 @@ export const BANK: SatBank = {
             why: '$-5 \\cdot (-3) = +15$, because a negative times a negative is positive.',
           },
           {
-            value: -24,
+            value: 6,
             type: 'CALCULATION',
-            why: '$(-3)^2 = 9$, not $-9$. The square of a negative number is positive.',
+            why: '$(-3)^2 = 9$, not $-9$. The square of a negative number is positive, so $f(-3) = 9 + 15$.',
           },
         ],
       },
@@ -1134,7 +1134,7 @@ export const BANK: SatBank = {
         ],
         correct: 2,
         explanation:
-          'The zeros of $f$: $(x - 2)^2 = 9$, so $x - 2 = \\pm 3$ and $x = 5$ or $x = -1$.\n$g(x) = f(x + 3)$ shifts the graph of $f$ 3 units to the left, so each zero moves left by 3: $5 - 3 = 2$ and $-1 - 3 = -4$.\nCheck: $g(2) = f(5) = 0$ and $g(-4) = f(-1) = 0$.\n"$(2, 0)$ and $(8, 0)$" shifts right instead of left. "$(-1, 0)$ and $(5, 0)$" are the zeros of $f$. "$(-6, 0)$ and $(0, 0)$" shifts the zeros left by 7.',
+          'The zeros of $f$: $(x - 2)^2 = 9$, so $x - 2 = \\pm 3$ and $x = 5$ or $x = -1$.\n$g(x) = f(x + 3)$ shifts the graph of $f$ 3 units to the left, so each zero moves left by 3: $5 - 3 = 2$ and $-1 - 3 = -4$.\nCheck: $g(2) = f(5) = 0$ and $g(-4) = f(-1) = 0$.\n"$(2, 0)$ and $(8, 0)$" shifts right instead of left. "$(-1, 0)$ and $(5, 0)$" are the zeros of $f$. "$(-6, 0)$ and $(0, 0)$" shifts the zeros left by 5 instead of 3.',
         hint: 'If $g(a) = 0$, then $f(a + 3) = 0$. So $a + 3$ must be a zero of $f$.',
         traps: {
           '0': {
@@ -1212,11 +1212,11 @@ export const BANK: SatBank = {
           display: '11',
         },
         explanation:
-          'Since $f(1) = f(7)$, the axis of symmetry is halfway between: $x = \\frac{1 + 7}{2} = 4$. So the vertex is $(4, -5)$.\nFor $x^2 + bx + c$, the vertex is at $x = -\\frac{b}{2}$, so $b = -8$.\nThen $f(4) = 16 - 32 + c = -5$, so $c = 11$. (In vertex form, $f(x) = (x - 4)^2 - 5 = x^2 - 8x + 11$.)\nAnswering 43 uses $b = 8$. Answering $-21$ solves $16 + c = -5$, dropping the $bx$ term.',
+          'Since $f(1) = f(7)$, the axis of symmetry is halfway between: $x = \\frac{1 + 7}{2} = 4$. So the vertex is $(4, -5)$.\nFor $x^2 + bx + c$, the vertex is at $x = -\\frac{b}{2}$, so $b = -8$.\nThen $f(4) = 16 - 32 + c = -5$, so $c = 11$. (In vertex form, $f(x) = (x - 4)^2 - 5 = x^2 - 8x + 11$.)\nAnswering $-53$ uses $b = 8$. Answering $-21$ solves $16 + c = -5$, dropping the $bx$ term.',
         hint: 'Two inputs with equal outputs are mirror images across the axis of symmetry.',
         sprTraps: [
           {
-            value: 43,
+            value: -53,
             type: 'CALCULATION',
             why: '$-\\frac{b}{2} = 4$ gives $b = -8$, not 8. With $b = 8$ you get $16 + 32 + c = -5$.',
           },

@@ -64,7 +64,7 @@ export const BANK: SatBank = {
         id: 'q203',
         difficulty: 'EASY',
         passage:
-          'The trail to the summit of Mount Kearsarge is only about three kilometers ______ climbs nearly 600 meters, so hikers should expect a steep, rocky ascent and plan for at least two hours.',
+          'The trail to the summit of Ashcroft Peak is only about three kilometers ______ climbs nearly 600 meters, so hikers should expect a steep, rocky ascent and plan for at least two hours.',
         stem: STEM,
         choices: ['long, but it', 'long, it', 'long it', 'long but, it'],
         correct: 0,
@@ -360,7 +360,7 @@ export const BANK: SatBank = {
         id: 'q214',
         difficulty: 'HARD',
         passage:
-          'The Hubble Space Telescope’s main mirror is among the most precisely polished objects ever made. Although the mirror had been ground to within a few nanometers of its intended ______ discovered after the 1990 launch that the intended shape itself had been calculated incorrectly, leaving early images blurry until a corrective repair in 1993.',
+          'The Hubble Space Telescope’s main mirror is among the most precisely polished objects ever made. Although the mirror had been polished to within about ten nanometers of its target ______ discovered after the 1990 launch that a faulty testing instrument had given the opticians the wrong target, leaving early images blurry until astronauts installed corrective optics in 1993.',
         stem: STEM,
         choices: [
           'shape; engineers',
@@ -370,7 +370,7 @@ export const BANK: SatBank = {
         ],
         correct: 1,
         explanation:
-          'The second sentence opens with the dependent clause "Although the mirror had been ground to within a few nanometers of its intended shape," followed by the main clause "engineers discovered after the 1990 launch ...." A comma separates them, so "shape, engineers" is correct. "shape; engineers" and "shape. Engineers" cut the "Although" clause off as a fragment. "shape, but engineers" adds "but," which repeats the contrast that "Although" already signals; with both words, the "Although" clause has no main clause to attach to.',
+          'The second sentence opens with the dependent clause "Although the mirror had been polished to within about ten nanometers of its target shape," followed by the main clause "engineers discovered after the 1990 launch ...." A comma separates them, so "shape, engineers" is correct. "shape; engineers" and "shape. Engineers" cut the "Although" clause off as a fragment. "shape, but engineers" adds "but," which repeats the contrast that "Although" already signals; with both words, the "Although" clause has no main clause to attach to.',
         hint: 'The sentence starts with "Although." Does it also need "but"?',
         traps: {
           0: {
@@ -379,7 +379,7 @@ export const BANK: SatBank = {
           },
           2: {
             type: 'CONCEPT',
-            why: 'A period leaves "Although the mirror had been ground ..." standing alone as a fragment.',
+            why: 'A period leaves "Although the mirror had been polished ..." standing alone as a fragment.',
           },
           3: {
             type: 'TRAP',
@@ -391,7 +391,7 @@ export const BANK: SatBank = {
         id: 'q215',
         difficulty: 'HARD',
         passage:
-          'The New Bedford whaling archive is one of the largest collections of its kind. Its holdings, which fill more than two kilometers of ______ hand-drawn charts, crew lists, and over 2,000 logbooks in which sailors recorded weather, sightings, and daily life at sea.',
+          'The Gull Harbor whaling archive is one of the largest collections of its kind. Its holdings, which fill more than two kilometers of ______ hand-drawn charts, crew lists, and over 2,000 logbooks in which sailors recorded weather, sightings, and daily life at sea.',
         stem: STEM,
         choices: [
           'shelving, include:',
@@ -832,7 +832,7 @@ export const BANK: SatBank = {
           },
           1: {
             type: 'CONCEPT',
-            why: 'The phrase "of three farms" already shows the connection. "Owners’" would need a possessed noun right after it.',
+            why: 'The phrase "of three neighboring farms" already shows the connection. "Owners’" would need a possessed noun right after it.',
           },
           2: {
             type: 'CONCEPT',
@@ -844,7 +844,7 @@ export const BANK: SatBank = {
         id: 'q210',
         difficulty: 'MEDIUM',
         passage:
-          'Rapa Nui, the island also known as Easter Island, lies more than 3,500 kilometers off the coast of Chile. When Dutch sailors became the first Europeans to reach it in 1722, its people ______ hundreds of enormous stone figures, called moai, most of which still stand today.',
+          'Rapa Nui, the island also known as Easter Island, lies more than 3,500 kilometers off the coast of Chile. When Dutch sailors became the first Europeans to reach it in 1722, its people ______ hundreds of enormous stone figures, called moai, many of which can still be seen today.',
         stem: STEM,
         choices: [
           'already carve',

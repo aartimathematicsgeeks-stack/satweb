@@ -793,13 +793,13 @@ export const BANK: SatBank = {
         id: 'q212',
         difficulty: 'HARD',
         passage:
-          'For decades, conservationists tried to save the endangered black-footed ferret by moving it to areas with fewer predators. These efforts largely failed, because the ferrets depend almost entirely on prairie dogs for food, and many of the new areas had few prairie dogs. ______ conservationists now focus on protecting prairie dog colonies, reasoning that ferret populations can recover wherever their prey is abundant.',
+          'Wildlife managers at one grassland reserve first tried to help the endangered black-footed ferret by releasing captive-bred ferrets in areas with few predators. Those releases largely failed, because the ferrets depend almost entirely on prairie dogs for food, and many of the chosen areas had few prairie dogs. ______ the managers now focus on protecting prairie dog colonies, reasoning that ferret populations can recover wherever their prey is abundant.',
         stem: 'Which choice completes the text with the most logical transition?',
         choices: ['Thus,', 'Even so,', 'Likewise,', 'For instance,'],
         correct: 0,
         explanation:
           'The second sentence explains why the old strategy failed (ferrets need prairie dogs), and the third describes the new strategy built on that lesson (protect prairie dogs). The new focus follows from the explanation, so “Thus,” fits. “Even so,” is tempting because the passage mentions failure, but the new approach does not go against the lesson; it applies it. “Likewise,” would make the new strategy a parallel to the failed one, and “For instance,” would make it an example of the failure.',
-        hint: 'Does the new strategy go against what conservationists learned, or follow from it?',
+        hint: 'Does the new strategy go against what the managers learned, or follow from it?',
         traps: {
           1: {
             type: 'TRAP',
@@ -811,7 +811,7 @@ export const BANK: SatBank = {
           },
           3: {
             type: 'CONCEPT',
-            why: 'Protecting prairie dog colonies is not an example of the failed relocations.',
+            why: 'Protecting prairie dog colonies is not an example of the failed releases.',
           },
         },
       },
@@ -819,7 +819,7 @@ export const BANK: SatBank = {
         id: 'q213',
         difficulty: 'HARD',
         passage:
-          "In a typical year, the Okavango River carries about 10 cubic kilometers of water into Botswana's Kalahari Desert. Almost none of it reaches the sea: roughly 95 percent evaporates or is taken up by plants, and the rest seeps into the ground. ______ the river ends not in an ocean or a lake but in the desert itself.",
+          "In a typical year, the Okavango River carries about 10 cubic kilometers of water into Botswana's Kalahari Desert. None of it reaches the sea: roughly 95 percent evaporates or is taken up by plants, and the rest seeps into the ground. ______ the river ends not in an ocean or a lake but in the desert itself.",
         stem: 'Which choice completes the text with the most logical transition?',
         choices: ['Moreover,', 'In other words,', 'Nevertheless,', 'For example,'],
         correct: 1,

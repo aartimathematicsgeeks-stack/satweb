@@ -12,12 +12,12 @@ export const BANK: SatBank = {
         id: 'q301',
         difficulty: 'EASY',
         passage:
-          'Venus has one of the strangest calendars in the solar system. A single day on Venus lasts longer than its ______ planet takes about 243 Earth days to spin once on its axis but only about 225 Earth days to travel once around the Sun.',
+          'Venus has one of the strangest calendars in the solar system. Measured by one full rotation, a day on Venus lasts longer than its ______ planet takes about 243 Earth days to spin once on its axis but only about 225 Earth days to travel once around the Sun.',
         stem: STEM,
         choices: ['year, the', 'year; the', 'year the', 'year, which the'],
         correct: 1,
         explanation:
-          '"A single day on Venus lasts longer than its year" is an independent clause, and so is "the planet takes about 243 Earth days to spin once on its axis ...." A semicolon joins two independent clauses, so "year; the" is correct. "year, the" joins them with only a comma, a comma splice. "year the" has no punctuation, a run-on. "year, which the" turns the second part into a garbled relative clause ("which the planet takes ...") that does not fit the rest of the sentence.',
+          '"Measured by one full rotation, a day on Venus lasts longer than its year" is an independent clause, and so is "the planet takes about 243 Earth days to spin once on its axis ...." A semicolon joins two independent clauses, so "year; the" is correct. "year, the" joins them with only a comma, a comma splice. "year the" has no punctuation, a run-on. "year, which the" turns the second part into a garbled relative clause ("which the planet takes ...") that does not fit the rest of the sentence.',
         hint: 'Is there a complete sentence before the blank and another after it?',
         traps: {
           0: {
@@ -64,7 +64,7 @@ export const BANK: SatBank = {
         id: 'q303',
         difficulty: 'EASY',
         passage:
-          'Traditional Neapolitan pizza follows strict rules set by an association of pizza makers in Naples, Italy. The dough, for example, may contain only four ______ water, salt, and yeast, and it must be kneaded by hand or with a low-speed mixer.',
+          'Traditional Neapolitan pizza follows strict rules set by an association of pizza makers in Naples, Italy. The dough, for example, may contain only four ______ water, salt, and yeast. It must also be kneaded by hand or with a low-speed mixer.',
         stem: STEM,
         choices: [
           'ingredients; flour,',
@@ -158,11 +158,11 @@ export const BANK: SatBank = {
           'year, as a result,',
           'year as a result,',
           'year. As a result,',
-          'year; as a result',
+          'year, as a result',
         ],
         correct: 2,
         explanation:
-          'The text before the blank ends a complete sentence ("The haze reflected sunlight ..., and average global temperatures dropped noticeably the following year"), and "1816 became known ... as “the Year Without a Summer”" is another complete sentence. "As a result" is a transition that belongs to the second sentence. A period followed by "As a result," is correct. "year, as a result," joins the sentences with commas only, a comma splice. "year as a result," has nothing separating the sentences. "year; as a result" correctly uses a semicolon but omits the comma after the introductory transition.',
+          'The text before the blank ends a complete sentence ("The haze reflected sunlight ..., and average global temperatures dropped noticeably the following year"), and "1816 became known ... as “the Year Without a Summer”" is another complete sentence. "As a result" is a transition that belongs to the second sentence. A period followed by "As a result," is correct. "year, as a result," joins the sentences with commas only, a comma splice. "year as a result," has nothing separating the sentences. "year, as a result" is also a comma splice, and it drops the comma that should follow the transition.',
         hint: 'Is "As a result" a joining word like "and," or a transition that begins a new clause?',
         traps: {
           0: {
@@ -174,8 +174,8 @@ export const BANK: SatBank = {
             why: 'Nothing separates the two complete sentences, so they run together into a run-on.',
           },
           3: {
-            type: 'METHOD',
-            why: 'The semicolon between the clauses works, but the transition "as a result" needs a comma before "1816."',
+            type: 'CONCEPT',
+            why: 'A comma before "as a result" cannot join two complete sentences, so this is a comma splice; it also omits the comma before "1816."',
           },
         },
       },
@@ -978,7 +978,7 @@ export const BANK: SatBank = {
         id: 'q315',
         difficulty: 'HARD',
         passage:
-          'In September 2013, at age sixty-four, Diana Nyad walked ashore in Key West, Florida, after nearly 53 hours in the water. By then she had ______ about 177 kilometers from Havana, Cuba, becoming the first person confirmed to make the crossing without a shark cage.',
+          'In September 2013, at age sixty-four, Diana Nyad walked ashore in Key West, Florida, after nearly 53 hours in the water. By then she had ______ about 177 kilometers from Havana, Cuba, without the protection of a shark cage.',
         stem: STEM,
         choices: ['swam', 'swimmed', 'swum', 'swims'],
         correct: 2,

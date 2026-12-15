@@ -2,8 +2,9 @@
  * Loads the SAT curriculum and content into a database, production included:
  *   1. academics: countries, curricula, the Digital SAT program, subjects, domains and skills
  *      (upserted by natural key, so domain and skill titles follow the code);
- *   2. content: skill lessons and questions (INSERT-ONLY by externalId; existing rows, including
- *      anything edited in the admin, are never changed);
+ *   2. content: skill lessons and questions, keyed by externalId. New questions are inserted; a
+ *      corrected seed question gets a new published version (past attempts keep the old one);
+ *      questions edited in the admin and existing lessons are never changed;
  *   3. mock tests: the published exam templates (rewritten only when their structure differs;
  *      past attempts keep their frozen papers).
  * No demo accounts are created. Safe to re-run.
@@ -24,7 +25,9 @@ async function main() {
   if (!url) throw new Error('Set DIRECT_DATABASE_URL (or DATABASE_URL)');
   const host = new URL(url).host;
   if (!process.argv.includes('--yes')) {
-    console.log(`[content-sync] would load SAT content into ${host}. Re-run with --yes to proceed.`);
+    console.log(
+      `[content-sync] would load SAT content into ${host}. Re-run with --yes to proceed.`,
+    );
     return;
   }
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
