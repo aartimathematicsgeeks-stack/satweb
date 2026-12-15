@@ -1,6 +1,7 @@
 import {
   ConsentType,
   CURRENT_CONSENT_VERSION,
+  EMAIL_SENDER,
   SubscriptionStatus,
   UserStatus,
 } from '@/shared/constants';
@@ -77,8 +78,7 @@ export class EmailService {
   }
 
   get from(): string {
-    const { productName, supportEmail } = this.config.brand;
-    return `${productName} <${supportEmail}>`;
+    return `${this.config.brand.productName} <${EMAIL_SENDER}>`;
   }
   get replyTo(): string {
     return this.config.brand.supportEmail;

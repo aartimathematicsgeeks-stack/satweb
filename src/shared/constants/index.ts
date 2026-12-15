@@ -15,6 +15,11 @@ export const DEFAULT_BRAND = {
   supportEmail: 'satgenius@mathematicsgeek.com',
   youtubeUrl: '',
 } as const;
+/**
+ * The From address of app emails. It must be on the domain verified in Resend
+ * (sat.mathematicsgeek.com); replies still go to the support address.
+ */
+export const EMAIL_SENDER = 'satgenius@sat.mathematicsgeek.com';
 /** The Mathematics Geek main site; this app is its SAT subdomain. */
 export const MAIN_SITE_URL = 'https://www.mathematicsgeek.com';
 /** This app's live address; used when NEXT_PUBLIC_SITE_URL is not a valid http(s) URL. */

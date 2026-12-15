@@ -5,7 +5,7 @@
  * (public/email/, deployed with the site), exactly like real sends.
  */
 import { randomUUID } from 'node:crypto';
-import { DEFAULT_BRAND } from '@/shared/constants';
+import { DEFAULT_BRAND, EMAIL_SENDER } from '@/shared/constants';
 import { giftCardImageUrl, giftCardKey } from '@/server/email/gift-card-image';
 import { renderEmail } from '@/server/email/templates';
 
@@ -167,8 +167,8 @@ async function main() {
       'idempotency-key': randomUUID(),
     },
     body: JSON.stringify({
-      // --from overrides the sender (e.g. onboarding@resend.dev before the domain is verified).
-      from: `${DEFAULT_BRAND.productName} <${arg('from-address') ?? DEFAULT_BRAND.supportEmail}>`,
+      // --from-address overrides the sender (it must be on a domain verified in Resend).
+      from: `${DEFAULT_BRAND.productName} <${arg('from-address') ?? EMAIL_SENDER}>`,
       reply_to: DEFAULT_BRAND.supportEmail,
       to: [to],
       subject: email.subject,
