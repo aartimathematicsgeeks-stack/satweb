@@ -1,5 +1,5 @@
 import { lessonVideo } from './lesson-videos';
-import { ActivityType, ErrorCode } from '@/shared/constants';
+import { ActivityType, ErrorCode, type Difficulty } from '@/shared/constants';
 import { ProgressStatus } from '@/server/db/generated/enums';
 import type {
   AnswerRevealDto,
@@ -35,6 +35,11 @@ import {
   toStudentQuestion,
 } from '../questions/domain/question-mapper';
 import { toStudentSummary } from '../students/student-summary';
+import {
+  ONE_QUESTION_INTRO,
+  knowledgeCheckExtras,
+  knowledgeCheckQuestionIds,
+} from './domain/knowledge-check';
 import { readSnapshot, snapshotQuestionIds, type LessonSnapshot } from './domain/lesson-snapshot';
 
 const TX_OPTS = { maxWait: 10_000, timeout: 30_000 } as const;
@@ -289,7 +294,8 @@ export class LearnService {
     lp: { completedSectionIds: string[]; status: string } | null,
   ): Promise<LessonDetailDto> {
     const subject = scope.subjects.find((x) => x.id === lesson.chapter.subjectId);
-    const questionIds = snapshotQuestionIds(snapshot);
+    const extras = await this.checkExtras(lesson, snapshot);
+    const questionIds = [...snapshotQuestionIds(snapshot), ...extras];
     const questions = questionIds.length
       ? await this.prisma.question.findMany({
           where: { ...SERVABLE_QUESTION, id: { in: questionIds } },
@@ -300,6 +306,16 @@ export class LearnService {
     for (const q of questions)
       if (q.publishedVersion) served.set(q.id, toStudentQuestion(q.publishedVersion));
     const sectionIds = new Set(snapshot.sections.map((x) => x.id));
+    const questionBlock = (questionId: string): ServedLessonBlock => ({
+      type: 'question',
+      questionId,
+      question: served.get(questionId) ?? null,
+    });
+    // The first "Check your understanding" part also gets the extra questions from the skill.
+    const checkSectionId = extras.length
+      ? snapshot.sections.find((x) => x.kind === 'KNOWLEDGE_CHECK')?.id
+      : undefined;
+    const checkCount = knowledgeCheckQuestionIds(snapshot).length + extras.length;
     return {
       id: lesson.id,
       title: snapshot.title || lesson.title,
@@ -317,15 +333,22 @@ export class LearnService {
         kind: sec.kind,
         title: sec.title,
         order: sec.order,
-        blocks: sec.blocks.map((b): ServedLessonBlock =>
-          b.type === 'question'
-            ? {
-                type: 'question',
-                questionId: b.questionId,
-                question: served.get(b.questionId) ?? null,
-              }
-            : b,
-        ),
+        blocks: [
+          ...sec.blocks.map((b): ServedLessonBlock => {
+            if (b.type === 'question') return questionBlock(b.questionId);
+            if (
+              sec.id === checkSectionId &&
+              b.type === 'paragraph' &&
+              b.text === ONE_QUESTION_INTRO
+            )
+              return {
+                ...b,
+                text: `Try these ${checkCount} test-style questions before you practice.`,
+              };
+            return b;
+          }),
+          ...(sec.id === checkSectionId ? extras.map(questionBlock) : []),
+        ],
       })),
       progress: {
         completedSectionIds: lp ? lp.completedSectionIds.filter((id) => sectionIds.has(id)) : [],
@@ -440,8 +463,8 @@ export class LearnService {
     lessonId: string,
     input: KnowledgeCheckInput,
   ): Promise<AnswerRevealDto> {
-    const { snapshot } = await this.servableLesson(studentId, lessonId);
-    const q = await this.lessonQuestion(snapshot, input.questionId);
+    const { lesson, snapshot } = await this.servableLesson(studentId, lessonId);
+    const q = await this.lessonQuestion(lesson, snapshot, input.questionId);
     const version = q.publishedVersion;
     const evaluation = evaluateAnswer(json<AnswerKey>(version.answerKey), input.response);
     await this.prisma.$transaction(async (tx) => {
@@ -471,8 +494,44 @@ export class LearnService {
     return toReveal(version, evaluation);
   }
 
-  private async lessonQuestion(snapshot: LessonSnapshot, questionId: string) {
-    if (!snapshotQuestionIds(snapshot).includes(questionId))
+  /**
+   * More questions from the lesson's skill (or its chapter, for a lesson without one) for its
+   * "Check your understanding" part, up to KNOWLEDGE_CHECK_QUESTIONS in all. Deterministic, so the
+   * knowledge check accepts exactly the questions the lesson shows.
+   */
+  private async checkExtras(
+    lesson: { topicId: string | null; chapterId: string },
+    snapshot: LessonSnapshot,
+  ): Promise<string[]> {
+    if (!snapshot.sections.some((x) => x.kind === 'KNOWLEDGE_CHECK')) return [];
+    const rows = await this.prisma.question.findMany({
+      where: {
+        ...SERVABLE_QUESTION,
+        ...(lesson.topicId
+          ? { topicId: lesson.topicId }
+          : { topic: { chapterId: lesson.chapterId } }),
+      },
+      select: { id: true, publishedVersion: { select: { difficulty: true } } },
+    });
+    return knowledgeCheckExtras(
+      knowledgeCheckQuestionIds(snapshot),
+      rows.flatMap((r) =>
+        r.publishedVersion
+          ? [{ id: r.id, difficulty: r.publishedVersion.difficulty as Difficulty }]
+          : [],
+      ),
+    );
+  }
+
+  private async lessonQuestion(
+    lesson: { topicId: string | null; chapterId: string },
+    snapshot: LessonSnapshot,
+    questionId: string,
+  ) {
+    if (
+      !snapshotQuestionIds(snapshot).includes(questionId) &&
+      !(await this.checkExtras(lesson, snapshot)).includes(questionId)
+    )
       throw Errors.notFound('Question in this lesson');
     const q = await this.prisma.question.findFirst({
       where: { ...SERVABLE_QUESTION, id: questionId },

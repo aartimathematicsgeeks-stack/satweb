@@ -384,6 +384,8 @@ export type AchievementCriterion = (typeof AchievementCriterion)[keyof typeof Ac
  */
 export const PRACTICE_MAX_QUESTIONS = 2000;
 export const LEARN_PRACTICE_QUESTIONS = 30;
+/** Questions in a lesson's "Check your understanding" part (the authored one plus more from its skill). */
+export const KNOWLEDGE_CHECK_QUESTIONS = 15;
 
 /** Mastery threshold (0–1) at which a topic counts as "strong". Below WEAK it is "needs practice". */
 export const MASTERY_STRONG = 0.8;

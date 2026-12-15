@@ -100,8 +100,9 @@ describe('Learn: scope, lessons and progress', () => {
       where: { id: unpublished.id },
       data: { archivedAt: new Date() },
     });
-    const { question: notInLesson } = await t.factory.publishedQuestion(f.a.topic.id);
+    const { question: notInLesson } = await t.factory.publishedQuestion(f.a.topic2.id);
     const { lesson } = await publishedLesson(t, f.a.chapter.id, {
+      topicId: f.a.topic.id,
       sections: [
         { kind: 'CONCEPT', blocks: [{ type: 'paragraph', text: 'Halves' }] },
         {
@@ -149,6 +150,66 @@ describe('Learn: scope, lessons and progress', () => {
       where: { studentId_topicId: { studentId: f.student.id, topicId: f.a.topic.id } },
     });
     expect(tp.attempted).toBe(1);
+  });
+
+  it('fills the knowledge check up to 15 questions from the lesson skill', async () => {
+    const f = await studentFixture(t);
+    const difficulties = ['EASY', 'MEDIUM', 'HARD', 'CHALLENGE'] as const;
+    const pool = [];
+    for (let i = 0; i < 20; i++)
+      pool.push(
+        (await t.factory.publishedQuestion(f.a.topic.id, { difficulty: difficulties[i % 4] }))
+          .question,
+      );
+    const { question: otherSkill } = await t.factory.publishedQuestion(f.a.topic2.id);
+    const authored = pool[0]!;
+    const { lesson } = await publishedLesson(t, f.a.chapter.id, {
+      topicId: f.a.topic.id,
+      sections: [
+        { kind: 'CONCEPT', blocks: [{ type: 'paragraph', text: 'Halves' }] },
+        {
+          kind: 'KNOWLEDGE_CHECK',
+          blocks: [
+            { type: 'paragraph', text: 'Try one test-style question before you practice.' },
+            { type: 'question', questionId: authored.id },
+          ],
+        },
+      ],
+    });
+    const get = () =>
+      t.call('GET', `/api/v1/learn/lessons/${lesson.id}`, { token: f.token }).expect(200);
+    const res = await get();
+    const blocks = res.body.sections[1].blocks as {
+      type: string;
+      text?: string;
+      questionId?: string;
+      question: unknown;
+    }[];
+    expect(blocks[0]!.text).toBe('Try these 15 test-style questions before you practice.');
+    const ids = blocks.filter((b) => b.type === 'question').map((b) => b.questionId!);
+    expect(ids).toHaveLength(15);
+    expect(ids[0]).toBe(authored.id);
+    expect(new Set(ids).size).toBe(15);
+    expect(blocks.filter((b) => b.type === 'question').every((b) => b.question)).toBe(true);
+    expect(ids).not.toContain(otherSkill.id);
+    // Same lesson, same set.
+    const again = (await get()).body.sections[1].blocks
+      .filter((b: { type: string }) => b.type === 'question')
+      .map((b: { questionId: string }) => b.questionId);
+    expect(again).toEqual(ids);
+
+    await t
+      .call('POST', `/api/v1/learn/lessons/${lesson.id}/check`, {
+        token: f.token,
+        body: { questionId: ids[14], response: { type: 'SINGLE_CHOICE', optionKey: 'B' } },
+      })
+      .expect(200);
+    await t
+      .call('POST', `/api/v1/learn/lessons/${lesson.id}/check`, {
+        token: f.token,
+        body: { questionId: otherSkill.id, response: { type: 'SINGLE_CHOICE', optionKey: 'B' } },
+      })
+      .expect(404);
   });
 
   it('records section progress idempotently and completes the lesson once', async () => {

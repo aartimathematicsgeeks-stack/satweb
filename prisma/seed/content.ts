@@ -26,6 +26,7 @@ import {
 import { PASSAGE_SEPARATOR } from '../../src/features/content/math-markup';
 import { Prisma, type PrismaClient } from '../../src/server/db/generated/client';
 import type { QuestionTrap } from '../../src/shared/mistakes';
+import { ONE_QUESTION_INTRO } from '../../src/server/modules/learn/domain/knowledge-check';
 import { evaluateAnswer } from '../../src/server/modules/questions/domain/answer-evaluator';
 import {
   contentHashOf,
@@ -167,7 +168,7 @@ export function satLessonSections(
   if (knowledgeCheckQuestionId)
     sections.push(
       s('KNOWLEDGE_CHECK', 'Check your understanding', [
-        { type: 'paragraph', text: 'Try one test-style question before you practice.' },
+        { type: 'paragraph', text: ONE_QUESTION_INTRO },
         { type: 'question', questionId: knowledgeCheckQuestionId },
       ]),
     );
