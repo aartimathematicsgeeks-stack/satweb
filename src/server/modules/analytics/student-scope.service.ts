@@ -1,4 +1,5 @@
 import { Errors } from '@/server/http/errors';
+import { deletedStudentsVisible } from '@/server/auth/deleted-students';
 import { localDate } from '@/server/lib/dates';
 import { Prisma, PrismaService } from '@/server/db/prisma';
 import { STUDENT_SUMMARY_INCLUDE, type StudentWithSummary } from '../students/student-summary';
@@ -77,7 +78,7 @@ export class StudentScopeService {
 
   async student(studentId: string): Promise<StudentWithSummary> {
     const s = await this.prisma.studentProfile.findFirst({
-      where: { id: studentId, deletedAt: null },
+      where: { id: studentId, ...(deletedStudentsVisible() ? {} : { deletedAt: null }) },
       include: STUDENT_SUMMARY_INCLUDE,
     });
     if (!s) throw Errors.notFound('Student');

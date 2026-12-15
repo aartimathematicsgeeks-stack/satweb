@@ -49,6 +49,13 @@ interface QuickLink {
 }
 const QUICK: QuickLink[] = [
   {
+    href: '/admin/students',
+    label: 'Students',
+    description: 'Every child’s profile, progress and activity',
+    icon: GraduationCap,
+    perm: Permission.STUDENTS_VIEW_ALL,
+  },
+  {
     href: '/admin/questions/new',
     label: 'New question',
     description: 'Write a question with answer key and explanation',
@@ -95,7 +102,7 @@ const QUICK: QuickLink[] = [
 export function DashboardScreen() {
   const can = useCan();
   const name = useSession((s) => s.me?.user.name);
-  const stats = useAdminStats();
+  const stats = useAdminStats(can(Permission.ANALYTICS_VIEW));
   const canReview = can(Permission.CONTENT_REVIEW) || can(Permission.CONTENT_PUBLISH);
   const queue = useReviewQueue(can(Permission.CONTENT_READ));
   const pending = queue.data?.length ?? stats.data?.content.questionsPendingReview;
@@ -132,93 +139,95 @@ export function DashboardScreen() {
         </Link>
       ) : null}
 
-      <section aria-labelledby="stats-h" className="flex flex-col gap-4">
-        <h2 id="stats-h" className="sr-only">
-          Statistics
-        </h2>
-        {stats.error && !s ? (
-          <Card>
-            <ErrorState
-              error={stats.error}
-              onRetry={() => void stats.refetch()}
-              title="Couldn’t load statistics"
-            />
-          </Card>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard title="Content" loading={!s}>
-              {s ? (
-                <>
-                  <Stat
-                    icon={CircleHelp}
-                    value={n(s.content.questionsPublished)}
-                    label="Published questions"
-                  />
-                  <Stat
-                    icon={Hourglass}
-                    tone="warning"
-                    value={n(s.content.questionsPendingReview)}
-                    label="Questions pending review"
-                  />
-                </>
-              ) : null}
-            </StatCard>
-            <StatCard title="Lessons & tests" loading={!s}>
-              {s ? (
-                <>
-                  <Stat
-                    icon={BookOpen}
-                    tone="success"
-                    value={n(s.content.lessonsPublished)}
-                    label="Published lessons"
-                  />
-                  <Stat
-                    icon={Timer}
-                    tone="info"
-                    value={n(s.content.examTemplatesPublished)}
-                    label="Published mock tests"
-                  />
-                </>
-              ) : null}
-            </StatCard>
-            <StatCard title="Last 7 days" loading={!s}>
-              {s ? (
-                <>
-                  <Stat
-                    icon={Zap}
-                    value={n(s.activity.practiceAnswers7d)}
-                    label="Practice answers"
-                  />
-                  <Stat
-                    icon={GraduationCap}
-                    tone="success"
-                    value={n(s.activity.examsSubmitted7d)}
-                    label={`Exams submitted · ${n(s.activity.activeStudents7d)} active students`}
-                  />
-                </>
-              ) : null}
-            </StatCard>
-            <StatCard title="People" loading={!s}>
-              {s ? (
-                <>
-                  <Stat
-                    icon={Users}
-                    tone="info"
-                    value={`${n(s.users.parents)} / ${n(s.users.students)}`}
-                    label="Parents / students"
-                  />
-                  <Stat
-                    icon={UserRound}
-                    tone="primary"
-                    value={`${n(s.users.staff)} · ${n(s.subscriptions.active)}`}
-                    label="Staff · active subscriptions"
-                  />
-                </>
-              ) : null}
-            </StatCard>
-          </div>
-        )}
-      </section>
+      {can(Permission.ANALYTICS_VIEW) ? (
+        <section aria-labelledby="stats-h" className="flex flex-col gap-4">
+          <h2 id="stats-h" className="sr-only">
+            Statistics
+          </h2>
+          {stats.error && !s ? (
+            <Card>
+              <ErrorState
+                error={stats.error}
+                onRetry={() => void stats.refetch()}
+                title="Couldn’t load statistics"
+              />
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <StatCard title="Content" loading={!s}>
+                {s ? (
+                  <>
+                    <Stat
+                      icon={CircleHelp}
+                      value={n(s.content.questionsPublished)}
+                      label="Published questions"
+                    />
+                    <Stat
+                      icon={Hourglass}
+                      tone="warning"
+                      value={n(s.content.questionsPendingReview)}
+                      label="Questions pending review"
+                    />
+                  </>
+                ) : null}
+              </StatCard>
+              <StatCard title="Lessons & tests" loading={!s}>
+                {s ? (
+                  <>
+                    <Stat
+                      icon={BookOpen}
+                      tone="success"
+                      value={n(s.content.lessonsPublished)}
+                      label="Published lessons"
+                    />
+                    <Stat
+                      icon={Timer}
+                      tone="info"
+                      value={n(s.content.examTemplatesPublished)}
+                      label="Published mock tests"
+                    />
+                  </>
+                ) : null}
+              </StatCard>
+              <StatCard title="Last 7 days" loading={!s}>
+                {s ? (
+                  <>
+                    <Stat
+                      icon={Zap}
+                      value={n(s.activity.practiceAnswers7d)}
+                      label="Practice answers"
+                    />
+                    <Stat
+                      icon={GraduationCap}
+                      tone="success"
+                      value={n(s.activity.examsSubmitted7d)}
+                      label={`Exams submitted · ${n(s.activity.activeStudents7d)} active students`}
+                    />
+                  </>
+                ) : null}
+              </StatCard>
+              <StatCard title="People" loading={!s}>
+                {s ? (
+                  <>
+                    <Stat
+                      icon={Users}
+                      tone="info"
+                      value={`${n(s.users.parents)} / ${n(s.users.students)}`}
+                      label="Parents / students"
+                    />
+                    <Stat
+                      icon={UserRound}
+                      tone="primary"
+                      value={`${n(s.users.staff)} · ${n(s.subscriptions.active)}`}
+                      label="Staff · active subscriptions"
+                    />
+                  </>
+                ) : null}
+              </StatCard>
+            </div>
+          )}
+        </section>
+      ) : null}
 
       <section aria-labelledby="quick-h" className="flex flex-col gap-4">
         <SectionHeader title={<span id="quick-h">Quick actions</span>} />

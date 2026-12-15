@@ -20,6 +20,7 @@ import { mistakeRoutes } from './modules/mistakes/routes';
 import { printablesRoutes } from './modules/printables/routes';
 import { questionsRoutes } from './modules/questions/routes';
 import { studentsRoutes } from './modules/students/routes';
+import { staffStudentsRoutes } from './modules/students/staff-routes';
 import { testimonialsRoutes } from './modules/testimonials/routes';
 
 /**
@@ -30,6 +31,7 @@ export function registerRoutes(route: Router) {
   healthRoutes(route);
   authRoutes(route);
   studentsRoutes(route);
+  staffStudentsRoutes(route);
   academicsRoutes(route);
   contentRoutes(route);
   lessonsRoutes(route);

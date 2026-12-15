@@ -59,7 +59,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       blocks: [
         {
           type: 'p',
-          text: 'Accounts can only be created by adults: a parent or legal guardian aged 18 or over, and members of our own team (staff accounts for administrators, editors and reviewers). Students never create accounts and never give us an email address or password. A parent adds a student profile in the parent account and opens the student’s study profile from there. Leaving the student’s study profile to reach parent settings or billing requires the parent’s password.',
+          text: 'Accounts can only be created by adults: a parent or legal guardian aged 18 or over, and members of our own team (staff accounts for administrators, teachers, editors and reviewers). Students never create accounts and never give us an email address or password. A parent adds a student profile in the parent account and opens the student’s study profile from there. Leaving the student’s study profile to reach parent settings or billing requires the parent’s password.',
         },
         {
           type: 'p',
@@ -210,7 +210,7 @@ export const PRIVACY_POLICY: LegalDocument = {
           type: 'list',
           items: [
             'Account and study data: for as long as the account is active.',
-            'Deleted student profile: removed from the service immediately and permanently erased within 30 days.',
+            'Deleted student profile: removed from your account immediately and permanently erased within 30 days. Until it is erased, our teachers can still view it (read-only).',
             'Deleted account: removed from the service immediately and permanently erased, including all student profiles, after a 30-day grace period (during which you can ask us to cancel the deletion). Backups containing the data are overwritten in the normal backup cycle.',
             'Billing records: kept for the period required by tax and accounting law, with no study data attached.',
             'Quick Assessment (no account): kept until you ask us to delete it. Write to us and we will erase the email address, the mobile number, the answers and the email history.',
@@ -251,7 +251,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       blocks: [
         {
           type: 'p',
-          text: 'We use encryption in transit and at rest, short-lived access tokens, role-based staff access with audit logs, and separate student sessions so that a student profile can never reach parent settings or billing. No system is perfectly secure; if a breach affecting your information occurs, we will notify you and the relevant authorities as required by law.',
+          text: 'We use encryption in transit and at rest, short-lived access tokens, role-based staff access with audit logs (our teachers can view student profiles and progress, read-only, to support learning; every profile they open is logged), and separate student sessions so that a student profile can never reach parent settings or billing. No system is perfectly secure; if a breach affecting your information occurs, we will notify you and the relevant authorities as required by law.',
         },
       ],
     },

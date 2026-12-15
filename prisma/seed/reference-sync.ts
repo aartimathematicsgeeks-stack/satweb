@@ -36,6 +36,7 @@ const ROLE_NAMES: Record<string, string> = {
   PARENT: 'Parent',
   CONTENT_MANAGER: 'Content Manager',
   CONTENT_REVIEWER: 'Content Reviewer',
+  TEACHER: 'Teacher',
   SUPER_ADMIN: 'Super Admin',
 };
 
@@ -44,6 +45,7 @@ export interface SyncReport {
   roles: number;
   grantsAdded: number;
   grantsRevoked: number;
+  teachersAdded: number;
   featureFlags: number;
   countries: number;
   curricula: number;
@@ -68,6 +70,7 @@ export async function syncReferenceData(
     roles: 0,
     grantsAdded: 0,
     grantsRevoked: 0,
+    teachersAdded: 0,
     featureFlags: 0,
     countries: 0,
     curricula: 0,
@@ -127,6 +130,20 @@ export async function syncReferenceData(
             where: { roleId: role.id, permissionId: { in: remove } },
           })
         ).count;
+    }
+    // Every Super Admin also holds the Teacher role (it is how staff follow children's progress).
+    const teacher = await tx.role.findUnique({ where: { code: 'TEACHER' }, select: { id: true } });
+    if (teacher) {
+      const admins = await tx.userRole.findMany({
+        where: { role: { code: 'SUPER_ADMIN' } },
+        select: { userId: true },
+      });
+      r.teachersAdded = (
+        await tx.userRole.createMany({
+          data: admins.map((a) => ({ userId: a.userId, roleId: teacher.id })),
+          skipDuplicates: true,
+        })
+      ).count;
     }
   });
   r.featureFlags = (

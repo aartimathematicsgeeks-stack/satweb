@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MistakeDiagnosisDto } from '@/shared/types';
 import type { SelfReportType } from '@/shared/mistakes';
 import { api, studentApi } from '@/lib/api';
+import { useStudentScope } from '@/features/parent/student-scope';
 
 /** Student-scoped keys start with 'student' so the session gate clears them with the rest. */
 export const mistakeKeys = {
@@ -51,9 +52,10 @@ export function useReportMistake() {
 // ---------------------------------------------------------------- parent view of a child
 
 export function useChildMistakeSummary(studentId: string | undefined) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: mistakeKeys.child(studentId ?? ''),
-    queryFn: () => api.students.mistakeSummary(studentId!),
+    queryFn: () => reads.mistakeSummary(studentId!),
     enabled: !!studentId,
   });
 }

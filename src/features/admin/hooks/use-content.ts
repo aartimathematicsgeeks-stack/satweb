@@ -19,8 +19,8 @@ function invalidateContentLists(qc: QueryClient) {
 }
 
 // ---------------------------------------------------------------------------- dashboard & review
-export function useAdminStats() {
-  return useQuery({ queryKey: adminKeys.stats(), queryFn: () => api.admin.stats() });
+export function useAdminStats(enabled = true) {
+  return useQuery({ queryKey: adminKeys.stats(), queryFn: () => api.admin.stats(), enabled });
 }
 
 export function useReviewQueue(enabled = true) {

@@ -21,6 +21,7 @@ import { errorMessage } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDuration, formatPercent, formatPercentage } from './format';
 import { useChild, useExamResult } from './hooks';
+import { useStudentScope } from './student-scope';
 
 type Filter = 'all' | 'incorrect' | 'unanswered';
 
@@ -28,9 +29,10 @@ type Filter = 'all' | 'incorrect' | 'unanswered';
 export function ExamReviewScreen({ childId, attemptId }: { childId: string; attemptId: string }) {
   const result = useExamResult(childId, attemptId);
   const child = useChild(childId);
+  const { childHref } = useStudentScope();
   const back = (
     <Link
-      href={`/parent/children/${childId}`}
+      href={childHref(childId)}
       className="inline-flex min-h-11 w-fit items-center gap-1.5 font-bold text-primary hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />{' '}

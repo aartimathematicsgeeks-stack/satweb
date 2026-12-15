@@ -74,6 +74,7 @@ const STAFF_ROLES: RoleCode[] = [
   RoleCode.SUPER_ADMIN,
   RoleCode.CONTENT_MANAGER,
   RoleCode.CONTENT_REVIEWER,
+  RoleCode.TEACHER,
 ];
 
 export function isStaff(me: MeResponse | null): boolean {

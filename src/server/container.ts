@@ -68,6 +68,7 @@ import { PrintablesService } from './modules/printables/printables.service';
 import { PassagesService } from './modules/questions/passages.service';
 import { QuestionsService } from './modules/questions/questions.service';
 import { StudentsService } from './modules/students/students.service';
+import { StaffStudentsService } from './modules/students/staff-students.service';
 import { TestimonialsService } from './modules/testimonials/testimonials.service';
 
 /**
@@ -235,6 +236,9 @@ export class Container {
       'upgradeNudges',
       () => new UpgradeNudgeService(this.prisma, this.notifications, this.email),
     );
+  }
+  get staffStudents(): StaffStudentsService {
+    return this.once('staffStudents', () => new StaffStudentsService(this.prisma, this.audit));
   }
   get studentScope(): StudentScopeService {
     return this.once('studentScope', () => new StudentScopeService(this.prisma));

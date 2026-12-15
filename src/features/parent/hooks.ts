@@ -16,6 +16,7 @@ import type {
 } from '@/shared/validation';
 import { api } from '@/lib/api';
 import { useSession } from '@/store/session';
+import { useStudentScope } from './student-scope';
 
 export const parentKeys = {
   all: ['parent'] as const,
@@ -47,12 +48,16 @@ export function useChildren() {
 
 export function useChild(id: string | undefined) {
   const qc = useQueryClient();
+  const { staff } = useStudentScope();
   return useQuery({
-    queryKey: parentKeys.child(id ?? ''),
-    queryFn: () => api.students.get(id!),
+    queryKey: staff ? ['staff', 'students', id ?? '', 'summary'] : parentKeys.child(id ?? ''),
+    queryFn: () =>
+      staff ? api.staffStudents.get(id!).then((d) => d.student) : api.students.get(id!),
     enabled: !!id,
     initialData: () =>
-      qc.getQueryData<StudentSummary[]>(parentKeys.children)?.find((c) => c.id === id),
+      staff
+        ? undefined
+        : qc.getQueryData<StudentSummary[]>(parentKeys.children)?.find((c) => c.id === id),
   });
 }
 
@@ -68,52 +73,59 @@ export function useChildrenProgress(ids: string[]) {
 
 /** The classes a child has learnt in, newest first (the current class is always there). */
 export function useChildClasses(id: string | undefined) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: parentKeys.classes(id ?? ''),
-    queryFn: () => api.students.classes(id!),
+    queryFn: () => reads.classes(id!),
     enabled: !!id,
   });
 }
 // `grade` (optional): an earlier class to look back at; omitted = the current class.
 export function useChildOverview(id: string | undefined, grade?: string) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: parentKeys.overview(id ?? '', grade),
-    queryFn: () => api.students.overview(id!, grade),
+    queryFn: () => reads.overview(id!, grade),
     enabled: !!id,
   });
 }
 export function useChildPerformance(id: string | undefined, grade?: string) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: parentKeys.performance(id ?? '', grade),
-    queryFn: () => api.students.performance(id!, grade),
+    queryFn: () => reads.performance(id!, grade),
     enabled: !!id,
   });
 }
 export function useChildActivity(id: string | undefined, days: number, grade?: string) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: parentKeys.activity(id ?? '', days, grade),
-    queryFn: () => api.students.activity(id!, days, grade),
+    queryFn: () => reads.activity(id!, days, grade),
     enabled: !!id,
   });
 }
 export function useChildAchievements(id: string | undefined, grade?: string) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: parentKeys.achievements(id ?? '', grade),
-    queryFn: () => api.students.achievements(id!, grade),
+    queryFn: () => reads.achievements(id!, grade),
     enabled: !!id,
   });
 }
 export function useChildExamAttempts(id: string | undefined, grade?: string) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: parentKeys.examAttempts(id ?? '', grade),
-    queryFn: () => api.students.examAttempts(id!, grade),
+    queryFn: () => reads.examAttempts(id!, grade),
     enabled: !!id,
   });
 }
 export function useExamResult(id: string | undefined, attemptId: string | undefined) {
+  const { reads } = useStudentScope();
   return useQuery({
     queryKey: parentKeys.examResult(id ?? '', attemptId ?? ''),
-    queryFn: () => api.students.examResult(id!, attemptId!),
+    queryFn: () => reads.examResult(id!, attemptId!),
     enabled: !!id && !!attemptId,
   });
 }

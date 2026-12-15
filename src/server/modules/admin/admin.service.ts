@@ -61,6 +61,13 @@ export interface AuditListQuery extends PaginationQuery {
   actorUserId?: string;
 }
 
+/** Unique roles; a Super Admin always holds the Teacher role too. */
+function withTeacher(roles: RoleCode[]): RoleCode[] {
+  const set = new Set(roles);
+  if (set.has(RoleCode.SUPER_ADMIN)) set.add(RoleCode.TEACHER);
+  return [...set];
+}
+
 export class AdminService {
   private readonly logger = createLogger(AdminService.name);
 
@@ -182,7 +189,7 @@ export class AdminService {
 
     let nextRoles: RoleCode[] | undefined;
     if (input.roles) {
-      nextRoles = [...new Set(input.roles)];
+      nextRoles = withTeacher(input.roles);
       if (
         isSelf &&
         currentRoles.includes(RoleCode.SUPER_ADMIN) &&
@@ -232,7 +239,7 @@ export class AdminService {
   }
 
   async inviteStaff(principal: UserPrincipal, input: AdminInviteStaffInput): Promise<AdminUserDto> {
-    const roles = [...new Set(input.roles)];
+    const roles = withTeacher(input.roles);
     if (roles.includes(RoleCode.PARENT))
       throw Errors.validation('Staff invitations cannot grant the Parent role');
     const email = input.email.toLowerCase();

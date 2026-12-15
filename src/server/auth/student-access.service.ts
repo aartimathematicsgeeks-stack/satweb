@@ -6,7 +6,8 @@ import type { Principal } from './principal';
  * Central ownership check for every endpoint that touches a student's data.
  * - A student principal may only access itself.
  * - A parent may only access children linked through ParentStudentRelationship.
- * - Everyone else (including staff) is denied: child data is not browsable by staff via these APIs.
+ * - Everyone else (including staff) is denied here. Teachers read children through the separate,
+ *   read-only /admin/students routes (students.view_all), which are audited.
  * Failures are reported as 404 so the existence of other students is never revealed.
  */
 export class StudentAccessService {

@@ -6,6 +6,7 @@ const ROLE_NAMES: Record<string, string> = {
   PARENT: 'Parent',
   CONTENT_MANAGER: 'Content Manager',
   CONTENT_REVIEWER: 'Content Reviewer',
+  TEACHER: 'Teacher',
   SUPER_ADMIN: 'Super Admin',
 };
 

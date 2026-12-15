@@ -40,6 +40,7 @@ const ROLE_LABEL: Record<RoleCode, string> = {
   PARENT: 'Parent',
   CONTENT_MANAGER: 'Content manager',
   CONTENT_REVIEWER: 'Content reviewer',
+  TEACHER: 'Teacher',
   SUPER_ADMIN: 'Super admin',
 };
 const STATUS_TONE: Record<UserStatus, BadgeTone> = {

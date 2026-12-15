@@ -7,6 +7,7 @@ import { THREE_DECIMAL_CURRENCIES } from '@/shared/billing/promo';
 import { GIFT, GIFT_MONTHS, GIFT_THEMES } from '@/shared/billing/gift';
 import { checkPhone, E164, PHONE_MESSAGES } from '@/shared/phone';
 import {
+  ACTIVITY_TYPES,
   ASSESSMENT,
   AVATARS,
   CONSENT_TYPES,
@@ -1133,6 +1134,27 @@ export const leadFilterSchema = z.object({
   registered: z.enum(['yes', 'no']).optional(),
 });
 export type LeadFilter = z.infer<typeof leadFilterSchema>;
+
+// ---------------------------------------------------------------- staff view of children
+export const staffStudentListQuerySchema = paginationQuerySchema.extend({
+  /** active (default), deleted (awaiting erasure) or all. */
+  status: z.enum(['active', 'deleted', 'all']).default('active'),
+});
+export type StaffStudentListQuery = z.infer<typeof staffStudentListQuerySchema>;
+
+export const staffCalendarQuerySchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM'),
+});
+export const staffActivityQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(50),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+    .optional(),
+  type: z.enum(ACTIVITY_TYPES).optional(),
+});
+export type StaffActivityQuery = z.infer<typeof staffActivityQuerySchema>;
 
 export const leadListQuerySchema = paginationQuerySchema.extend(leadFilterSchema.shape);
 export type LeadListQuery = z.infer<typeof leadListQuerySchema>;

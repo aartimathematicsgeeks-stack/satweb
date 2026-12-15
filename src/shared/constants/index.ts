@@ -47,6 +47,8 @@ export const RoleCode = {
   PARENT: 'PARENT',
   CONTENT_MANAGER: 'CONTENT_MANAGER',
   CONTENT_REVIEWER: 'CONTENT_REVIEWER',
+  /** Staff who follow every child's profile and progress (read-only). Super Admins hold it too. */
+  TEACHER: 'TEACHER',
   SUPER_ADMIN: 'SUPER_ADMIN',
 } as const;
 export type RoleCode = (typeof RoleCode)[keyof typeof RoleCode];
@@ -71,6 +73,8 @@ export const Permission = {
   AUDIT_VIEW: 'audit.view',
   LEADS_MANAGE: 'leads.manage',
   STUDENTS_MANAGE_OWN: 'students.manage_own',
+  /** Read-only view of every child (deleted ones too, until erased), for teachers. */
+  STUDENTS_VIEW_ALL: 'students.view_all',
 } as const;
 export type Permission = (typeof Permission)[keyof typeof Permission];
 export const PERMISSIONS = values(Permission);
@@ -90,6 +94,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<RoleCode, Permission[]> = {
     Permission.CONTENT_REVIEW,
     Permission.CONTENT_PUBLISH,
   ],
+  TEACHER: [Permission.STUDENTS_VIEW_ALL],
   SUPER_ADMIN: values(Permission).filter((p) => p !== Permission.STUDENTS_MANAGE_OWN),
 };
 
@@ -356,6 +361,7 @@ export const ActivityType = {
   ACHIEVEMENT_EARNED: 'ACHIEVEMENT_EARNED',
 } as const;
 export type ActivityType = (typeof ActivityType)[keyof typeof ActivityType];
+export const ACTIVITY_TYPES = values(ActivityType);
 
 export const AchievementCriterion = {
   STREAK_DAYS: 'STREAK_DAYS',

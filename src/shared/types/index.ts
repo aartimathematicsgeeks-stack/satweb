@@ -1212,6 +1212,57 @@ export interface AdminUserDto {
   createdAt: ISODate;
   lastSeenAt: ISODate | null;
 }
+// ---------------------------------------------------------------- staff view of children
+/** A parent linked to a child, as staff see them. */
+export interface StaffParentDto {
+  userId: string;
+  name: string | null;
+  email: string;
+  phone: string | null;
+}
+export interface StaffStudentListItem {
+  id: string;
+  displayName: string;
+  avatar: string;
+  /** e.g. "SAT" programme label, as gradeLabel() renders it. */
+  grade: StudentSummary['grade'];
+  country: StudentSummary['country'];
+  parents: StaffParentDto[];
+  createdAt: ISODate;
+  /** Student-local date of the last learning activity. */
+  lastActiveDate: string | null;
+  totalXp: number;
+  questionsAttempted: number;
+  /** Set when a parent deleted the child; the data is erased on `erasesAt`. */
+  deletedAt: ISODate | null;
+  erasesAt: ISODate | null;
+}
+export interface StaffStudentDetail {
+  student: StudentSummary;
+  parents: StaffParentDto[];
+  timezone: string;
+  deletedAt: ISODate | null;
+  erasesAt: ISODate | null;
+  /** First and last student-local dates with any activity (bounds the calendar). */
+  firstActiveDate: string | null;
+  lastActiveDate: string | null;
+}
+/** One day of the activity calendar (all classes together). */
+export interface StaffCalendarDay extends DailyActivityPoint {
+  /** Number of recorded activities (answers included). */
+  activities: number;
+}
+export interface StaffCalendarMonth {
+  month: string;
+  dailyGoalMinutes: number;
+  days: StaffCalendarDay[];
+}
+export interface StaffActivityItem extends ActivityItem {
+  /** Student-local date. */
+  date: string;
+  xp: number;
+}
+
 export interface AuditLogDto {
   id: string;
   action: string;

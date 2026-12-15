@@ -236,6 +236,69 @@ export class ApiClient {
   };
 
   // ---------------------------------------------------------------- students (parent)
+  /**
+   * Reports about one child. Parents read them under /students; staff (teachers) read the same
+   * reports for any child under /admin/students.
+   */
+  studentReads(base: '/students' | '/admin/students') {
+    return {
+      /** The classes a child has learnt in (progress is kept per class), newest first. */
+      classes: (id: string) => this.request<T.ChildClassDto[]>('GET', `${base}/${id}/classes`),
+      /** `gradeId`: an earlier class to look back at (default: the current class). */
+      overview: (id: string, gradeId?: string) =>
+        this.request<T.ParentChildOverview>('GET', `${base}/${id}/overview`, {
+          query: { gradeId },
+        }),
+      progress: (id: string, gradeId?: string) =>
+        this.request<T.StudentProgressReport>('GET', `${base}/${id}/progress`, {
+          query: { gradeId },
+        }),
+      performance: (id: string, gradeId?: string) =>
+        this.request<T.StudentPerformanceReport>('GET', `${base}/${id}/performance`, {
+          query: { gradeId },
+        }),
+      recommendations: (id: string) =>
+        this.request<T.RecommendationDto[]>('GET', `${base}/${id}/recommendations`),
+      activity: (id: string, days = 30, gradeId?: string) =>
+        this.request<{ daily: T.DailyActivityPoint[]; items: T.ActivityItem[] }>(
+          'GET',
+          `${base}/${id}/activity`,
+          {
+            query: { days, gradeId },
+          },
+        ),
+      achievements: (id: string, gradeId?: string) =>
+        this.request<T.AchievementDto[]>('GET', `${base}/${id}/achievements`, {
+          query: { gradeId },
+        }),
+      examAttempts: (id: string, gradeId?: string) =>
+        this.request<T.ExamAttemptListItem[]>('GET', `${base}/${id}/exam-attempts`, {
+          query: { gradeId },
+        }),
+      examResult: (id: string, attemptId: string) =>
+        this.request<T.ExamResultDetail>('GET', `${base}/${id}/exam-attempts/${attemptId}/result`),
+      /** Mistake Detective: where this student's points leak. */
+      mistakeSummary: (id: string) =>
+        this.request<T.MistakeSummary>('GET', `${base}/${id}/mistakes/summary`),
+    };
+  }
+
+  /** Admin → Students: every child, read-only (students.view_all). */
+  readonly staffStudents = {
+    ...this.studentReads('/admin/students'),
+    list: (query: Partial<V.StaffStudentListQuery> = {}) =>
+      this.request<T.Paginated<T.StaffStudentListItem>>('GET', '/admin/students', { query }),
+    get: (id: string) => this.request<T.StaffStudentDetail>('GET', `/admin/students/${id}`),
+    calendar: (id: string, month: string) =>
+      this.request<T.StaffCalendarMonth>('GET', `/admin/students/${id}/calendar`, {
+        query: { month },
+      }),
+    activities: (id: string, query: Partial<V.StaffActivityQuery> = {}) =>
+      this.request<T.Paginated<T.StaffActivityItem>>('GET', `/admin/students/${id}/activities`, {
+        query,
+      }),
+  };
+
   readonly students = {
     list: () => this.request<T.StudentSummary[]>('GET', '/students'),
     get: (id: string) => this.request<T.StudentSummary>('GET', `/students/${id}`),
@@ -244,41 +307,7 @@ export class ApiClient {
     update: (id: string, body: V.UpdateStudentInput) =>
       this.request<T.StudentSummary>('PATCH', `/students/${id}`, { body }),
     remove: (id: string) => this.request<void>('DELETE', `/students/${id}`),
-    /** The classes a child has learnt in (progress is kept per class), newest first. */
-    classes: (id: string) => this.request<T.ChildClassDto[]>('GET', `/students/${id}/classes`),
-    /** `gradeId`: an earlier class to look back at (default: the current class). */
-    overview: (id: string, gradeId?: string) =>
-      this.request<T.ParentChildOverview>('GET', `/students/${id}/overview`, {
-        query: { gradeId },
-      }),
-    progress: (id: string, gradeId?: string) =>
-      this.request<T.StudentProgressReport>('GET', `/students/${id}/progress`, {
-        query: { gradeId },
-      }),
-    performance: (id: string, gradeId?: string) =>
-      this.request<T.StudentPerformanceReport>('GET', `/students/${id}/performance`, {
-        query: { gradeId },
-      }),
-    recommendations: (id: string) =>
-      this.request<T.RecommendationDto[]>('GET', `/students/${id}/recommendations`),
-    activity: (id: string, days = 30, gradeId?: string) =>
-      this.request<{ daily: T.DailyActivityPoint[]; items: T.ActivityItem[] }>(
-        'GET',
-        `/students/${id}/activity`,
-        {
-          query: { days, gradeId },
-        },
-      ),
-    achievements: (id: string, gradeId?: string) =>
-      this.request<T.AchievementDto[]>('GET', `/students/${id}/achievements`, {
-        query: { gradeId },
-      }),
-    examAttempts: (id: string, gradeId?: string) =>
-      this.request<T.ExamAttemptListItem[]>('GET', `/students/${id}/exam-attempts`, {
-        query: { gradeId },
-      }),
-    examResult: (id: string, attemptId: string) =>
-      this.request<T.ExamResultDetail>('GET', `/students/${id}/exam-attempts/${attemptId}/result`),
+    ...this.studentReads('/students'),
     /** Mock tests and chapters/topics that can be printed for this child. */
     printables: (id: string) =>
       this.request<T.PrintablesCatalogDto>('GET', `/students/${id}/printables`),
@@ -289,9 +318,6 @@ export class ApiClient {
       }),
     worksheet: (id: string, query: V.WorksheetQueryInput) =>
       this.request<T.PrintablePaperDto>('GET', `/students/${id}/worksheet`, { query }),
-    /** Mistake Detective: where this student's points leak. */
-    mistakeSummary: (id: string) =>
-      this.request<T.MistakeSummary>('GET', `/students/${id}/mistakes/summary`),
     mistakes: (id: string, query: MistakeListQuery = {}) =>
       this.request<T.Paginated<T.MistakeListItem>>('GET', `/students/${id}/mistakes`, { query }),
     mistake: (id: string, mistakeId: string) =>

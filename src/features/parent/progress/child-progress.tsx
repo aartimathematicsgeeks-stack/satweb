@@ -60,6 +60,7 @@ import {
 } from '../hooks';
 import { AchievementIcon, badgeTiers, nextBadges } from '@/features/progress/achievement-icon';
 import { PracticeLevelPanel } from '../practice-level';
+import { useStudentScope } from '../student-scope';
 import { ActivityChart } from './activity-chart';
 import { PerformanceBreakdown } from './performance-breakdown';
 
@@ -107,6 +108,7 @@ export function ChildProgressView({
   childId: string;
   showHeader?: boolean;
 }) {
+  const { staff } = useStudentScope();
   const classes = useChildClasses(childId);
   // '' = the class the child is in now; otherwise an earlier class being looked back at.
   const [grade, setGrade] = useState('');
@@ -176,7 +178,7 @@ export function ChildProgressView({
         <Skeleton className="h-32 w-full rounded-card" />
       )}
 
-      {student && overview.data && !past ? (
+      {student && overview.data && !past && !staff ? (
         <PracticeLevelPanel student={student} suggestion={overview.data.levelSuggestion} />
       ) : null}
 
@@ -538,6 +540,7 @@ function Recommendations({ items }: { items: RecommendationDto[] }) {
 }
 
 function RecentExams({ childId, exams }: { childId: string; exams: ExamAttemptListItem[] }) {
+  const { childHref } = useStudentScope();
   const done = exams.filter((e) => e.status === 'SUBMITTED' || e.status === 'AUTO_SUBMITTED');
   const inProgress = exams.length - done.length;
   if (done.length === 0) {
@@ -554,7 +557,7 @@ function RecentExams({ childId, exams }: { childId: string; exams: ExamAttemptLi
       {done.map((e) => (
         <li key={e.id}>
           <Link
-            href={`/parent/children/${childId}/exams/${e.id}`}
+            href={`${childHref(childId)}/exams/${e.id}`}
             className="group flex min-h-14 items-center justify-between gap-3 py-3"
           >
             <div className="min-w-0">
