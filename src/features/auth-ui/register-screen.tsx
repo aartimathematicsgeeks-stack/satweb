@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { MailCheck } from 'lucide-react';
 import { Banner, ButtonLink } from '@/components/ui';
-import { useCatalog, useSignupCountry } from '@/features/public/hooks';
+import { useCatalog, usePhoneCountry, useSignupCountry } from '@/features/public/hooks';
 import { signInWithGoogle } from '@/features/auth/auth';
 import { ApiError, errorMessage, fieldErrors } from '@/lib/api';
 import { appConfig } from '@/lib/config';
@@ -28,6 +28,7 @@ export function RegisterScreen() {
     [catalog.data],
   );
   const defaultCountry = useSignupCountry(countries);
+  const phoneCountry = usePhoneCountry();
 
   useEffect(() => () => setBusy(false), [setBusy]);
 
@@ -132,6 +133,7 @@ export function RegisterScreen() {
         countriesStatus={catalog.isPending ? 'loading' : catalog.isError ? 'error' : 'ready'}
         onRetryCountries={() => void catalog.refetch()}
         defaultCountry={defaultCountry}
+        defaultPhoneCountry={phoneCountry}
         onSubmit={onSubmit}
       />
     </AuthCard>

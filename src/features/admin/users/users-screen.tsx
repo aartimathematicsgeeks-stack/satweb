@@ -31,6 +31,7 @@ import { useUrlQuery } from '../hooks/use-url-query';
 import { formatDate, humanize, relativeTime } from '../lib/format';
 import { intParam } from '../lib/url-query';
 import { useSession } from '@/store/session';
+import { formatE164 } from '@/shared/phone';
 import { InviteParentDialog, ParentInvitesPanel } from './parent-invites';
 
 const KEYS = ['q', 'role', 'page'] as const;
@@ -83,6 +84,9 @@ export function UsersScreen() {
         <span className="flex flex-col">
           <span className="font-bold">{u.name ?? 'No name'}</span>
           <span className="text-xs text-muted">{u.email}</span>
+          {u.phone ? (
+            <span className="text-xs text-muted tabular-nums">{formatE164(u.phone)}</span>
+          ) : null}
         </span>
       ),
     },
@@ -149,7 +153,7 @@ export function UsersScreen() {
         values={values}
         onChange={(p) => set(p)}
         onReset={reset}
-        search={{ placeholder: 'Search name or email…' }}
+        search={{ placeholder: 'Search name, email or mobile…' }}
         selects={[
           { name: 'role', label: 'Role', allLabel: 'All roles', options: roleOptions(ROLE_CODES) },
         ]}

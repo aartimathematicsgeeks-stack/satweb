@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ParentInviteArrangementDto, ParentInviteViewDto } from '@/shared/types';
 import { Banner, Button, ButtonLink, ErrorState, LoadingState } from '@/components/ui';
 import { signInWithGoogleAs, signOut, WrongGoogleAccountError } from '@/features/auth/auth';
-import { useCatalog } from '@/features/public/hooks';
+import { useCatalog, usePhoneCountry } from '@/features/public/hooks';
 import { api, ApiError, errorMessage, fieldErrors } from '@/lib/api';
 import { appConfig, brand } from '@/lib/config';
 import { homeFor, selectMode, useMode, useSession } from '@/store/session';
@@ -170,6 +170,7 @@ function SignedInInvite({
 function GuestInvite({ token, invite }: { token: string; invite: ParentInviteViewDto }) {
   const router = useRouter();
   const catalog = useCatalog();
+  const phoneCountry = usePhoneCountry();
   const setBusy = useAuthFlow((s) => s.setBusy);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [googleProblem, setGoogleProblem] = useState<string | null>(null);
@@ -284,6 +285,7 @@ function GuestInvite({ token, invite }: { token: string; invite: ParentInviteVie
         countriesStatus={catalog.isPending ? 'loading' : catalog.isError ? 'error' : 'ready'}
         onRetryCountries={() => void catalog.refetch()}
         defaultCountry={defaultCountry}
+        defaultPhoneCountry={phoneCountry}
         fixedEmail={invite.email}
         defaultName={invite.name ?? undefined}
         onSubmit={onSubmit}

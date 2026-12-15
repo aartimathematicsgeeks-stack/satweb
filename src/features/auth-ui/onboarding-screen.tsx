@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { CURRENT_CONSENT_VERSION } from '@/shared/constants';
 import {
@@ -14,11 +14,13 @@ import {
   Checkbox,
   ErrorState,
   LoadingState,
+  PhoneField,
   Select,
   TextField,
 } from '@/components/ui';
 import { refreshMe, signOut } from '@/features/auth/auth';
-import { useCatalog, useSignupCountry } from '@/features/public/hooks';
+import { useCatalog, usePhoneCountry, useSignupCountry } from '@/features/public/hooks';
+import { splitInternational } from '@/shared/phone';
 import { api, errorMessage, fieldErrors } from '@/lib/api';
 import { useSession } from '@/store/session';
 import { AuthCard } from './auth-card';
@@ -69,6 +71,7 @@ export function OnboardingScreen() {
           me.user.countryCode ?? metaString(session?.user.user_metadata, 'country_code')
         }
         defaultEmails={session?.user.user_metadata?.product_emails === true}
+        defaultPhone={metaString(session?.user.user_metadata, 'phone')}
       />
     );
   return <RenewConsent />;
@@ -91,10 +94,13 @@ function FinishProfile({
   defaultName,
   defaultCountry,
   defaultEmails,
+  defaultPhone,
 }: {
   defaultName: string;
   defaultCountry: string;
   defaultEmails: boolean;
+  /** E.164 saved at sign-up (in the Supabase user metadata), or "". */
+  defaultPhone: string;
 }) {
   const router = useRouter();
   const catalog = useCatalog();
@@ -117,6 +123,12 @@ function FinishProfile({
     defaultValues: {
       name: defaultName,
       countryCode: defaultCountry.toUpperCase(),
+      phone: (() => {
+        const split = defaultPhone ? splitInternational(defaultPhone) : null;
+        return split
+          ? { country: split.country, number: split.national }
+          : { country: '', number: '' };
+      })(),
       productEmails: defaultEmails,
     },
   });
@@ -128,6 +140,13 @@ function FinishProfile({
   useEffect(() => {
     if (suggestedCountry && !getValues('countryCode')) setValue('countryCode', suggestedCountry);
   }, [suggestedCountry, getValues, setValue]);
+
+  // And the mobile number's dial code, from the visitor's IP.
+  const phoneCountry = usePhoneCountry();
+  useEffect(() => {
+    if (phoneCountry && !getValues('phone')?.country)
+      setValue('phone', { country: phoneCountry, number: getValues('phone')?.number ?? '' });
+  }, [phoneCountry, getValues, setValue]);
 
   const submit = handleSubmit(async (values) => {
     setProblem(null);
@@ -146,7 +165,7 @@ function FinishProfile({
       setBusy(false);
       const fields = fieldErrors(e);
       for (const [k, message] of Object.entries(fields))
-        if (k === 'name' || k === 'countryCode') setError(k, { message });
+        if (k === 'name' || k === 'countryCode' || k === 'phone') setError(k, { message });
       setProblem(errorMessage(e));
     }
   });
@@ -173,6 +192,20 @@ function FinishProfile({
           options={countries}
           {...register('countryCode')}
           error={errors.countryCode ? 'Select your country' : undefined}
+        />
+        <Controller
+          control={control}
+          name="phone"
+          render={({ field }) => (
+            <PhoneField
+              label="Mobile number (optional)"
+              value={field.value ?? { country: '', number: '' }}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.phone?.message}
+              hint="Only used to reach you about your account."
+            />
+          )}
         />
         {catalog.isError ? (
           <Banner

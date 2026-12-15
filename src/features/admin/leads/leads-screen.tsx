@@ -38,6 +38,7 @@ import { useUrlQuery } from '../hooks/use-url-query';
 import { formatDateTime, humanize, relativeTime } from '../lib/format';
 import { intParam } from '../lib/url-query';
 import { LeadEmailDialog, type LeadAudience } from './lead-email-dialog';
+import { formatE164 } from '@/shared/phone';
 
 const KEYS = ['q', 'grade', 'subject', 'status', 'optIn', 'registered', 'page', 'sort'] as const;
 const PAGE_SIZE = 25;
@@ -178,6 +179,9 @@ export function LeadsScreen() {
           className="flex cursor-pointer flex-col text-left"
         >
           <span className="font-bold text-primary hover:underline">{l.email}</span>
+          {l.phone ? (
+            <span className="text-xs text-ink-secondary tabular-nums">{formatE164(l.phone)}</span>
+          ) : null}
           {l.hasAccount ? <span className="text-xs text-success-ink">Has an account</span> : null}
         </button>
       ),
@@ -283,7 +287,7 @@ export function LeadsScreen() {
         values={values}
         onChange={(p) => set(p)}
         onReset={reset}
-        search={{ placeholder: 'Search email…' }}
+        search={{ placeholder: 'Search email or mobile…' }}
         selects={[
           {
             name: 'subject',
@@ -456,6 +460,15 @@ function LeadDetailDialog({
             <Meta label="Program">{gradeName(l.gradeLevel)}</Meta>
             <Meta label="Subject">{l.subjectName ?? 'Mixed'}</Meta>
             <Meta label="Joined">{formatDateTime(l.createdAt)}</Meta>
+            <Meta label="Mobile">
+              {l.phone ? (
+                <a href={`tel:${l.phone}`} className="font-semibold text-primary hover:underline">
+                  {formatE164(l.phone)}
+                </a>
+              ) : (
+                'Not given'
+              )}
+            </Meta>
             <Meta label="Country">{l.countryCode ?? 'Unknown'}</Meta>
             <Meta label="Marketing emails">
               {l.unsubscribedAt

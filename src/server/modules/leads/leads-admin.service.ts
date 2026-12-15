@@ -151,6 +151,7 @@ export class LeadsAdminService {
     const dtos = await this.toDtos(rows);
     const header = [
       'email',
+      'phone',
       'program',
       'subject',
       'country',
@@ -166,6 +167,7 @@ export class LeadsAdminService {
     const lines = dtos.map((d) =>
       [
         d.email,
+        d.phone,
         gradeName(d.gradeLevel),
         d.subjectName ?? 'Mixed',
         d.countryCode,
@@ -369,7 +371,17 @@ export class LeadsAdminService {
 
   private async where(f: LeadFilter): Promise<Prisma.LeadWhereInput> {
     const and: Prisma.LeadWhereInput[] = [];
-    if (f.q) and.push({ email: { contains: f.q.trim().toLowerCase(), mode: 'insensitive' } });
+    if (f.q) {
+      const q = f.q.trim().toLowerCase();
+      // Digits in the search also match the mobile number ("98765" or "+91 98765").
+      const digits = q.replace(/\D/g, '');
+      and.push({
+        OR: [
+          { email: { contains: q, mode: 'insensitive' } },
+          ...(digits.length >= 3 ? [{ phone: { contains: digits } }] : []),
+        ],
+      });
+    }
     if (f.grade) and.push({ gradeLevel: f.grade });
     if (f.subject)
       and.push({ subjectCode: f.subject.toUpperCase() === ASSESSMENT.mixed ? null : f.subject });
@@ -414,6 +426,7 @@ export class LeadsAdminService {
     return rows.map((r) => ({
       id: r.id,
       email: r.email,
+      phone: r.phone,
       gradeLevel: r.gradeLevel,
       subjectCode: r.subjectCode,
       subjectName: r.subjectCode ? (subjectName.get(r.subjectCode) ?? r.subjectCode) : null,

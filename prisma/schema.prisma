@@ -368,6 +368,8 @@ model User {
   id         String     @id @db.Uuid
   email      String     @unique
   name       String?
+  /// Mobile number in E.164 ("+919876543210"), optional, given at sign-up.
+  phone      String?
   status     UserStatus @default(ACTIVE)
   countryId  String?    @map("country_id") @db.Uuid
   lastSeenAt DateTime?  @map("last_seen_at")
@@ -2053,6 +2055,8 @@ model Lead {
   id               String    @id @default(uuid(7)) @db.Uuid
   /// Trimmed and lower-cased.
   email            String    @unique
+  /// Mobile number in E.164 ("+919876543210"). Required on the form; null for older leads.
+  phone            String?
   /// Class chosen on the assessment form (1–10).
   gradeLevel       Int       @map("grade_level")
   /// Subject code chosen on the form; null = mixed subjects.

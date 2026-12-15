@@ -72,6 +72,7 @@ export class AccountService {
           permissions: [],
           status: UserStatus.ACTIVE,
           countryCode: null,
+          phone: null,
         },
         parent: null,
         onboardingRequired: true,
@@ -94,6 +95,7 @@ export class AccountService {
         permissions,
         status: user.status as UserStatus,
         countryCode: user.country?.code ?? null,
+        phone: user.phone,
       },
       parent: parent
         ? {
@@ -121,8 +123,15 @@ export class AccountService {
     if (changesEmailPrefs && !principal.parentProfileId)
       throw Errors.validation('Only parent accounts have email preferences');
     await this.prisma.$transaction(async (tx) => {
-      if (input.name !== undefined)
-        await tx.user.update({ where: { id: principal.userId }, data: { name: input.name } });
+      if (input.name !== undefined || input.phone !== undefined)
+        await tx.user.update({
+          where: { id: principal.userId },
+          data: {
+            ...(input.name !== undefined ? { name: input.name } : {}),
+            // null removes the number.
+            ...(input.phone !== undefined ? { phone: input.phone } : {}),
+          },
+        });
       if (input.preferredLanguage !== undefined && principal.parentProfileId)
         await tx.parentProfile.update({
           where: { id: principal.parentProfileId },
@@ -186,8 +195,14 @@ export class AccountService {
           email: principal.email,
           name: input.name,
           countryId: country.id,
+          phone: input.phone ?? null,
         },
-        update: { name: input.name, countryId: country.id },
+        // A re-run without a number keeps the one already saved.
+        update: {
+          name: input.name,
+          countryId: country.id,
+          ...(input.phone ? { phone: input.phone } : {}),
+        },
       });
       await tx.parentProfile.upsert({
         where: { userId: principal.userId },

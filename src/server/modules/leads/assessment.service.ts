@@ -198,6 +198,7 @@ export class AssessmentService {
     // Save the lead first: it is kept even if no questions can be served.
     const now = new Date();
     const choice = {
+      phone: input.phone,
       gradeLevel: input.gradeLevel,
       subjectCode: subject?.code ?? null,
       countryCode: meta.countryCode ?? null,

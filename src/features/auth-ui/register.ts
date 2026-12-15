@@ -7,11 +7,20 @@ import { supabase } from '@/lib/supabase';
 import { refreshMe } from '@/features/auth/auth';
 import { useSession } from '@/store/session';
 import { forgetInviteToken } from './invite-token';
+import { toE164 } from '@/shared/phone';
+import type { PhoneInput } from '@/shared/validation';
 
 export interface OnboardingValues {
   name: string;
   countryCode: string;
   productEmails: boolean;
+  /** Optional mobile number as entered (country code + number). */
+  phone?: PhoneInput;
+}
+
+/** The mobile number in E.164, or undefined when none was entered. */
+function phoneOf(values: OnboardingValues): string | undefined {
+  return (values.phone && toE164(values.phone.country, values.phone.number)) || undefined;
 }
 
 /**
@@ -22,6 +31,7 @@ export async function completeOnboarding(values: OnboardingValues, inviteToken?:
   const res = await api.account.onboardParent({
     name: values.name.trim(),
     countryCode: values.countryCode.toUpperCase(),
+    ...(phoneOf(values) ? { phone: phoneOf(values) } : {}),
     consentVersion: CURRENT_CONSENT_VERSION,
     acceptTerms: true,
     acceptPrivacy: true,
@@ -63,6 +73,7 @@ export async function registerParent(
         data: {
           name: values.name.trim(),
           country_code: values.countryCode,
+          ...(phoneOf(values) ? { phone: phoneOf(values) } : {}),
           product_emails: values.productEmails,
           // An invitation's token, for onboarding after the confirmation link (any tab).
           ...(inviteToken ? { invite_token: inviteToken } : {}),

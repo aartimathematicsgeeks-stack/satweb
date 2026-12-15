@@ -41,8 +41,22 @@ describe('Free public assessment and leads', () => {
     return a;
   }
 
+  /** Every start carries a mobile number unless the test overrides it. */
   const start = (body: Record<string, unknown>) =>
-    t.call('POST', '/api/v1/assessment/start', { body });
+    t.call('POST', '/api/v1/assessment/start', { body: { phone: '+919876543210', ...body } });
+
+  it('requires a mobile number in international form', async () => {
+    const a = await content();
+    const body = {
+      email: 'p@example.test',
+      gradeLevel: 5,
+      subject: a.subject.code,
+      questionCount: 5,
+    };
+    await t.call('POST', '/api/v1/assessment/start', { body }).expect(400);
+    await start({ ...body, phone: '98765 43210' }).expect(400);
+    expect(await t.prisma.lead.count()).toBe(0);
+  });
 
   it('lists classes, subjects and question availability', async () => {
     const a = await content();
@@ -73,6 +87,7 @@ describe('Free public assessment and leads', () => {
       include: { assessment: true },
     });
     expect(lead).toMatchObject({
+      phone: '+919876543210',
       gradeLevel: 5,
       subjectCode: a.subject.code,
       marketingOptIn: true,

@@ -97,6 +97,33 @@ describe('Account, onboarding, consents, student sessions', () => {
     ).toBe(1);
   });
 
+  it('saves an optional mobile number at onboarding, and lets the parent change or remove it', async () => {
+    const a = await t.factory.academics();
+    const id = randomUUID();
+    const token = await supabaseToken(id, 'mobile@example.test');
+    const onboard = (body: object) =>
+      t.call('POST', '/api/v1/account/parent-onboarding', { token, body });
+
+    await onboard({ ...onboarding(a.country.code), phone: '98765 43210' }).expect(400);
+    const res = await onboard({ ...onboarding(a.country.code), phone: '+919876543210' }).expect(
+      200,
+    );
+    expect(res.body.user.phone).toBe('+919876543210');
+    // Re-running onboarding without a number keeps the saved one.
+    await onboard(onboarding(a.country.code)).expect(200);
+    expect((await t.prisma.user.findUniqueOrThrow({ where: { id } })).phone).toBe('+919876543210');
+
+    const changed = await t
+      .call('PATCH', '/api/v1/me', { token, body: { phone: '+447700900123' } })
+      .expect(200);
+    expect(changed.body.user.phone).toBe('+447700900123');
+    await t.call('PATCH', '/api/v1/me', { token, body: { phone: '12' } }).expect(400);
+    const removed = await t
+      .call('PATCH', '/api/v1/me', { token, body: { phone: null } })
+      .expect(200);
+    expect(removed.body.user.phone).toBeNull();
+  });
+
   it('rejects onboarding with an unknown country or a stale consent version', async () => {
     const token = await supabaseToken(randomUUID(), 'x@example.test');
     await t

@@ -76,6 +76,7 @@ export const PRIVACY_POLICY: LegalDocument = {
           type: 'list',
           items: [
             'Name, email address and password (passwords are handled by our authentication provider and are never visible to us). If you choose Sign in with Google, we receive your name and email address from Google.',
+            'Your mobile number, if you choose to give it. It is optional and used only to contact you about your account.',
             'Country, preferred language and consent choices with timestamps.',
             'Billing records if you buy a plan (plan, amounts, status). Card details are handled entirely by our payment processor, Stripe; we never receive or store full card numbers.',
           ],
@@ -90,7 +91,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         },
         {
           type: 'p',
-          text: 'If you take the free SAT diagnostic without an account: the email address you enter, the section you choose, your answers and score, whether you want tips and offers by email, and the date, IP address and browser of the request. We do not ask for a name or any other details.',
+          text: `If you take the free SAT diagnostic without an account: the email address and mobile number you enter, the section you choose, your answers and score, whether you want tips and offers by email, and the date, IP address and browser of the request. We use the mobile number only to contact you about the results and how ${P} can help. We do not ask for a name or any other details.`,
         },
         {
           type: 'p',
@@ -212,7 +213,7 @@ export const PRIVACY_POLICY: LegalDocument = {
             'Deleted student profile: removed from the service immediately and permanently erased within 30 days.',
             'Deleted account: removed from the service immediately and permanently erased, including all student profiles, after a 30-day grace period (during which you can ask us to cancel the deletion). Backups containing the data are overwritten in the normal backup cycle.',
             'Billing records: kept for the period required by tax and accounting law, with no study data attached.',
-            'Free SAT diagnostic (no account): kept until you ask us to delete it. Write to us and we will erase the email address, the answers and the email history.',
+            'Free SAT diagnostic (no account): kept until you ask us to delete it. Write to us and we will erase the email address, the mobile number, the answers and the email history.',
             'Gift plans: kept while the gift can be claimed and then as long as needed for billing records.',
             'Security and audit records: kept only as long as needed to protect the service and meet legal obligations.',
           ],

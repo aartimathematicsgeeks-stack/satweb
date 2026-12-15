@@ -2,10 +2,11 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { parentRegistrationFormSchema } from '@/shared/validation';
-import { Banner, Button, Select, TextField, type SelectOption } from '@/components/ui';
+import { Banner, Button, PhoneField, Select, TextField, type SelectOption } from '@/components/ui';
+import { hasDialCode } from '@/shared/phone';
 import { ConsentFields } from './consent-fields';
 import { isPasswordLeaked, LEAKED_PASSWORD_MESSAGE } from './leaked-password';
 
@@ -25,6 +26,8 @@ export interface RegisterFormProps {
   countriesStatus: 'loading' | 'error' | 'ready';
   onRetryCountries?: () => void;
   defaultCountry?: string;
+  /** Dial-code country for the mobile number (the visitor's, from their IP). Else `defaultCountry`. */
+  defaultPhoneCountry?: string;
   /** The address an invitation was sent to: shown read-only and always submitted. */
   fixedEmail?: string;
   /** Pre-fills "Your name" (e.g. the name on an invitation). */
@@ -38,10 +41,13 @@ export function RegisterForm({
   countriesStatus,
   onRetryCountries,
   defaultCountry,
+  defaultPhoneCountry,
   fixedEmail,
   defaultName,
   onSubmit,
 }: RegisterFormProps) {
+  const phoneCountry =
+    defaultPhoneCountry ?? (hasDialCode(defaultCountry) ? defaultCountry : undefined);
   const [problem, setProblem] = useState<string | null>(null);
   const {
     register,
@@ -58,6 +64,7 @@ export function RegisterForm({
       email: fixedEmail ?? '',
       password: '',
       countryCode: defaultCountry ?? '',
+      phone: { country: phoneCountry ?? '', number: '' },
       productEmails: false,
     },
   });
@@ -66,6 +73,12 @@ export function RegisterForm({
   useEffect(() => {
     if (defaultCountry && !getValues('countryCode')) setValue('countryCode', defaultCountry);
   }, [defaultCountry, getValues, setValue]);
+
+  // Same for the dial code, which comes from the visitor's IP.
+  useEffect(() => {
+    if (phoneCountry && !getValues('phone')?.country)
+      setValue('phone', { country: phoneCountry, number: getValues('phone')?.number ?? '' });
+  }, [phoneCountry, getValues, setValue]);
 
   const submit = handleSubmit(async (values) => {
     setProblem(null);
@@ -120,6 +133,20 @@ export function RegisterForm({
         {...register('countryCode')}
         error={errors.countryCode ? 'Select your country' : undefined}
         hint={countriesStatus === 'ready' ? 'Used for local pricing.' : undefined}
+      />
+      <Controller
+        control={control}
+        name="phone"
+        render={({ field }) => (
+          <PhoneField
+            label="Mobile number (optional)"
+            value={field.value ?? { country: '', number: '' }}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.phone?.message}
+            hint="Only used to reach you about your account."
+          />
+        )}
       />
       {countriesStatus === 'error' ? (
         <Banner

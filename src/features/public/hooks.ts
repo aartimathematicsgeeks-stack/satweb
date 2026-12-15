@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { homeFor, useMode, useSession } from '@/store/session';
 import { activeCatalog } from './catalog';
+import { hasDialCode } from '@/shared/phone';
 
 export const publicKeys = {
   catalog: ['public', 'catalog'] as const,
@@ -79,6 +80,16 @@ export function useSignupCountry(countries: { value: string }[]): string | undef
   const listed = (code: string) => countries.some((c) => c.value === code);
   if (visitor) return listed(visitor) ? visitor : undefined;
   return listed('US') ? 'US' : undefined;
+}
+
+/**
+ * The dial-code country to preselect on a phone field: the visitor's (from their IP) when known,
+ * else the United States, the launch market. `undefined` while the visitor's country loads.
+ */
+export function usePhoneCountry(): string | undefined {
+  const visitor = useVisitorCountry();
+  if (visitor === undefined) return undefined;
+  return hasDialCode(visitor) ? visitor.toUpperCase() : 'US';
 }
 
 /** Where the public site's primary CTA should go for the current visitor. */

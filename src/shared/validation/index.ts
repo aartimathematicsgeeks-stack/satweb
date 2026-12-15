@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { THREE_DECIMAL_CURRENCIES } from '@/shared/billing/promo';
 import { GIFT, GIFT_MONTHS, GIFT_THEMES } from '@/shared/billing/gift';
+import { checkPhone, E164, PHONE_MESSAGES } from '@/shared/phone';
 import {
   ASSESSMENT,
   AVATARS,
@@ -58,12 +59,34 @@ export const passwordSchema = z
   .regex(/[A-Za-z]/, 'Include a letter')
   .regex(/[0-9]/, 'Include a number');
 
+/** A mobile number as the API takes it: E.164, e.g. "+919876543210". */
+export const phoneSchema = z.string().trim().regex(E164, 'Enter a valid mobile number');
+
+/** A phone field on a form: the chosen country code and the number as typed. */
+export const phoneInputSchema = z.object({ country: z.string(), number: z.string() });
+export type PhoneInput = z.infer<typeof phoneInputSchema>;
+
+/** Optional on the form: a blank number is fine, a malformed one is not. */
+export const optionalPhoneInputSchema = phoneInputSchema.superRefine((v, ctx) => {
+  if (!v.number.replace(/\D/g, '')) return;
+  const r = checkPhone(v.country, v.number);
+  if (!r.ok) ctx.addIssue({ code: 'custom', message: PHONE_MESSAGES[r.problem] });
+});
+
+/** Required on the form. */
+export const requiredPhoneInputSchema = phoneInputSchema.superRefine((v, ctx) => {
+  const r = checkPhone(v.country, v.number);
+  if (!r.ok) ctx.addIssue({ code: 'custom', message: PHONE_MESSAGES[r.problem] });
+});
+
 /** Client-side form for parent registration (the Supabase sign-up uses email + password). */
 export const parentRegistrationFormSchema = z.object({
   name: trimmed(2, 80),
   email: z.email().max(254),
   password: passwordSchema,
   countryCode: z.string().length(2),
+  /** Optional mobile number; the country code is preselected from the visitor's IP. */
+  phone: optionalPhoneInputSchema.default({ country: '', number: '' }),
   acceptTerms: z.literal(true, { error: 'You must accept the terms' }),
   acceptPrivacy: z.literal(true, { error: 'You must accept the privacy policy' }),
   acceptChildDataProcessing: z.literal(true, {
@@ -82,6 +105,8 @@ export type LoginForm = z.infer<typeof loginFormSchema>;
 export const parentOnboardingSchema = z.object({
   name: trimmed(2, 80),
   countryCode: z.string().length(2).toUpperCase(),
+  /** Optional mobile number (E.164). Omitted = keep any number already saved. */
+  phone: phoneSchema.optional(),
   consentVersion: z.string().min(1),
   acceptTerms: z.literal(true),
   acceptPrivacy: z.literal(true),
@@ -97,6 +122,8 @@ export type ParentOnboardingInput = z.infer<typeof parentOnboardingSchema>;
 
 export const updateMeSchema = z.object({
   name: trimmed(2, 80).optional(),
+  /** Mobile number (E.164); null removes it. */
+  phone: phoneSchema.nullable().optional(),
   preferredLanguage: z.string().min(2).max(10).optional(),
   /** Parent email preferences (badge emails, weekly summary). */
   emailAchievements: z.boolean().optional(),
@@ -1072,6 +1099,8 @@ const subjectChoice = z
 
 export const assessmentStartSchema = z.object({
   email: z.string().trim().pipe(z.email('Enter a valid email address').max(254)),
+  /** Parent's mobile number (E.164), required on the form. */
+  phone: phoneSchema,
   gradeLevel: z.number().int().min(1).max(10),
   /** A subject code, or `MIXED` for every subject of the class. */
   subject: subjectChoice,

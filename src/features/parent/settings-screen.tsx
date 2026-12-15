@@ -5,10 +5,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Download, LogOut, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import type { ConsentType } from '@/shared/constants';
-import { updateMeSchema } from '@/shared/validation';
+import { optionalPhoneInputSchema, updateMeSchema } from '@/shared/validation';
+import { hasDialCode, splitInternational, toE164 } from '@/shared/phone';
+import { usePhoneCountry } from '@/features/public/hooks';
 import {
   Banner,
   Button,
@@ -16,6 +18,7 @@ import {
   Dialog,
   Page,
   PageHeader,
+  PhoneField,
   Skeleton,
   Switch,
   TextArea,
@@ -92,31 +95,54 @@ export function SettingsScreen() {
   );
 }
 
-const nameSchema = z.object({ name: updateMeSchema.shape.name.unwrap() });
+const detailsSchema = z.object({
+  name: updateMeSchema.shape.name.unwrap(),
+  phone: optionalPhoneInputSchema,
+});
+type DetailsForm = z.infer<typeof detailsSchema>;
+
+/** The form's phone value: the saved number split into country and number, else empty. */
+function phoneInput(e164: string | null | undefined, fallbackCountry: string) {
+  const split = e164 ? splitInternational(e164, fallbackCountry) : null;
+  return split
+    ? { country: split.country, number: split.national }
+    : { country: fallbackCountry, number: '' };
+}
 
 function ProfileSection() {
   const me = useSession((s) => s.me);
   const update = useUpdateMe();
   const [saved, setSaved] = useState(false);
+  // An empty number field starts on the account's country, else the visitor's (from their IP).
+  const ipCountry = usePhoneCountry();
+  const account = me?.user.countryCode;
+  const fallbackCountry = hasDialCode(account) ? account : (ipCountry ?? '');
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isDirty },
     reset,
-  } = useForm<z.infer<typeof nameSchema>>({
-    resolver: zodResolver(nameSchema),
-    values: { name: me?.user.name ?? '' },
+  } = useForm<DetailsForm>({
+    resolver: zodResolver(detailsSchema),
+    values: { name: me?.user.name ?? '', phone: phoneInput(me?.user.phone, fallbackCountry) },
   });
 
-  const submit = handleSubmit(async ({ name }) => {
+  const submit = handleSubmit(async ({ name, phone }) => {
     setSaved(false);
     try {
-      const r = await update.mutateAsync({ name });
-      reset({ name: r.user.name ?? name });
+      // A cleared number removes it.
+      const r = await update.mutateAsync({ name, phone: toE164(phone.country, phone.number) });
+      reset({
+        name: r.user.name ?? name,
+        phone: phoneInput(r.user.phone, phone.country || fallbackCountry),
+      });
       setSaved(true);
     } catch (e) {
-      setError('name', { message: fieldErrors(e).name ?? errorMessage(e) });
+      const fields = fieldErrors(e);
+      if (fields.phone) setError('phone', { message: fields.phone });
+      else setError('name', { message: fields.name ?? errorMessage(e) });
     }
   });
 
@@ -137,6 +163,23 @@ function ProfileSection() {
           readOnly
           disabled
           hint={`To change your sign-in email, contact ${brand.supportEmail}.`}
+        />
+        <Controller
+          control={control}
+          name="phone"
+          render={({ field }) => (
+            <PhoneField
+              label="Mobile number (optional)"
+              value={field.value}
+              onChange={(next) => {
+                setSaved(false);
+                field.onChange(next);
+              }}
+              onBlur={field.onBlur}
+              error={errors.phone?.message}
+              hint="Only used to reach you about your account. Clear it to remove it."
+            />
+          )}
         />
         <div className="flex items-center gap-3">
           <Button type="submit" loading={update.isPending} disabled={!isDirty}>

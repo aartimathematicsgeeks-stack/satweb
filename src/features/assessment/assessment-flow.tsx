@@ -24,9 +24,11 @@ import {
   LoadingState,
   ProgressBar,
   ProgressRing,
+  PhoneField,
   Segmented,
   Select,
   TextField,
+  type PhoneValue,
 } from '@/components/ui';
 import { QuestionView } from '@/features/questions/question-view';
 import { YouTubeIcon } from '@/components/marketing/youtube-icon';
@@ -50,7 +52,8 @@ import {
 } from './flow';
 import { handoffFromResult, localStore, saveHandoff } from './handoff';
 import { TestimonialQuotes } from '@/components/marketing/testimonials';
-import { usePublicTestimonials } from '@/features/public/hooks';
+import { usePhoneCountry, usePublicTestimonials } from '@/features/public/hooks';
+import { checkPhone, PHONE_MESSAGES } from '@/shared/phone';
 
 type Stage =
   | { kind: 'form' }
@@ -126,6 +129,7 @@ function DetailsForm({
   // With a single level (the Digital SAT) there's nothing to choose: it's picked for you.
   const single = onlyGrade(options);
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState<PhoneValue>({ country: '', number: '' });
   const [grade, setGrade] = useState<number | null>(single);
   const [subject, setSubject] = useState<string | null>(() => defaultSubject(options, single));
   const [count, setCount] = useState<string>('10');
@@ -139,6 +143,10 @@ function DetailsForm({
   const chosen = subjects.find((s) => s.value === subject) ?? null;
   const start = useMutation({ mutationFn: api.assessment.start });
 
+  // The dial code defaults to the visitor's country (from their IP) until the parent picks one.
+  const phoneCountry = usePhoneCountry();
+  const phoneValue: PhoneValue = { ...phone, country: phone.country || phoneCountry || '' };
+
   const pickGrade = (level: number | null) => {
     setGrade(level);
     const next = subjectChoices(options, level);
@@ -149,8 +157,10 @@ function DetailsForm({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setProblem(null);
+    const checked = checkPhone(phoneValue.country, phoneValue.number);
     const parsed = assessmentStartSchema.safeParse({
       email,
+      phone: checked.ok ? checked.e164 : '',
       gradeLevel: grade ?? 0,
       subject: subject ?? '',
       questionCount: Number(count),
@@ -158,6 +168,7 @@ function DetailsForm({
     });
     if (!parsed.success) {
       const errs: Record<string, string> = {};
+      if (!checked.ok) errs.phone = PHONE_MESSAGES[checked.problem];
       for (const i of parsed.error.issues) {
         const key = String(i.path[0]);
         errs[key] ??=
@@ -200,6 +211,14 @@ function DetailsForm({
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email}
           hint="We’ll email the results here. One free diagnostic per email address."
+          required
+        />
+        <PhoneField
+          label="Parent’s mobile number"
+          value={phoneValue}
+          onChange={setPhone}
+          error={errors.phone}
+          hint="So we can reach you about your student’s results."
           required
         />
         {single === null ? (
@@ -277,8 +296,8 @@ function DetailsForm({
             Start the free diagnostic
           </Button>
           <p className="text-center text-xs text-muted">
-            We use your email to send the results
-            {optIn ? ' and the tips you asked for' : ''}. See our{' '}
+            We use your email and mobile number to send the results and follow up on them
+            {optIn ? ', and your email for the tips you asked for' : ''}. See our{' '}
             <Link href="/privacy" className="font-semibold text-primary underline">
               privacy policy
             </Link>

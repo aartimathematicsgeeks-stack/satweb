@@ -108,11 +108,56 @@ describe('RegisterForm', () => {
       email: 'asha@example.com',
       password: 'goodpassword1',
       countryCode: 'IN',
+      // Optional: left blank, with the dial code preselected from the country.
+      phone: { country: 'IN', number: '' },
       acceptTerms: true,
       acceptPrivacy: true,
       acceptChildDataProcessing: true,
       productEmails: false,
     });
+  });
+
+  async function consent(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('checkbox', { name: /terms of service/i }));
+    await user.click(screen.getByRole('checkbox', { name: /privacy policy/i }));
+    await user.click(screen.getByRole('checkbox', { name: /parent or legal guardian/i }));
+  }
+
+  it('mobile number: optional, but a malformed one blocks the submit', async () => {
+    const { user, onSubmit } = setup();
+    await fillValid(user);
+    await consent(user);
+    const mobile = screen.getByLabelText(/mobile number/i);
+    await user.type(mobile, '12345');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    expect(await screen.findByText(/too short or too long/i)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.clear(mobile);
+    await user.type(mobile, '98765 43210');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0]![0].phone).toEqual({ country: 'IN', number: '98765 43210' });
+  });
+
+  it('mobile number: the country code can be changed from a searchable list with flags', async () => {
+    const { user, onSubmit } = setup();
+    await fillValid(user);
+    await consent(user);
+    const picker = screen.getByRole('button', { name: /country code: india \+91/i });
+    await user.click(picker);
+    await user.type(screen.getByRole('combobox', { name: /search countries/i }), 'united king');
+    const option = screen.getByRole('option', { name: /united kingdom.*\+44/i });
+    expect(option.textContent).toContain('🇬🇧');
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /country code: united kingdom \+44/i }),
+    ).toHaveFocus();
+    await user.type(screen.getByLabelText(/mobile number/i), '07700 900123');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0]![0].phone).toEqual({ country: 'GB', number: '07700 900123' });
   });
 
   it('invitation: the invited email is read-only and always the one submitted', async () => {

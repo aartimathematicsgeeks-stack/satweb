@@ -42,6 +42,7 @@ function toAdminUser(u: UserRow): AdminUserDto {
     id: u.id,
     email: u.email,
     name: u.name,
+    phone: u.phone,
     roles: u.roles.map((r) => r.role.code as RoleCode).sort(),
     status: u.status as UserStatus,
     studentCount: u.parentProfile?._count.students ?? 0,
@@ -140,6 +141,9 @@ export class AdminService {
             OR: [
               { email: { contains: q.q, mode: Prisma.QueryMode.insensitive } },
               { name: { contains: q.q, mode: Prisma.QueryMode.insensitive } },
+              ...(q.q.replace(/\D/g, '').length >= 3
+                ? [{ phone: { contains: q.q.replace(/\D/g, '') } }]
+                : []),
             ],
           }
         : {}),

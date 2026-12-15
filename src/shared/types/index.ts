@@ -63,6 +63,8 @@ export interface MeResponse {
     permissions: Permission[];
     status: UserStatus;
     countryCode: string | null;
+    /** Mobile number in E.164, when given. */
+    phone: string | null;
   };
   parent: {
     id: string;
@@ -1202,6 +1204,8 @@ export interface AdminUserDto {
   id: string;
   email: string;
   name: string | null;
+  /** E.164, when given at sign-up. */
+  phone: string | null;
   roles: RoleCode[];
   status: UserStatus;
   studentCount: number;
@@ -1390,6 +1394,8 @@ export interface AssessmentResultDto {
 export interface AdminLeadDto {
   id: string;
   email: string;
+  /** E.164; null for leads from before the number was asked for. */
+  phone: string | null;
   gradeLevel: number;
   /** Null = mixed subjects. */
   subjectCode: string | null;

@@ -463,7 +463,7 @@ export const ASSESSMENT = {
   /** Section value for a mix of Reading and Writing and Math. */
   mixed: 'MIXED',
   /** Version of the notice shown on the assessment form; stored on each lead. */
-  noticeVersion: '2026-11-15',
+  noticeVersion: '2026-12-15',
 } as const;
 export type AssessmentQuestionCount = (typeof ASSESSMENT.questionCounts)[number];
 
