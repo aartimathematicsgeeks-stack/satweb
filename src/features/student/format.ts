@@ -4,7 +4,7 @@
 export type GradeBand = 'young' | 'middle' | 'senior';
 
 export function gradeBand(_level?: number | null): GradeBand {
-  // SATPrep students are high-schoolers preparing for the SAT, whatever the program level.
+  // SATGenius students are high-schoolers preparing for the SAT, whatever the program level.
   return 'senior';
 }
 

@@ -19,7 +19,7 @@ const env = loadEnv({
   DATABASE_URL: 'postgresql://x/y',
   SUPABASE_URL: 'http://127.0.0.1:54321',
   STUDENT_TOKEN_SECRET: 's'.repeat(40),
-  PUBLIC_WEB_URL: 'https://www.satprep.app',
+  PUBLIC_WEB_URL: 'https://sat.mathematicsgeek.com',
 } as unknown as NodeJS.ProcessEnv);
 
 interface Row {
@@ -120,8 +120,8 @@ describe('EmailOutboxService', () => {
     expect(r.providerMessageId).toBe('msg-1');
     expect(provider.sent[0]).toMatchObject({
       id: r.id,
-      from: 'SATGenius <hello@satprep.app>',
-      replyTo: 'hello@satprep.app',
+      from: 'SATGenius <noreply@mathematicsgeek.com>',
+      replyTo: 'aartimathematicsgeeks@gmail.com',
       to: 'parent@example.test',
       subject: 'Welcome to SATGenius',
     });
@@ -205,8 +205,8 @@ describe('EmailOutboxService', () => {
 describe('ResendEmailProvider', () => {
   const email: OutgoingEmail = {
     id: 'outbox-1',
-    from: 'SATGenius <hello@satprep.app>',
-    replyTo: 'hello@satprep.app',
+    from: 'SATGenius <noreply@mathematicsgeek.com>',
+    replyTo: 'aartimathematicsgeeks@gmail.com',
     to: 'p@example.test',
     subject: 'S',
     html: '<p>h</p>',
@@ -226,7 +226,7 @@ describe('ResendEmailProvider', () => {
     expect(JSON.parse(init.body as string)).toEqual({
       from: email.from,
       to: ['p@example.test'],
-      reply_to: 'hello@satprep.app',
+      reply_to: 'aartimathematicsgeeks@gmail.com',
       subject: 'S',
       html: '<p>h</p>',
       text: 't',

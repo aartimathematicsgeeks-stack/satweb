@@ -28,7 +28,10 @@ async function main() {
   const dbUrl = process.env.TARGET_DATABASE_URL;
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const webUrl = (process.env.PUBLIC_WEB_URL || 'https://www.satprep.app').replace(/\/$/, '');
+  const webUrl = (process.env.PUBLIC_WEB_URL || 'https://sat.mathematicsgeek.com').replace(
+    /\/$/,
+    '',
+  );
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
     throw new Error('Pass --email someone@example.com');
   if (!dbUrl || !supabaseUrl || !serviceKey)

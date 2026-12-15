@@ -18,7 +18,7 @@ import { linkNotice, type LinkNotice } from './link-notice';
 import { authRedirect } from './redirect';
 
 /**
- * One log-in for parents and SATPrep staff (admins, content team). Students never log in with an
+ * One log-in for parents and SATGenius staff (admins, content team). Students never log in with an
  * email or password: a parent opens their student's study profile from the parent dashboard.
  */
 export function LoginScreen() {

@@ -1,4 +1,4 @@
-# SATPrep
+# SATGenius
 
 > _Know your score. Close the gaps. Walk in ready._
 > The product and company names are configurable (`BRAND_*` / `NEXT_PUBLIC_BRAND_*`).
@@ -10,7 +10,7 @@ There are two account types:
 - **Parent:** creates student profiles and opens them. Students never have their own credentials.
 - **Staff:** super admin, teacher (read-only view of every student's profile, progress and activity; super admins are teachers too), content manager, content reviewer.
 
-SATPrep is independent. SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.
+SATGenius is independent. SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.
 
 |              |                                                                                                                                   |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |

@@ -13,7 +13,7 @@ import {
   websiteJsonLd,
 } from '../structured-data';
 
-const O = 'https://www.satprep.app';
+const O = 'https://sat.mathematicsgeek.com';
 const brand = { ...DEFAULT_BRAND };
 
 const plan = (over: Partial<PlanDto>): PlanDto => ({
@@ -83,7 +83,7 @@ describe('JSON-LD builders', () => {
       '@type': 'Organization',
       name: 'SATGenius',
       url: `${O}/`,
-      email: 'hello@satprep.app',
+      email: 'aartimathematicsgeeks@gmail.com',
       logo: `${O}/brand/badge-512.png`,
       parentOrganization: { '@type': 'Organization', name: 'Mathematics Geek' },
     });

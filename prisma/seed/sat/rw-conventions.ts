@@ -1,6 +1,6 @@
 /**
  * Reading and Writing · Standard English Conventions.
- * ORIGINAL practice content written for SATPrep in the style of the digital SAT.
+ * ORIGINAL practice content written for SATGenius in the style of the digital SAT.
  */
 import type { SatDomain } from './types';
 

@@ -39,7 +39,7 @@ export interface TutorSpec {
 }
 
 export function gradeBand(_level: number): 'early' | 'middle' | 'senior' {
-  // SATPrep students are high-schoolers preparing for the SAT, whatever the program level.
+  // SATGenius students are high-schoolers preparing for the SAT, whatever the program level.
   return 'senior';
 }
 

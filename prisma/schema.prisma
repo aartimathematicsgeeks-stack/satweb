@@ -1,4 +1,4 @@
-// SATPrep — relational model (PostgreSQL on Supabase).
+// SATGenius — relational model (PostgreSQL on Supabase).
 // Conventions:
 //   * UUID v7 primary keys (time-ordered, index friendly).
 //   * snake_case table/column names via @@map/@map; camelCase in code.
@@ -223,11 +223,11 @@ enum PromoRedemptionStatus {
 enum BillingProvider {
   STRIPE
   MOCK
-  /// Invoiced outside the app (bank transfer); entered by a SATPrep admin.
+  /// Invoiced outside the app (bank transfer); entered by a SATGenius admin.
   MANUAL
   APPLE_IAP
   GOOGLE_PLAY
-  /// Paid by a one-off Stripe invoice a SATPrep admin sent; one period, never renews.
+  /// Paid by a one-off Stripe invoice a SATGenius admin sent; one period, never renews.
   INVOICE
 }
 
@@ -260,7 +260,7 @@ enum TestimonialStatus {
   HIDDEN
 }
 
-/// An SATPrep admin's invitation for a parent to create their own account.
+/// An SATGenius admin's invitation for a parent to create their own account.
 enum ParentInviteStatus {
   PENDING
   ACCEPTED
@@ -1804,7 +1804,7 @@ model BillingWebhookEvent {
   @@map("billing_webhook_events")
 }
 
-/// Something a SATPrep admin emailed a school or parent to pay from: a payment link or a
+/// Something a SATGenius admin emailed a school or parent to pay from: a payment link or a
 /// one-off invoice. Paying activates the plan automatically (webhooks); no staff step after sending.
 model PaymentRequest {
   id               String               @id @default(uuid(7)) @db.Uuid
@@ -1848,7 +1848,7 @@ model PaymentRequest {
   @@map("payment_requests")
 }
 
-/// An SATPrep admin invited a parent by email (Admin → Users → Invite parent). Nothing is
+/// An SATGenius admin invited a parent by email (Admin → Users → Invite parent). Nothing is
 /// created up front: the parent signs up themselves (consent comes from them) and onboarding
 /// accepts the invitation when their verified email matches, applying the arrangement.
 model ParentInvite {
@@ -2064,7 +2064,7 @@ model Lead {
   /// ISO country of the request (CDN header), when known.
   countryCode      String?   @map("country_code")
   source           String    @default("assessment")
-  /// Separate, optional consent to emails about SATPrep (tips, offers). Ticked by default on the form; the parent can untick it.
+  /// Separate, optional consent to emails about SATGenius (tips, offers). Ticked by default on the form; the parent can untick it.
   marketingOptIn   Boolean   @default(false) @map("marketing_opt_in")
   marketingOptInAt DateTime? @map("marketing_opt_in_at")
   /// Set by the unsubscribe link; no further marketing email is sent after this.

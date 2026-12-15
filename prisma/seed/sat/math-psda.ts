@@ -1,5 +1,5 @@
 /**
- * SAT Math: Problem-Solving and Data Analysis. Original practice content written for SATPrep.
+ * SAT Math: Problem-Solving and Data Analysis. Original practice content written for SATGenius.
  */
 import type { SatDomain, SatSkill } from './types';
 

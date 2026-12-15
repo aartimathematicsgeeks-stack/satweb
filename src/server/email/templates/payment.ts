@@ -82,7 +82,7 @@ function whatHappens(_d: PaymentRequestEmailBase): string {
 
 const questions = 'Questions, or need a different plan? Just reply to this email.';
 
-/** A SATPrep admin sent a link to pay for a plan online (parent). */
+/** A SATGenius admin sent a link to pay for a plan online (parent). */
 export function paymentLinkEmail(data: PaymentLinkData, ctx: EmailContext): RenderedEmail {
   const plan = clean(data.planName);
   const subject = `Your payment link for ${ctx.productName} ${plan}`;
@@ -126,7 +126,7 @@ export function paymentLinkEmail(data: PaymentLinkData, ctx: EmailContext): Rend
   return { subject, html, text };
 }
 
-/** A SATPrep admin sent a one-off invoice for one period of a plan (parent). */
+/** A SATGenius admin sent a one-off invoice for one period of a plan (parent). */
 export function invoiceEmail(data: InvoiceData, ctx: EmailContext): RenderedEmail {
   const plan = clean(data.planName);
   const subject = `Your ${ctx.productName} invoice for ${plan}`;

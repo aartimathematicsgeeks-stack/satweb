@@ -284,7 +284,7 @@ describe('Free public assessment and leads', () => {
       .expect(200);
     expect(preview.body.recipientCount).toBe(1);
     expect(preview.body.excluded.registered).toBe(1);
-    expect(preview.body.subject).toBe('20% off SATPrep for the first 3 months');
+    expect(preview.body.subject).toBe('20% off SATGenius for the first 3 months');
     expect(preview.body.html).toContain('SCHOOL20');
 
     await t

@@ -132,7 +132,7 @@ export function daysUntil(testDate: string, today: string): number {
 }
 
 /**
- * The eight SAT domains and the skills SATPrep teaches in each (same slugs and titles as the
+ * The eight SAT domains and the skills SATGenius teaches in each (same slugs and titles as the
  * seed content in prisma/seed/sat). Used by the public site; the live catalog is the source of
  * truth inside the app.
  */

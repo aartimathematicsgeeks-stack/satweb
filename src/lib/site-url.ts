@@ -16,7 +16,7 @@ function isLocalOrIp(hostname: string): boolean {
  * The canonical public origin for SEO (canonical links, Open Graph, sitemap, JSON-LD).
  *
  * Production serves the site on `www.` (the apex 308-redirects there), so an apex host such as
- * `satprep.app` is normalized to `https://www.satprep.app`. Public hosts are always
+ * `example.com` is normalized to `https://www.example.com`. Public hosts are always
  * https. Local and IP hosts (dev, CI) are returned unchanged. Subdomains (`app.example.com`,
  * `*.vercel.app` previews) are kept as they are.
  *
@@ -39,7 +39,7 @@ export function canonicalOrigin(raw: string): string {
   return `https://${hostname}${port}`;
 }
 
-/** Canonical origin of this deployment, e.g. `https://www.satprep.app`. */
+/** Canonical origin of this deployment, e.g. `https://sat.mathematicsgeek.com`. */
 export const siteOrigin = canonicalOrigin(appConfig.siteUrl);
 
 /** Absolute canonical URL for a site path ("/" → origin + "/"). */

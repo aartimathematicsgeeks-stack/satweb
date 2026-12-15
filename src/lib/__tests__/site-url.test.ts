@@ -3,13 +3,13 @@ import { absoluteUrl, canonicalOrigin } from '../site-url';
 
 describe('canonicalOrigin', () => {
   it('normalizes the production apex host to https://www', () => {
-    expect(canonicalOrigin('https://satprep.app')).toBe('https://www.satprep.app');
-    expect(canonicalOrigin('http://satprep.app/')).toBe('https://www.satprep.app');
-    expect(canonicalOrigin('https://SATPrep.app/some/path')).toBe('https://www.satprep.app');
+    expect(canonicalOrigin('https://example.com')).toBe('https://www.example.com');
+    expect(canonicalOrigin('http://example.com/')).toBe('https://www.example.com');
+    expect(canonicalOrigin('https://Example.com/some/path')).toBe('https://www.example.com');
   });
   it('keeps www and other subdomains, forcing https', () => {
-    expect(canonicalOrigin('https://www.satprep.app')).toBe('https://www.satprep.app');
-    expect(canonicalOrigin('http://www.satprep.app/')).toBe('https://www.satprep.app');
+    expect(canonicalOrigin('https://www.example.com')).toBe('https://www.example.com');
+    expect(canonicalOrigin('http://www.example.com/')).toBe('https://www.example.com');
     expect(canonicalOrigin('https://satprep-git-x.vercel.app')).toBe(
       'https://satprep-git-x.vercel.app',
     );
@@ -26,9 +26,9 @@ describe('canonicalOrigin', () => {
 
 describe('absoluteUrl', () => {
   it('joins paths onto the origin', () => {
-    const o = 'https://www.satprep.app';
-    expect(absoluteUrl('/', o)).toBe('https://www.satprep.app/');
-    expect(absoluteUrl('/pricing', o)).toBe('https://www.satprep.app/pricing');
-    expect(absoluteUrl('sat/practice-tests', o)).toBe('https://www.satprep.app/sat/practice-tests');
+    const o = 'https://www.example.com';
+    expect(absoluteUrl('/', o)).toBe('https://www.example.com/');
+    expect(absoluteUrl('/pricing', o)).toBe('https://www.example.com/pricing');
+    expect(absoluteUrl('sat/practice-tests', o)).toBe('https://www.example.com/sat/practice-tests');
   });
 });

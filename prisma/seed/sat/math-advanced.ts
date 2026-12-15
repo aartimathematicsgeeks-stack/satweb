@@ -1,5 +1,5 @@
 /**
- * Advanced Math (digital SAT Math domain). ORIGINAL content written for SATPrep.
+ * Advanced Math (digital SAT Math domain). ORIGINAL content written for SATGenius.
  */
 import type { SatDomain } from './types';
 

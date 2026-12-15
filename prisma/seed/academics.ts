@@ -1,5 +1,5 @@
 /**
- * Academic reference data for SATPrep: countries, curricula, the single program (Grade level 1,
+ * Academic reference data for SATGenius: countries, curricula, the single program (Grade level 1,
  * "Digital SAT"), the two subjects (Reading and Writing, Math), chapters (= SAT domains), topics
  * (= skills) and syllabus versions. Idempotent: everything is upserted by natural keys.
  *
@@ -11,11 +11,29 @@ import { SAT_CONTENT } from './sat';
 
 /** Where families prepare for the SAT. Prices default to USD; the label is only for display. */
 export const COUNTRIES = [
-  { code: 'US', name: 'United States', currency: 'USD', defaultLocale: 'en-US', gradeLabel: 'Grade' },
+  {
+    code: 'US',
+    name: 'United States',
+    currency: 'USD',
+    defaultLocale: 'en-US',
+    gradeLabel: 'Grade',
+  },
   { code: 'CA', name: 'Canada', currency: 'CAD', defaultLocale: 'en-CA', gradeLabel: 'Grade' },
-  { code: 'GB', name: 'United Kingdom', currency: 'GBP', defaultLocale: 'en-GB', gradeLabel: 'Year' },
+  {
+    code: 'GB',
+    name: 'United Kingdom',
+    currency: 'GBP',
+    defaultLocale: 'en-GB',
+    gradeLabel: 'Year',
+  },
   { code: 'IN', name: 'India', currency: 'INR', defaultLocale: 'en-IN', gradeLabel: 'Class' },
-  { code: 'AE', name: 'United Arab Emirates', currency: 'AED', defaultLocale: 'en-AE', gradeLabel: 'Grade' },
+  {
+    code: 'AE',
+    name: 'United Arab Emirates',
+    currency: 'AED',
+    defaultLocale: 'en-AE',
+    gradeLabel: 'Grade',
+  },
   { code: 'SG', name: 'Singapore', currency: 'SGD', defaultLocale: 'en-SG', gradeLabel: 'Grade' },
   { code: 'HK', name: 'Hong Kong', currency: 'HKD', defaultLocale: 'en-HK', gradeLabel: 'Grade' },
   { code: 'KR', name: 'South Korea', currency: 'KRW', defaultLocale: 'en-KR', gradeLabel: 'Grade' },
@@ -35,7 +53,7 @@ export const CURRICULA = COUNTRIES.map((c) => ({
 export const GRADES = [{ level: 1, name: 'Digital SAT' }];
 export const SAT_LEVEL = 1;
 
-/** No examination bodies are listed: SATPrep is independent of the College Board. */
+/** No examination bodies are listed: SATGenius is independent of the College Board. */
 export const PROVIDERS: {
   code: string;
   country: string | null;
@@ -43,8 +61,13 @@ export const PROVIDERS: {
   website: string | null;
   description: string;
 }[] = [];
-export const EXAMINATIONS: { code: string; provider: string; subject: string; name: string; grades: number[] }[] =
-  [];
+export const EXAMINATIONS: {
+  code: string;
+  provider: string;
+  subject: string;
+  name: string;
+  grades: number[];
+}[] = [];
 
 export const SUBJECTS = [
   {
@@ -141,7 +164,12 @@ export async function seedAcademics(prisma: PrismaClient, log: (s: string) => vo
     const gradeId = grades.get(gs.grade)!;
     const ids: string[] = [];
     for (const [ci, ch] of gs.chapters.entries()) {
-      const chData = { title: ch.title, description: ch.description, order: ci + 1, isActive: true };
+      const chData = {
+        title: ch.title,
+        description: ch.description,
+        order: ci + 1,
+        isActive: true,
+      };
       const chapter = await prisma.chapter.upsert({
         where: { subjectId_gradeId_slug: { subjectId, gradeId, slug: ch.slug } },
         update: chData,

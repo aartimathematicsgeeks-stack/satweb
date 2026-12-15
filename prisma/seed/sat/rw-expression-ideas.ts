@@ -1,5 +1,5 @@
 /**
- * Reading and Writing · Expression of Ideas. ORIGINAL practice content written for SATPrep in the
+ * Reading and Writing · Expression of Ideas. ORIGINAL practice content written for SATGenius in the
  * style of the digital SAT. Researchers, studies and works named here are invented unless they are
  * well-known historical facts.
  */

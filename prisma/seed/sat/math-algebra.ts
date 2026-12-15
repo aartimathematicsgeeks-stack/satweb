@@ -1,7 +1,7 @@
 import type { SatDomain } from './types';
 
 /**
- * Math: Algebra. Original SATPrep practice content in the style of the digital SAT.
+ * Math: Algebra. Original SATGenius practice content in the style of the digital SAT.
  */
 export const MATH_ALGEBRA: SatDomain = {
   slug: 'algebra',

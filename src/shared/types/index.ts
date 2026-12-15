@@ -1162,7 +1162,7 @@ export interface BillingOverview {
   }[];
   /** 'live' when Stripe is configured; 'mock' in development without credentials. */
   providerMode: 'live' | 'mock';
-  /** A pla SATPrep gave the account by hand (ADMIN entitlements), when one is in force. */
+  /** A pla SATGenius gave the account by hand (ADMIN entitlements), when one is in force. */
   adminGrant: { plan: { code: string; name: string }; validUntil: ISODate | null } | null;
   /** Gifts claimed by this account that are running or still to come, soonest first. */
   gifts: GiftGrantDto[];
@@ -1821,7 +1821,7 @@ export interface ParentInviteViewDto {
 /** POST /account/parent-onboarding: the account, plus where to go when an invitation set up a payment link. */
 export interface ParentOnboardingResponse extends MeResponse {
   invite: {
-    /** An SATPrep invitation for this address was accepted by this call (or earlier). */
+    /** An SATGenius invitation for this address was accepted by this call (or earlier). */
     accepted: boolean;
     /** PAYMENT_LINK: the /pay/<token> path to send the parent to (null otherwise). */
     payPath: string | null;

@@ -66,7 +66,7 @@ export function buildGenerationPrompt(c: GenerationContext): { system: string; u
   return { system, user: lines.join('\n') };
 }
 
-/** SATPrep learners are high-school students (13–18); one style for everyone. */
+/** SATGenius learners are high-school students (13–18); one style for everyone. */
 const LEARNER_STYLE =
   'The learner is a high-school student (13–18) preparing for the Digital SAT. Speak to them as a capable young adult: calm, respectful and specific. Use precise language and correct terminology, keep steps short, and encourage reasoning, checking and SAT test strategy (eliminating choices, using the passage as evidence, plugging in numbers, estimating).';
 

@@ -70,7 +70,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     // The Vercel production alias serves the same site; send visitors (and crawlers) to the main
     // domain once one is configured. /api/* is left alone so webhooks still pointing here work.
-    // Set CANONICAL_HOST (e.g. www.satprep.app) and VERCEL_ALIAS_HOST (e.g. satprep.vercel.app).
+    // Set CANONICAL_HOST (e.g. sat.mathematicsgeek.com) and VERCEL_ALIAS_HOST (e.g. satprep.vercel.app).
     const canonical = process.env.CANONICAL_HOST?.trim();
     const alias = process.env.VERCEL_ALIAS_HOST?.trim();
     if (!canonical || !alias) return [];

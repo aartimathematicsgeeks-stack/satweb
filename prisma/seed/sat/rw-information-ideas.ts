@@ -2,7 +2,7 @@ import type { SatDomain } from './types';
 
 /**
  * Reading and Writing: Information and Ideas.
- * ORIGINAL practice content written for SATPrep in the style of the digital SAT.
+ * ORIGINAL practice content written for SATGenius in the style of the digital SAT.
  */
 export const RW_INFORMATION_IDEAS: SatDomain = {
   slug: 'information-and-ideas',

@@ -338,7 +338,7 @@ export class PaymentRequestsService {
   // ------------------------------------------------------------------ create
 
   /**
-   * A payment link for a parent who just accepted a SATPrep invitation (Admin → Users →
+   * A payment link for a parent who just accepted a SATGenius invitation (Admin → Users →
    * Invite parent): created like "Send payment link" but not emailed, since the parent is sent
    * straight to it. Returns the /pay/<token> path.
    */

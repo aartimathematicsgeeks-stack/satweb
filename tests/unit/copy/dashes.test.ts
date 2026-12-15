@@ -6,7 +6,7 @@ const cases: [string, string, string][] = [
   ['no dash: unchanged', 'Scores 400–1600, November 9–15.', 'Scores 400–1600, November 9–15.'],
   ['empty table cell', '—', 'n/a'],
   ['digit range', 'Pages 5—10', 'Pages 5–10'],
-  ['sign-off at line start', '— The SATPrep team', 'The SATPrep team'],
+  ['sign-off at line start', '— The SATGenius team', 'The SATGenius team'],
   ['decoration at both ends', '— End of paper —', 'End of paper'],
   ['title label', 'Mock Test 1 — SAT Math', 'Mock Test 1: SAT Math'],
   [

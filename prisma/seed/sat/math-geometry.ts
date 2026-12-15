@@ -1,5 +1,5 @@
 /**
- * Geometry and Trigonometry (digital SAT Math domain). ORIGINAL content written for SATPrep.
+ * Geometry and Trigonometry (digital SAT Math domain). ORIGINAL content written for SATGenius.
  * No figures: every diagram is described in words.
  */
 import type { SatDomain } from './types';

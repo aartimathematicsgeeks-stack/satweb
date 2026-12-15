@@ -113,7 +113,7 @@ export const parentOnboardingSchema = z.object({
   acceptPrivacy: z.literal(true),
   acceptChildDataProcessing: z.literal(true),
   productEmails: z.boolean().default(false),
-  /** /invite/<token>: the SATPrep invitation this sign-up came from (checked against the email). */
+  /** /invite/<token>: the SATGenius invitation this sign-up came from (checked against the email). */
   inviteToken: z
     .string()
     .regex(/^[A-Za-z0-9_-]{20,64}$/)
@@ -1111,7 +1111,7 @@ export const assessmentStartSchema = z.object({
     .refine((n) => (ASSESSMENT.questionCounts as readonly number[]).includes(n), {
       message: `Choose ${ASSESSMENT.questionCounts.join(', ')} questions`,
     }),
-  /** Optional, separate consent to emails about SATPrep. */
+  /** Optional, separate consent to emails about SATGenius. */
   marketingOptIn: z.boolean().default(false),
 });
 export type AssessmentStartInput = z.infer<typeof assessmentStartSchema>;

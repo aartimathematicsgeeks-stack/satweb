@@ -99,8 +99,8 @@ describe('parent format helpers', () => {
   it('formats durations and file names', () => {
     expect(formatMinutes(45)).toBe('45 min');
     expect(formatMinutes(125)).toBe('2 h 5 min');
-    expect(exportFileName('SATPrep', new Date('2026-11-13T10:00:00Z'))).toBe(
-      'satprep-data-2026-11-13.json',
+    expect(exportFileName('SATGenius', new Date('2026-11-13T10:00:00Z'))).toBe(
+      'satgenius-data-2026-11-13.json',
     );
     expect(achievementEmoji('🔥')).toBe('🔥');
     expect(achievementEmoji('trophy')).toBe('🏅');

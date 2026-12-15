@@ -24,7 +24,10 @@ async function main() {
     );
     process.exit(1);
   }
-  const webUrl = (process.env.PUBLIC_WEB_URL ?? 'https://www.satprep.app').replace(/\/+$/, '');
+  const webUrl = (process.env.PUBLIC_WEB_URL ?? 'https://sat.mathematicsgeek.com').replace(
+    /\/+$/,
+    '',
+  );
   const base = {
     webUrl,
     supportEmail: DEFAULT_BRAND.supportEmail,

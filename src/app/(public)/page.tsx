@@ -132,22 +132,20 @@ function ByTheNumbers() {
   const hours = Math.floor(SAT_TOTALS.minutes / 60);
   const mins = SAT_TOTALS.minutes % 60;
   const facts = [
-    { value: String(SAT_TOTALS.questions), label: 'questions' },
+    { value: '1,500+', label: 'practice questions here' },
+    { value: String(SAT_TOTALS.questions), label: 'questions on the real test' },
     { value: `${hours}h ${mins}m`, label: 'of testing time' },
     { value: '4', label: 'timed modules' },
     { value: `${SAT_SCORE.min}–${SAT_SCORE.max}`, label: 'score scale' },
     { value: String(SAT_SKILL_COUNT), label: 'skills we teach' },
   ];
   return (
-    <section
-      aria-label="The Digital SAT by the numbers"
-      className="border-y border-border bg-surface"
-    >
-      <dl className="mx-auto grid max-w-6xl grid-cols-2 divide-border px-4 sm:px-8 md:grid-cols-5 md:divide-x">
+    <section aria-label="By the numbers" className="border-y border-border bg-surface">
+      <dl className="mx-auto grid max-w-6xl grid-cols-2 divide-border px-4 sm:grid-cols-3 sm:px-8 lg:grid-cols-6 lg:divide-x">
         {facts.map((f) => (
-          <div key={f.label} className="flex flex-col gap-1 py-7 md:px-6 md:first:pl-0">
+          <div key={f.label} className="flex flex-col gap-1 py-7 lg:px-5 lg:first:pl-0">
             <dt className="order-2 text-sm font-semibold text-muted">{f.label}</dt>
-            <dd className="order-1 font-display text-4xl font-extrabold tracking-tight">
+            <dd className="order-1 font-display text-3xl font-extrabold tracking-tight xl:text-4xl">
               {f.value}
             </dd>
           </div>

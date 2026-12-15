@@ -5,12 +5,12 @@ import { badgeMeaning, renderEmail, weeklySubject } from '@/server/email/templat
 import type { ChildWeek } from '@/server/email/templates/weekly-summary';
 
 const ctx: EmailContext = {
-  webUrl: 'https://www.satprep.app',
-  supportEmail: 'hello@satprep.app',
-  productName: 'SATPrep',
+  webUrl: 'https://sat.mathematicsgeek.com',
+  supportEmail: 'aartimathematicsgeeks@gmail.com',
+  productName: 'SATGenius',
   companyName: 'Example Learning LLC',
 };
-const unsub = 'https://www.satprep.app/api/v1/email/unsubscribe?token=abc.def';
+const unsub = 'https://sat.mathematicsgeek.com/api/v1/email/unsubscribe?token=abc.def';
 const EVIL = '<script>alert(1)</script>&"Riya"';
 
 /** Every email shares these deliverability/structure rules. */
@@ -22,13 +22,13 @@ function expectWellFormed(r: { subject: string; html: string; text: string }) {
   expect(r.html).toContain('<html lang="en"');
   expect(r.html).toContain(`<title>${esc(r.subject)}</title>`);
   expect(r.html).toContain('display:none'); // preheader
-  expect(r.html).toContain('https://www.satprep.app/brand/email-logo.png');
-  expect(r.html).toMatch(/<img [^>]*alt="SATPrep"[^>]*>/);
+  expect(r.html).toContain('https://sat.mathematicsgeek.com/brand/email-logo.png');
+  expect(r.html).toMatch(/<img [^>]*alt="SATGenius"[^>]*>/);
   expect(r.html).toMatch(/<img [^>]*width="160" height="40"/);
   expect(r.html).not.toMatch(/<script|<form|<link |<style|<svg/i);
-  expect(r.html).toContain('SATPrep is a product of Example Learning LLC');
-  expect(r.html).toContain('hello@satprep.app');
-  expect(r.html).toContain('>The SATPrep team</p>');
+  expect(r.html).toContain('SATGenius is a product of Example Learning LLC');
+  expect(r.html).toContain('aartimathematicsgeeks@gmail.com');
+  expect(r.html).toContain('>The SATGenius team</p>');
   // Plain punctuation: no em dashes in what people read.
   expect(r.html).not.toContain('\u2014');
   // Absolute https links only.
@@ -36,9 +36,9 @@ function expectWellFormed(r: { subject: string; html: string; text: string }) {
     expect(href).toMatch(/^(https:\/\/|mailto:)/);
   // No hype.
   expect(`${r.subject} ${r.text}`).not.toMatch(/journey|unlock your|elevate|seamless|🚀/i);
-  expect(r.text).toContain('\nThe SATPrep team\n');
+  expect(r.text).toContain('\nThe SATGenius team\n');
   expect(`${r.subject} ${r.text}`).not.toContain('\u2014');
-  expect(r.text).toContain('SATPrep');
+  expect(r.text).toContain('SATGenius');
   expect(r.text).not.toMatch(/<[a-z]/i);
 }
 
@@ -52,7 +52,7 @@ describe('email templates', () => {
       );
       expectWellFormed(r);
       expect(r.subject).toBe('Riya reached a free-plan limit');
-      expect(r.text).toContain('See plans: https://www.satprep.app/parent/billing');
+      expect(r.text).toContain('See plans: https://sat.mathematicsgeek.com/parent/billing');
       expect(r.text).toContain('Staying on the free plan is fine too');
       expect(r.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
     }
@@ -74,10 +74,10 @@ describe('email templates', () => {
   it('welcome', () => {
     const r = renderEmail('welcome', { parentName: 'Priya' }, ctx);
     expectWellFormed(r);
-    expect(r.subject).toBe('Welcome to SATPrep');
+    expect(r.subject).toBe('Welcome to SATGenius');
     expect(r.html).toContain('Hi Priya,');
-    expect(r.html).toContain('https://www.satprep.app/parent/children/new');
-    expect(r.text).toContain('Add a student: https://www.satprep.app/parent/children/new');
+    expect(r.html).toContain('https://sat.mathematicsgeek.com/parent/children/new');
+    expect(r.text).toContain('Add a student: https://sat.mathematicsgeek.com/parent/children/new');
     expect(r.headers).toBeUndefined();
     expect(renderEmail('welcome', { parentName: null }, ctx).html).toContain('Hi there,');
   });
@@ -108,7 +108,7 @@ describe('email templates', () => {
     expectWellFormed(removed);
     expect(removed.subject).toBe('Kabir’s profile has been removed');
     expect(removed.text).toContain('December 14, 2026');
-    expect(removed.html).not.toContain('<a href="https://www.satprep.app/parent" target');
+    expect(removed.html).not.toContain('<a href="https://sat.mathematicsgeek.com/parent" target');
   });
 
   it('badges: one badge, several badges, unsubscribe headers', () => {
@@ -124,7 +124,7 @@ describe('email templates', () => {
     expect(one.html).toContain(esc(unsub));
     expect(one.text).toContain(`Unsubscribe: ${unsub}`);
     expect(one.headers).toEqual({
-      'List-Unsubscribe': `<${unsub}>, <mailto:hello@satprep.app?subject=unsubscribe>`,
+      'List-Unsubscribe': `<${unsub}>, <mailto:aartimathematicsgeeks@gmail.com?subject=unsubscribe>`,
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
     });
 
@@ -181,7 +181,7 @@ describe('email templates', () => {
       { ...ctx, unsubscribeUrl: unsub },
     );
     expectWellFormed(r);
-    expect(r.subject).toBe('Asha and Kabir’s week on SATPrep');
+    expect(r.subject).toBe('Asha and Kabir’s week on SATGenius');
     expect(r.text).toContain('November 9–15');
     expect(r.text).toContain('Time learning: 25 minutes');
     expect(r.text).toContain('Questions answered: 4 (3 correct, 75%)');
@@ -217,7 +217,7 @@ describe('email templates', () => {
     expect(r.text).toContain('Unlimited practice');
     expect(r.text).toContain('Full mock tests');
     expect(r.text).toContain('Stripe will email your payment receipt separately.');
-    expect(r.text).toContain('https://www.satprep.app/parent/billing');
+    expect(r.text).toContain('https://sat.mathematicsgeek.com/parent/billing');
     expect(r.headers).toBeUndefined();
     expect(renderEmail('plan-started', { ...data, provider: 'MOCK' }, ctx).text).not.toContain(
       'Stripe',
@@ -255,13 +255,13 @@ describe('email templates', () => {
         interval: 'MONTH',
         price: { amountMinor: 2900, currency: 'USD' },
         discount: { code: 'HELP50', amountMinor: 1450 },
-        url: 'https://satprep.app/pay/abcdefghijklmnopqrstuvwxyz123456',
+        url: 'https://sat.mathematicsgeek.com/pay/abcdefghijklmnopqrstuvwxyz123456',
         expiresAt: '2026-12-04T10:00:00Z',
       },
       ctx,
     );
     expectWellFormed(parent);
-    expect(parent.subject).toBe('Your payment link for SATPrep Premium');
+    expect(parent.subject).toBe('Your payment link for SATGenius Premium');
     expect(parent.html).toContain('>Pay securely online<');
     expect(parent.text).toContain('Hi there,');
     expect(parent.text).toContain('Promo HELP50: $14.50 off');
@@ -274,13 +274,13 @@ describe('email templates', () => {
     const base = {
       name: 'Priya',
       email: 'priya@example.com',
-      url: 'https://www.satprep.app/invite/abcdefghijklmnopqrstuvwxyz123456',
+      url: 'https://sat.mathematicsgeek.com/invite/abcdefghijklmnopqrstuvwxyz123456',
       expiresAt: '2026-12-04T10:00:00Z',
     };
     const invitee = { ...ctx, audience: 'invitee' as const };
     const plain = renderEmail('parent-invite', { ...base, arrangement: { kind: 'NONE' } }, invitee);
     expectWellFormed(plain);
-    expect(plain.subject).toBe('You’re invited to SATPrep');
+    expect(plain.subject).toBe('You’re invited to SATGenius');
     expect(plain.html).toContain('Hi Priya,');
     expect(plain.html).toContain('>Finish creating your account<');
     expect(plain.text).toContain(`Finish creating your account: ${base.url}`);
@@ -339,7 +339,7 @@ describe('email templates', () => {
     };
     const r = renderEmail('invoice', data, ctx);
     expectWellFormed(r);
-    expect(r.subject).toBe('Your SATPrep invoice for Family');
+    expect(r.subject).toBe('Your SATGenius invoice for Family');
     expect(r.html).toContain('>Pay invoice<');
     expect(r.html).toContain('Download invoice (PDF)');
     expect(r.text).toContain(`Pay invoice: ${data.payUrl}`);
@@ -434,7 +434,7 @@ describe('lifecycle emails', () => {
     const r = renderEmail('lead-results', lead, { ...ctx, audience: 'lead' });
     expectWellFormed(r);
     const href =
-      'https://www.satprep.app/register/parent?from=assessment&grade=1&subject=MATH#focus=Circles&focus=Ratios+%26+rates';
+      'https://sat.mathematicsgeek.com/register/parent?from=assessment&grade=1&subject=MATH#focus=Circles&focus=Ratios+%26+rates';
     expect(r.text).toContain(`Create a free account: ${href}`);
     expect(r.html).toContain(esc(href));
     // Rows queued before the level was stored still link to the sign-up page.
@@ -444,7 +444,7 @@ describe('lifecycle emails', () => {
       { ...ctx, audience: 'lead' },
     );
     expect(old.text).toContain(
-      'Create a free account: https://www.satprep.app/register/parent?from=assessment\n',
+      'Create a free account: https://sat.mathematicsgeek.com/register/parent?from=assessment\n',
     );
   });
 
@@ -455,7 +455,7 @@ describe('lifecycle emails', () => {
       expectWellFormed(r);
       subjects.add(r.subject);
       expect(r.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
-      expect(r.text).toContain('used for the Quick Assessment on SATPrep');
+      expect(r.text).toContain('used for the Quick Assessment on SATGenius');
       expect(r.text).toContain('/register/parent?from=assessment&grade=1&subject=MATH');
       expect(r.html).toContain('>Unsubscribe</a>');
       expect(`${r.subject} ${r.text}`).not.toMatch(/guarantee|official/i);
@@ -465,7 +465,7 @@ describe('lifecycle emails', () => {
     expect(tips.subject).toBe('Practice tips after the Quick Assessment');
     expect(tips.text).toContain('- Circles');
     expect(renderEmail('lead-follow-up', { ...lead, step: 2 }, leadCtx).subject).toBe(
-      'How SATPrep works',
+      'How SATGenius works',
     );
     const last = renderEmail('lead-follow-up', { ...lead, step: 3 }, leadCtx);
     expect(last.text).toContain('30 practice questions a day and 1 full mock test a month');
@@ -483,7 +483,9 @@ describe('lifecycle emails', () => {
     const addChild = renderEmail('activation', { ...base, childNames: [], step: 'add-child' }, p);
     expectWellFormed(addChild);
     expect(addChild.subject).toBe('Add your student to get started');
-    expect(addChild.text).toContain('Add a student: https://www.satprep.app/parent/children/new');
+    expect(addChild.text).toContain(
+      'Add a student: https://sat.mathematicsgeek.com/parent/children/new',
+    );
 
     const first = renderEmail('activation', { ...base, step: 'first-practice' }, p);
     expectWellFormed(first);
@@ -494,12 +496,12 @@ describe('lifecycle emails', () => {
     expectWellFormed(next);
     expect(next.subject).toBe('Asha has started practicing');
     expect(next.text).toContain('The free plan includes 1 a month');
-    expect(next.text).toContain('See progress: https://www.satprep.app/parent/progress');
+    expect(next.text).toContain('See progress: https://sat.mathematicsgeek.com/parent/progress');
 
     const premium = renderEmail('activation', { ...base, step: 'premium' }, p);
     expectWellFormed(premium);
     expect(premium.subject).toBe('What Premium adds, in plain words');
-    expect(premium.text).toContain('See plans: https://www.satprep.app/parent/billing');
+    expect(premium.text).toContain('See plans: https://sat.mathematicsgeek.com/parent/billing');
     expect(premium.text).toContain('Premium costs $24.99 a month');
     expect(premium.text).toContain('The free plan stays free: 30 practice questions a day');
     expect(premium.text).not.toMatch(/guarantee|official|rank/i);
@@ -510,7 +512,7 @@ describe('lifecycle emails', () => {
     for (const r of [addChild, first, next, premium]) {
       expect(r.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
       expect(r.text).toContain('and chose to get product emails');
-      expect(r.text).toContain('Email settings: https://www.satprep.app/parent/settings');
+      expect(r.text).toContain('Email settings: https://sat.mathematicsgeek.com/parent/settings');
     }
     const long = renderEmail(
       'activation',
@@ -546,8 +548,8 @@ describe('lifecycle emails', () => {
     expectWellFormed(free);
     expect(free.text).toContain('What Premium adds');
     expect(free.text).toContain('Premium for $24.99 a month adds unlimited practice');
-    expect(free.text).toContain('Compare plans: https://www.satprep.app/parent/billing');
-    expect(free.html).toContain('https://www.satprep.app/parent/billing');
+    expect(free.text).toContain('Compare plans: https://sat.mathematicsgeek.com/parent/billing');
+    expect(free.html).toContain('https://sat.mathematicsgeek.com/parent/billing');
     const noPrice = renderEmail('weekly-summary', { ...data, freePlan: { perMonth: null } }, p);
     expect(noPrice.text).toContain('Premium adds unlimited practice');
     for (const paid of [

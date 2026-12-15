@@ -36,7 +36,7 @@ export function effectiveDate(version: string = CURRENT_CONSENT_VERSION): string
       });
 }
 
-export const SITE = 'satprep.app';
+export const SITE = 'sat.mathematicsgeek.com';
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: 'Privacy Policy',

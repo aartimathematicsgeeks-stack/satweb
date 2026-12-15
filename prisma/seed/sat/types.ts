@@ -1,6 +1,6 @@
 /**
  * Shapes of the SAT seed content (prisma/seed/sat/*.ts). Everything here is ORIGINAL content written
- * for SATPrep in the style of the digital SAT. Nothing is copied from College Board materials.
+ * for SATGenius in the style of the digital SAT. Nothing is copied from College Board materials.
  *
  * Text fields use the app's light markup:
  *   $...$ inline math (KaTeX), $$...$$ display math, **bold**, *italic*, "\n" line break,

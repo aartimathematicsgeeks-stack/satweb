@@ -12,7 +12,7 @@ export const DEFAULT_BRAND = {
   productName: 'SATGenius',
   companyName: 'Mathematics Geek',
   tagline: 'Your SAT. Your strategy. Your score.',
-  supportEmail: 'hello@satprep.app',
+  supportEmail: 'aartimathematicsgeeks@gmail.com',
   youtubeUrl: '',
 } as const;
 /** The Mathematics Geek main site; this app is its SAT subdomain. */
@@ -403,7 +403,7 @@ export const BillingProvider = {
   /** Reserved for future native in-app purchase integrations. */
   APPLE_IAP: 'APPLE_IAP',
   GOOGLE_PLAY: 'GOOGLE_PLAY',
-  /** Paid by a one-off invoice a SATPrep admin sent: one period, never renews. */
+  /** Paid by a one-off invoice a SATGenius admin sent: one period, never renews. */
   INVOICE: 'INVOICE',
 } as const;
 export type BillingProvider = (typeof BillingProvider)[keyof typeof BillingProvider];

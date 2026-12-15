@@ -8,7 +8,7 @@
 export const DEFAULT_GRADE_LABEL = 'Grade';
 
 /**
- * SATPrep uses the Grade model for study programs, not school years: level 1 is the Digital SAT.
+ * SATGenius uses the Grade model for study programs, not school years: level 1 is the Digital SAT.
  * A program level is shown by its name everywhere ("Digital SAT"), never as "Grade 1".
  */
 export const PROGRAM_NAMES: Readonly<Record<number, string>> = { 1: 'Digital SAT' };

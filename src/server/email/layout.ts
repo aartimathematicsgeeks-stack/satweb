@@ -24,7 +24,7 @@ export const FONT = "'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 /** Rendering context: where links point and who the email is from. */
 export interface EmailContext {
-  /** Absolute site URL without a trailing slash, e.g. https://www.satprep.app. */
+  /** Absolute site URL without a trailing slash, e.g. https://sat.mathematicsgeek.com. */
   webUrl: string;
   supportEmail: string;
   productName: string;
@@ -199,12 +199,12 @@ export function image(src: string, alt: string, caption?: string): string {
 </table>`;
 }
 
-/** A personal sign-off (e.g. "Warm regards" / "Founder, SATPrep"); lines are plain text. */
+/** A personal sign-off (e.g. "Warm regards" / "Founder, SATGenius"); lines are plain text. */
 export function signature(lines: string[]): string {
   return `<p style="margin:24px 0 0;${TEXT}font-size:16px;line-height:26px;">${lines.map(esc).join('<br>')}</p>`;
 }
 
-/** "The SATPrep team", using the deployment's product name when a context is given. */
+/** "The SATGenius team", using the deployment's product name when a context is given. */
 export function teamName(ctx?: Pick<EmailContext, 'productName'>): string {
   return `The ${ctx?.productName || DEFAULT_BRAND.productName} team`;
 }
@@ -290,7 +290,7 @@ export interface TextInput {
   lines: string[];
   reason?: string;
   ctx: EmailContext;
-  /** Replaces the default "The SATPrep team" sign-off (already part of `lines`). */
+  /** Replaces the default "The SATGenius team" sign-off (already part of `lines`). */
   signedInLines?: boolean;
 }
 

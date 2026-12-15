@@ -23,7 +23,7 @@ describe('Account, onboarding, consents, student sessions', () => {
 
   it('GET /public/config is public and exposes brand, flags and supabase config', async () => {
     const res = await t.call('GET', '/api/v1/public/config').expect(200);
-    expect(res.body.brand.productName).toBe('SATPrep');
+    expect(res.body.brand.productName).toBe('SATGenius');
     expect(res.body.features['ai.tutor']).toBe(true);
     expect(res.body.supabase).toEqual({ url: process.env.SUPABASE_URL, anonKey: 'test-anon' });
   });

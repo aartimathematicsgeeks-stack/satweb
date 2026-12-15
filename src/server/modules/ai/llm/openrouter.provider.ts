@@ -32,7 +32,7 @@ export class OpenRouterProvider implements LlmProvider {
   constructor(
     private readonly apiKey: string,
     private readonly model: string = OpenRouterProvider.DEFAULT_MODEL,
-    private readonly siteUrl = 'https://www.satprep.app',
+    private readonly siteUrl = 'https://sat.mathematicsgeek.com',
     private readonly appName: string = DEFAULT_BRAND.productName,
     private readonly timeoutMs = 45_000,
     private readonly baseUrl = 'https://openrouter.ai/api/v1',

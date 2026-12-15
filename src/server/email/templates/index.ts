@@ -140,7 +140,7 @@ export function giftAudience(key: string): 'gift-recipient' | 'gift-buyer' | nul
   return null;
 }
 
-/** Emails to someone a SATPrep admin invited to create a parent account (no account yet). */
+/** Emails to someone a SATGenius admin invited to create a parent account (no account yet). */
 export function isInviteTemplate(key: string): boolean {
   return key === 'parent-invite';
 }

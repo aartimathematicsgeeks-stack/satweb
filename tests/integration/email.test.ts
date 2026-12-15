@@ -80,7 +80,7 @@ describe('Transactional emails (outbox)', () => {
       userId: id,
       to: 'priya@example.test',
       template: 'welcome',
-      subject: 'Welcome to SATPrep',
+      subject: 'Welcome to SATGenius',
       status: 'PENDING',
       dedupeKey: `welcome:${id}`,
     });
@@ -265,7 +265,7 @@ describe('Transactional emails (outbox)', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
       to: parent.user.email,
-      subject: 'Asha and Kabir’s week on SATPrep',
+      subject: 'Asha and Kabir’s week on SATGenius',
       dedupeKey: `weekly:2026-W46:${parent.user.id}`,
     });
     const payload = rows[0]!.payload as {
@@ -311,7 +311,7 @@ describe('Transactional emails (outbox)', () => {
     const [row] = await outbox({ dedupeKey: `welcome:${parent.user.id}` });
     expect(row).toMatchObject({ status: 'SENT', attempts: 1, providerMessageId: 'fake-1' });
     expect(sent[0]!.id).toBe(row!.id);
-    expect(sent[0]!.from).toBe('SATPrep <hello@satprep.app>');
+    expect(sent[0]!.from).toBe('SATGenius <noreply@mathematicsgeek.com>');
     expect(sent[0]!.text).toContain('Hi Priya,');
     expect((await outbox({ dedupeKey: 'later' }))[0]!.status).toBe('PENDING');
 

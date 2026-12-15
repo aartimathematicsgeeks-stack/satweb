@@ -1,5 +1,5 @@
 /**
- * Typed HTTP client for the SATPrep API (`/api/v1`).
+ * Typed HTTP client for the SATGenius API (`/api/v1`).
  *
  * This file is the endpoint catalogue: every route the clients use is declared here,
  * and the NestJS controllers implement exactly these paths, bodies and responses.
@@ -146,7 +146,7 @@ export class ApiClient {
   };
 
   // ---------------------------------------------------------------- admin-sent payment links / invoices
-  /** /invite/<token>: a SATPrep invitation to create a parent account (no sign-in). */
+  /** /invite/<token>: a SATGenius invitation to create a parent account (no sign-in). */
   readonly invite = {
     get: (token: string) =>
       this.request<T.ParentInviteViewDto>('GET', `/invite/${encodeURIComponent(token)}`, {

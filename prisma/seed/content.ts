@@ -1,6 +1,6 @@
 /**
  * SAT content: a PUBLISHED lesson for every skill and PUBLISHED questions for every skill, loaded
- * from prisma/seed/sat/*.ts (original SATPrep content in the style of the Digital SAT).
+ * from prisma/seed/sat/*.ts (original SATGenius content in the style of the Digital SAT).
  *
  * - Every question is validated with the shared createQuestionSchema, and its answer key is checked
  *   with the production answer evaluator before it is written.

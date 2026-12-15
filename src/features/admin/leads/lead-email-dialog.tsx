@@ -323,7 +323,7 @@ export function LeadEmailDialog({
               <TextField
                 label="Button link"
                 type="url"
-                placeholder="https://www.satprep.app/…"
+                placeholder="https://sat.mathematicsgeek.com/…"
                 value={buttonUrl}
                 onChange={(e) => edit(setButtonUrl)(e.target.value)}
                 error={errors.buttonUrl}
