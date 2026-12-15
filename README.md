@@ -8,7 +8,7 @@ A web platform that prepares high-school students for the Digital SAT. It offers
 There are two account types:
 
 - **Parent:** creates student profiles and opens them. Students never have their own credentials.
-- **Staff:** super admin, content manager, content reviewer.
+- **Staff:** super admin, teacher (read-only view of every student's profile, progress and activity; super admins are teachers too), content manager, content reviewer.
 
 SATPrep is independent. SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.
 
@@ -83,7 +83,7 @@ The program is stored as one study level (Grade level 1, shown as "Digital SAT")
 - multiple-choice and student-produced-response questions, with a Mistake Detective diagnosis for every wrong answer;
 - all original.
 
-Extra questions for each domain live in the question banks (`prisma/seed/sat/bank/<domain>-a|b|c.ts`) and are merged into their domain at load time. Diagrams are hand-written SVG files in `public/figures/sat/<domain>/`, attached to a question with `figure: { file, alt }`; see `prisma/seed/sat/FIGURES.md` for the style rules.
+Extra questions for each domain live in the question banks (`prisma/seed/sat/bank/<domain>-a|b|c|d.ts`) and are merged into their domain at load time. Diagrams are hand-written SVG files in `public/figures/sat/<domain>/`, attached to a question with `figure: { file, alt }`; see `prisma/seed/sat/FIGURES.md` for the style rules.
 
 Reading and Writing questions keep their short text at the top of the stem, above a `---` line. The question screen shows the text and the question side by side.
 
@@ -100,7 +100,7 @@ To load or extend content on a hosted database, run the insert-only content sync
 DIRECT_DATABASE_URL=postgresql://… npm run content:sync -- --yes
 ```
 
-Questions and lessons are keyed by stable ids and are never overwritten, so edits made in the admin are kept.
+Questions and lessons are keyed by stable ids. A corrected seed question is published as a new version (past attempts keep the version they saw); questions edited in the admin, and existing lessons, are never overwritten.
 
 ## Integrations and development-safe fallbacks
 
