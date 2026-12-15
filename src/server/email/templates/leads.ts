@@ -117,7 +117,7 @@ function paragraphs(text: string): string[] {
 export function leadResultsEmail(d: LeadResultsData, ctx: EmailContext): RenderedEmail {
   const total = d.total ?? 0;
   const correct = d.correct ?? 0;
-  const subject = `SAT diagnostic result: ${correct} out of ${total} (${clean(scope(d))})`;
+  const subject = `Quick Assessment result: ${correct} out of ${total} (${clean(scope(d))})`;
   const register = registerUrl(ctx, d);
   const sizeNote = `${total} questions give a quick picture, not a full verdict. Regular practice tells you much more.`;
 
@@ -126,7 +126,7 @@ export function leadResultsEmail(d: LeadResultsData, ctx: EmailContext): Rendere
     preheader: `${correct} of ${total} correct. Here is what went well and what to practice next.`,
     ctx,
     body: [
-      heading('Here are the diagnostic results'),
+      heading('Here are the Quick Assessment results'),
       facts([
         [gradeWord(d.gradeName), esc(d.gradeName)],
         ['Section', esc(d.subjectName ?? 'Both sections')],
@@ -149,7 +149,7 @@ export function leadResultsEmail(d: LeadResultsData, ctx: EmailContext): Rendere
   const text = textLayout({
     ctx,
     lines: [
-      'Here are the diagnostic results',
+      'Here are the Quick Assessment results',
       '',
       `${gradeWord(d.gradeName)}: ${d.gradeName}`,
       `Section: ${d.subjectName ?? 'Both sections'}`,

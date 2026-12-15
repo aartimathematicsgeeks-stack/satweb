@@ -13,7 +13,7 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type {
   PracticeAnswerFeedback,
   PracticeSessionDetail,
@@ -26,6 +26,7 @@ import {
   Button,
   ButtonLink,
   Card,
+  ScrollArea,
   ConfirmDialog,
   ErrorState,
   LoadingState,
@@ -34,7 +35,7 @@ import {
   ProgressRing,
 } from '@/components/ui';
 import { passageNoteFor } from '@/features/questions/passage-view';
-import { QuestionView } from '@/features/questions/question-view';
+import { AnswerFeedback, QuestionView } from '@/features/questions/question-view';
 import { RichText } from '@/features/content/rich-text';
 import { Confetti, NewBadges, XpPop } from '@/features/student/celebrate';
 import { MistakeDetectiveCard, ReviewProgressNote } from '@/features/mistakes/detective-card';
@@ -47,6 +48,7 @@ import {
   percent,
   plural,
 } from '@/features/student/format';
+import { cn } from '@/lib/cn';
 import { newId } from '@/lib/ids';
 import { allAnswered, attemptFor, clampTimeTaken, resumeIndex, type AnswerAttempt } from './flow';
 import {
@@ -135,7 +137,10 @@ function QuestionStep({
   const detail = feedback ?? (answered?.reveal as PracticeAnswerFeedback | undefined);
   return (
     <form
-      className="flex flex-col gap-6"
+      // Laptops and desktops: a fixed workspace that fills the screen (question on the left; the
+      // coach panel and the buttons on the right), so nothing moves when feedback appears and
+      // the buttons stay in view. Phones: the same parts stacked, scrolling as usual.
+      className="flex flex-col gap-6 lg:min-h-0 lg:flex-1"
       onSubmit={(e) => {
         e.preventDefault();
         if (!answered) check();
@@ -143,108 +148,153 @@ function QuestionStep({
         else onNext();
       }}
     >
-      <Card className="flex flex-col gap-5 p-5 sm:p-7">
-        <QuestionView
-          key={q.questionId}
-          question={q}
-          label={`Question ${index + 1} of ${total}`}
-          passageNote={passageNoteFor(
-            session.questions.map((x) => x.question),
-            index,
-          )}
-          response={answered ? answered.response : response}
-          onChange={answered ? undefined : setResponse}
-          disabled={!!answered || answer.isPending}
-          reveal={answered ? answered.reveal : null}
-        />
-
-        {!answered && q.hasHint ? (
-          hintText ? (
-            <aside className="flex gap-3 rounded-2xl bg-info-soft p-4" aria-live="polite">
-              <Lightbulb className="mt-0.5 size-5 shrink-0 text-info-ink" aria-hidden />
-              <div>
-                <p className="text-xs font-bold tracking-widest text-info-ink uppercase">Hint</p>
-                <RichText text={hintText} />
-              </div>
-            </aside>
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={Lightbulb}
-              className="self-start"
-              loading={hint.isPending}
-              onClick={() =>
-                hint.mutate(q.questionId, {
-                  onSuccess: (r) => setHintText(r.hint),
-                  onError: (e) => setError(friendlyError(e)),
-                })
-              }
-            >
-              Show a hint
-            </Button>
-          )
-        ) : null}
-
-        {answered && detail?.review ? <ReviewProgressNote review={detail.review} /> : null}
-        {answered && detail?.mistake ? (
-          <MistakeDetectiveCard key={detail.mistake.mistakeId} mistake={detail.mistake} />
-        ) : null}
-
-        {answered && feedback ? (
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <XpPop xp={feedback.xpAwarded} />
-              <span className="text-sm font-semibold text-muted">
-                {q.topic.title}: {percent(feedback.topicMastery)} mastery
-              </span>
-            </div>
-            <NewBadges achievements={feedback.newAchievements} />
-          </div>
-        ) : null}
-
-        {answered && !answered.reveal.isCorrect ? (
-          <ButtonLink
-            href={`/student/tutor?mode=why_wrong&questionId=${q.questionId}&sessionId=${session.id}`}
-            variant="secondary"
-            size="sm"
-            icon={MessagesSquare}
-            className="self-start"
-          >
-            Ask the tutor why
-          </ButtonLink>
-        ) : null}
-
-        {error ? (
-          <Banner tone="danger" title="Hmm, that didn’t work">
-            {error}
-          </Banner>
-        ) : null}
-      </Card>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={onPrev}>
-          Previous
-        </Button>
-        {!answered ? (
-          <Button
-            type="submit"
-            size="lg"
-            icon={Check}
-            disabled={!response}
-            loading={answer.isPending}
-          >
-            {error && retrying ? 'Try again' : 'Check'}
-          </Button>
-        ) : isLast ? (
-          <Button type="submit" size="lg" variant="success" icon={Flag} loading={finishing}>
-            See my results
-          </Button>
-        ) : (
-          <Button type="submit" size="lg" iconRight={ArrowRight}>
-            Next
-          </Button>
+      {/* The question gets most of the width, and keeps it after a correct answer (short
+          feedback). A wrong answer brings the explanation and Mistake Detective, so the
+          panel widens to almost half. */}
+      <div
+        className={cn(
+          'flex flex-col gap-6 lg:grid lg:min-h-0 lg:flex-1 lg:gap-4 lg:transition-[grid-template-columns] lg:duration-300 motion-reduce:transition-none',
+          answered && !answered.reveal.isCorrect
+            ? 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
+            : 'lg:grid-cols-[minmax(0,1fr)_clamp(300px,30%,440px)]',
         )}
+      >
+        <div className="@container flex flex-col rounded-card border border-border bg-surface shadow-card lg:min-h-0 lg:overflow-hidden">
+          <ScrollArea
+            label="Question"
+            className="rounded-[inherit] lg:flex-1"
+            innerClassName="p-5 sm:p-7 lg:p-6 lg:short:p-4"
+          >
+            <QuestionView
+              key={q.questionId}
+              question={q}
+              label={`Question ${index + 1} of ${total}`}
+              passageNote={passageNoteFor(
+                session.questions.map((x) => x.question),
+                index,
+              )}
+              response={answered ? answered.response : response}
+              onChange={answered ? undefined : setResponse}
+              disabled={!!answered || answer.isPending}
+              reveal={answered ? answered.reveal : null}
+              showFeedback={false}
+              compact
+            />
+          </ScrollArea>
+        </div>
+
+        {/* Right column: the coach panel, with the buttons right under it. */}
+        <div className="flex flex-col gap-6 lg:min-h-0 lg:gap-3">
+          <ScrollArea
+            label="Feedback"
+            fade="background"
+            className="lg:flex-1"
+            innerClassName="flex flex-col gap-4 lg:gap-3 lg:pr-1"
+          >
+            {answered ? (
+              <AnswerFeedback reveal={answered.reveal} question={q} compact />
+            ) : (
+              <div className="hidden flex-col gap-2 rounded-2xl border border-dashed border-border-strong p-5 text-sm text-muted lg:flex">
+                <p className="font-bold text-ink-secondary">Your coach panel</p>
+                <p>
+                  Choose an answer, then press Check. The explanation, and what went wrong if you
+                  miss it, appear here.
+                </p>
+              </div>
+            )}
+
+            {!answered && q.hasHint ? (
+              hintText ? (
+                <aside className="flex gap-3 rounded-2xl bg-info-soft p-4" aria-live="polite">
+                  <Lightbulb className="mt-0.5 size-5 shrink-0 text-info-ink" aria-hidden />
+                  <div>
+                    <p className="text-xs font-bold tracking-widest text-info-ink uppercase">
+                      Hint
+                    </p>
+                    <RichText text={hintText} />
+                  </div>
+                </aside>
+              ) : (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Lightbulb}
+                  className="self-start"
+                  loading={hint.isPending}
+                  onClick={() =>
+                    hint.mutate(q.questionId, {
+                      onSuccess: (r) => setHintText(r.hint),
+                      onError: (e) => setError(friendlyError(e)),
+                    })
+                  }
+                >
+                  Show a hint
+                </Button>
+              )
+            ) : null}
+
+            {answered && detail?.review ? <ReviewProgressNote review={detail.review} /> : null}
+            {answered && detail?.mistake ? (
+              <MistakeDetectiveCard key={detail.mistake.mistakeId} mistake={detail.mistake} />
+            ) : null}
+
+            {answered && (feedback || !answered.reveal.isCorrect) ? (
+              <div className="flex flex-wrap items-center gap-3">
+                {feedback ? (
+                  <>
+                    <XpPop xp={feedback.xpAwarded} />
+                    <span className="text-sm font-semibold text-muted">
+                      {q.topic.title}: {percent(feedback.topicMastery)} mastery
+                    </span>
+                  </>
+                ) : null}
+                {!answered.reveal.isCorrect ? (
+                  <ButtonLink
+                    href={`/student/tutor?mode=why_wrong&questionId=${q.questionId}&sessionId=${session.id}`}
+                    variant="secondary"
+                    size="sm"
+                    icon={MessagesSquare}
+                    className="ml-auto"
+                  >
+                    Ask the tutor why
+                  </ButtonLink>
+                ) : null}
+              </div>
+            ) : null}
+            {answered && feedback ? <NewBadges achievements={feedback.newAchievements} /> : null}
+
+            {error ? (
+              <Banner tone="danger" title="Hmm, that didn’t work">
+                {error}
+              </Banner>
+            ) : null}
+          </ScrollArea>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 lg:shrink-0">
+            <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={onPrev}>
+              Previous
+            </Button>
+            {!answered ? (
+              <Button
+                type="submit"
+                size="lg"
+                icon={Check}
+                disabled={!response}
+                loading={answer.isPending}
+              >
+                {error && retrying ? 'Try again' : 'Check'}
+              </Button>
+            ) : isLast ? (
+              <Button type="submit" size="lg" variant="success" icon={Flag} loading={finishing}>
+                See my results
+              </Button>
+            ) : (
+              <Button type="submit" size="lg" iconRight={ArrowRight}>
+                Next
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </form>
   );
@@ -377,7 +427,7 @@ function SummaryView({ summary }: { summary: PracticeSummary }) {
 
 // ---------------------------------------------------------------------------- player
 
-function PlayerBody({ session }: { session: PracticeSessionDetail }) {
+function PlayerBody({ session, back }: { session: PracticeSessionDetail; back: ReactNode }) {
   const [index, setIndex] = useState(() => resumeIndex(session.questions));
   const [confirm, setConfirm] = useState(false);
   const complete = useCompletePractice(session.id);
@@ -399,27 +449,51 @@ function PlayerBody({ session }: { session: PracticeSessionDetail }) {
     else complete.mutate();
   };
 
-  if (summary.data) return <SummaryView summary={summary.data} />;
+  if (summary.data)
+    return (
+      <ReadingColumn>
+        {back}
+        <SummaryView summary={summary.data} />
+      </ReadingColumn>
+    );
   if (session.status !== 'ACTIVE') {
-    return complete.isError ? (
-      <ErrorState error={friendly(complete.error)} onRetry={() => complete.mutate()} />
-    ) : (
-      <LoadingState label="Adding up your results…" />
+    return (
+      <ReadingColumn>
+        {back}
+        {complete.isError ? (
+          <ErrorState error={friendly(complete.error)} onRetry={() => complete.mutate()} />
+        ) : (
+          <LoadingState label="Adding up your results…" />
+        )}
+      </ReadingColumn>
     );
   }
-  if (!total) return <ErrorState error={new Error('This practice set has no questions.')} />;
+  if (!total)
+    return (
+      <ReadingColumn>
+        {back}
+        <ErrorState error={new Error('This practice set has no questions.')} />
+      </ReadingColumn>
+    );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold tracking-widest text-primary uppercase">
-              {PRACTICE_MODE_LABEL[session.mode] ?? 'Practice'}
-            </p>
-            <h1 className="text-xl font-extrabold">{session.title}</h1>
+    // Laptops and desktops: exactly one screen tall (the app shell has no top bar there).
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-10 lg:h-dvh lg:max-w-[1600px] lg:gap-3 lg:px-6 lg:py-3">
+      {/* Phones: back link, title, then progress. Laptops: all on one compact row. */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:contents">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:gap-4">
+            {back}
+            <div className="lg:border-l lg:border-border lg:pl-4">
+              <p className="text-xs font-bold tracking-widest text-primary uppercase">
+                {PRACTICE_MODE_LABEL[session.mode] ?? 'Practice'}
+              </p>
+              <h1 className="text-xl font-extrabold lg:text-base lg:leading-tight">
+                {session.title}
+              </h1>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:order-last">
             <Badge tone="warning" icon={Star}>
               {session.xpEarned} XP
             </Badge>
@@ -434,11 +508,18 @@ function PlayerBody({ session }: { session: PracticeSessionDetail }) {
             </Button>
           </div>
         </div>
-        <ProgressBar
-          value={session.answeredCount / total}
-          label={`${session.answeredCount} of ${total} answered`}
-          size="lg"
-        />
+        <div className="flex items-center gap-3 lg:min-w-0 lg:flex-1">
+          <div className="min-w-0 flex-1">
+            <ProgressBar
+              value={session.answeredCount / total}
+              label={`${session.answeredCount} of ${total} answered`}
+              size="lg"
+            />
+          </div>
+          <span className="hidden shrink-0 text-sm font-semibold text-muted tabular-nums lg:inline">
+            {session.answeredCount}/{total} answered
+          </span>
+        </div>
       </div>
       {complete.isError ? (
         <Banner tone="danger" title="We couldn’t finish just now">
@@ -470,20 +551,28 @@ function PlayerBody({ session }: { session: PracticeSessionDetail }) {
   );
 }
 
+/** Loading, error and results states: the usual single reading column. */
+function ReadingColumn({ children }: { children: ReactNode }) {
+  return <Page width="reading">{children}</Page>;
+}
+
 export function PracticePlayer({ sessionId }: { sessionId: string }) {
   const session = usePracticeSession(sessionId);
-  return (
-    <Page width="reading">
-      {session.data?.chapter ? (
-        <BackLink href={`/student/chapter/${session.data.chapter.id}`}>
-          {session.data.chapter.title}
-        </BackLink>
-      ) : (
-        <BackLink href="/student/practice">Practice</BackLink>
-      )}
-      <QueryView query={session} loadingLabel="Getting your questions ready…">
-        {(s) => <PlayerBody session={s} />}
-      </QueryView>
-    </Page>
+  const back = session.data?.chapter ? (
+    <BackLink href={`/student/chapter/${session.data.chapter.id}`}>
+      {session.data.chapter.title}
+    </BackLink>
+  ) : (
+    <BackLink href="/student/practice">Practice</BackLink>
   );
+  if (!session.data)
+    return (
+      <ReadingColumn>
+        {back}
+        <QueryView query={session} loadingLabel="Getting your questions ready…">
+          {() => null}
+        </QueryView>
+      </ReadingColumn>
+    );
+  return <PlayerBody session={session.data} back={back} />;
 }

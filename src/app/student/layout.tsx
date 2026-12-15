@@ -35,6 +35,8 @@ function StudentShell({ children }: { children: ReactNode }) {
   const expired = useStudentSessionGuard();
   // The exam player is full-screen and distraction-free; print pages render without app chrome.
   const immersive = pathname.startsWith('/student/exam/') || pathname.startsWith('/student/print/');
+  // A practice set in progress gets the whole screen on laptops (it has its own way back).
+  const focus = /^\/student\/practice\/[0-9a-f-]{36}$/i.test(pathname);
   return (
     <AppShell
       items={items}
@@ -43,6 +45,7 @@ function StudentShell({ children }: { children: ReactNode }) {
       homeHref="/student"
       account={<StudentAccount />}
       immersive={immersive}
+      focus={focus}
     >
       {children}
       {expired ? <SessionExpiredNotice /> : null}

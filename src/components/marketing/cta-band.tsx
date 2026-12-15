@@ -32,7 +32,7 @@ export function CtaBand({
             variant="ghost"
             className="border-white/40! text-white! hover:bg-white/10!"
           >
-            Try the free diagnostic
+            Try the Quick Assessment
           </ButtonLink>
         </div>
       </div>

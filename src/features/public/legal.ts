@@ -91,7 +91,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         },
         {
           type: 'p',
-          text: `If you take the free SAT diagnostic without an account: the email address and mobile number you enter, the section you choose, your answers and score, whether you want tips and offers by email, and the date, IP address and browser of the request. We use the mobile number only to contact you about the results and how ${P} can help. We do not ask for a name or any other details.`,
+          text: `If you take the Quick Assessment without an account: the email address and mobile number you enter, the section you choose, your answers and score, whether you want tips and offers by email, and the date, IP address and browser of the request. We use the mobile number only to contact you about the results and how ${P} can help. We do not ask for a name or any other details.`,
         },
         {
           type: 'p',
@@ -119,7 +119,7 @@ export const PRIVACY_POLICY: LegalDocument = {
             'To secure the service, prevent abuse and fix problems.',
             'To process payments and meet legal and tax obligations.',
             'To send transactional messages (for example sign-in, security, billing and gift delivery emails). Tips and offers emails are optional, and every one includes an unsubscribe link.',
-            'Free SAT diagnostic: we email you the results. Anything further (tips and offers) is sent only if you leave the tips-and-offers box checked on the form (you can uncheck it), and you can unsubscribe at any time.',
+            'Quick Assessment: we email you the results. Anything further (tips and offers) is sent only if you leave the tips-and-offers box checked on the form (you can uncheck it), and you can unsubscribe at any time.',
           ],
         },
         {
@@ -213,7 +213,7 @@ export const PRIVACY_POLICY: LegalDocument = {
             'Deleted student profile: removed from the service immediately and permanently erased within 30 days.',
             'Deleted account: removed from the service immediately and permanently erased, including all student profiles, after a 30-day grace period (during which you can ask us to cancel the deletion). Backups containing the data are overwritten in the normal backup cycle.',
             'Billing records: kept for the period required by tax and accounting law, with no study data attached.',
-            'Free SAT diagnostic (no account): kept until you ask us to delete it. Write to us and we will erase the email address, the mobile number, the answers and the email history.',
+            'Quick Assessment (no account): kept until you ask us to delete it. Write to us and we will erase the email address, the mobile number, the answers and the email history.',
             'Gift plans: kept while the gift can be claimed and then as long as needed for billing records.',
             'Security and audit records: kept only as long as needed to protect the service and meet legal obligations.',
           ],

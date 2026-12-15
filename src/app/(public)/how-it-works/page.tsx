@@ -149,7 +149,7 @@ export default function HowItWorksPage() {
               href="/free-assessment"
               className="font-semibold text-primary underline-offset-4 hover:underline"
             >
-              free SAT diagnostic
+              Quick Assessment
             </Link>
             .
           </p>

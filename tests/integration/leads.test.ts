@@ -122,7 +122,7 @@ describe('Free public assessment and leads', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.to).toBe('parent@example.test');
     expect(sent[0]!.subject).toContain('3 out of 5');
-    expect(sent[0]!.html).toContain('Here are the diagnostic results');
+    expect(sent[0]!.html).toContain('Here are the Quick Assessment results');
 
     // Submitting again returns the stored result and sends nothing new.
     const again = await t

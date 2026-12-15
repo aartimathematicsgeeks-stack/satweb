@@ -5,6 +5,8 @@ const variants = {
   body: 'text-base leading-7',
   small: 'text-sm leading-6',
   question: 'text-question font-semibold',
+  /** Question stem where the screen must fit without scrolling (practice workspace). */
+  questionCompact: 'text-lg leading-7 font-semibold',
   title: 'text-lg font-bold leading-7',
 } as const;
 

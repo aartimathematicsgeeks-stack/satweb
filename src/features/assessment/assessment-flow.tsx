@@ -96,7 +96,7 @@ export function AssessmentFlow() {
     );
   if (stage.kind === 'result') return <Results result={stage.result} email={stage.email} />;
 
-  if (options.isPending) return <LoadingState label="Loading the diagnostic" />;
+  if (options.isPending) return <LoadingState label="Loading the Quick Assessment" />;
   if (options.isError)
     return <ErrorState error={options.error} onRetry={() => options.refetch()} />;
   return (
@@ -210,7 +210,7 @@ function DetailsForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email}
-          hint="We’ll email the results here. One free diagnostic per email address."
+          hint="We’ll email the results here. One Quick Assessment per email address."
           required
         />
         <PhoneField
@@ -248,7 +248,7 @@ function DetailsForm({
               />
             ) : (
               <p className="text-sm text-muted">
-                The diagnostic isn’t available just yet. Please check back soon.
+                The Quick Assessment isn’t available just yet. Please check back soon.
               </p>
             )}
             {errors.subject ? (
@@ -293,7 +293,7 @@ function DetailsForm({
             loading={start.isPending}
             fullWidth
           >
-            Start the free diagnostic
+            Start the Quick Assessment
           </Button>
           <p className="text-center text-xs text-muted">
             We use your email and mobile number to send the results and follow up on them
@@ -320,7 +320,7 @@ function AlreadyUsed({ email, onBack }: { email: string; onBack: () => void }) {
       <div className="flex flex-col gap-2">
         <h2 className="font-display text-2xl font-extrabold">This email has already been used</h2>
         <p className="text-ink-secondary">
-          The free SAT diagnostic can be taken once per email address, and{' '}
+          The Quick Assessment can be taken once per email address, and{' '}
           <span className="font-semibold text-ink">{email}</span> has already been used for it.
         </p>
         <p className="text-ink-secondary">
@@ -506,7 +506,7 @@ function Results({ result, email }: { result: AssessmentResultDto; email: string
             <h2 className="font-display text-3xl font-extrabold">{band.title}</h2>
             <p className="text-ink-secondary">
               {result.correct} of {result.total} correct ({result.scorePercent}%) on the{' '}
-              {result.subjectName ?? 'two-section'} diagnostic.
+              {result.subjectName ?? 'two-section'} Quick Assessment.
             </p>
             <p className="text-sm text-muted">
               {result.total} questions give a quick picture, not a final verdict.

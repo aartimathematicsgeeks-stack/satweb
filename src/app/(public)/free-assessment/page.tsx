@@ -11,15 +11,15 @@ import { brand } from '@/lib/config';
 import { SAT_SCORE } from '@/shared/sat';
 
 export const metadata = pageMetadata({
-  title: 'Free SAT Diagnostic',
+  title: 'SAT Quick Assessment',
   description:
-    'A free, short Digital SAT diagnostic: Reading and Writing, Math or both, in 5, 10 or 15 questions. Results at once, with an explanation for every answer. No account needed.',
+    'The Quick Assessment: a free, short Digital SAT check of Reading and Writing, Math or both, in 5, 10 or 15 questions. Results at once, with an explanation for every answer. No account needed.',
   path: '/free-assessment',
 });
 
 const FAQ: FaqItem[] = [
   {
-    q: 'Is the SAT diagnostic really free?',
+    q: 'Is the Quick Assessment really free?',
     a: 'Yes. There is nothing to pay and no account to create. We ask for a parent’s email address so we can send you a copy of the results.',
   },
   {
@@ -40,7 +40,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: 'Is this an official SAT practice test?',
-    a: `No. ${brand.productName} is independent and is not affiliated with or endorsed by the College Board. The diagnostic is a quick way to see where your student stands before preparing.`,
+    a: `No. ${brand.productName} is independent and is not affiliated with or endorsed by the College Board. The Quick Assessment shows where your student stands before preparing.`,
   },
 ];
 
@@ -48,9 +48,9 @@ export default function FreeAssessmentPage() {
   return (
     <>
       <PageHero
-        eyebrow="Free SAT diagnostic"
+        eyebrow="Quick Assessment"
         title="Where does your student stand on the SAT?"
-        intro="A short, free diagnostic in the style of the Digital SAT. Choose Reading and Writing, Math or both, and 5, 10 or 15 questions. See the results straight away, with an explanation for every answer and the skills worth practicing next. No account needed."
+        intro="A short, free assessment in the style of the Digital SAT. Choose Reading and Writing, Math or both, and 5, 10 or 15 questions. See the results straight away, with an explanation for every answer and the skills worth practicing next. No account needed."
       />
       <Section>
         <AssessmentFlow />

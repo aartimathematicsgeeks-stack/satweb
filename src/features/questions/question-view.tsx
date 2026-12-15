@@ -29,6 +29,12 @@ export interface QuestionViewProps {
   passageNote?: string | null;
   /** Shows the right/wrong feedback panel under a revealed question (default). */
   showFeedback?: boolean;
+  /**
+   * Tighter spacing for screens that must fit without scrolling (the practice workspace):
+   * shorter options, figures capped to the screen height, and a reading text stacked above the
+   * question except on very wide screens.
+   */
+  compact?: boolean;
 }
 
 type OptionState = 'idle' | 'selected' | 'correct' | 'incorrect' | 'missed';
@@ -71,12 +77,14 @@ function OptionButton({
   onSelect,
   disabled,
   multi,
+  compact,
 }: {
   option: QuestionOptionDto;
   state: OptionState;
   onSelect: () => void;
   disabled: boolean;
   multi?: boolean;
+  compact?: boolean;
 }) {
   const checked = state === 'selected' || state === 'correct' || state === 'incorrect';
   // A picture-only option puts its letter above the picture so the picture can use the full
@@ -136,7 +144,8 @@ function OptionButton({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        'flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors',
+        'flex w-full items-center gap-3 rounded-2xl border-2 text-left transition-colors',
+        compact ? 'min-h-12 px-3 py-2 short:min-h-11 short:py-1.5' : 'min-h-14 p-3',
         stateClass[state],
         disabled ? 'cursor-default' : 'cursor-pointer',
       )}
@@ -172,6 +181,7 @@ export function QuestionView({
   showPassage = true,
   passageNote,
   showFeedback = true,
+  compact = false,
 }: QuestionViewProps) {
   const lock = !!disabled || !onChange;
   const set = (r: QuestionResponse | null) => {
@@ -181,13 +191,16 @@ export function QuestionView({
   const inline = splitPassageStem(question.stem);
   const body = (
     <>
-      <RichText text={inline.question} variant="question" />
+      <RichText text={inline.question} variant={compact ? 'questionCompact' : 'question'} />
       {question.assets.map((a) => (
         <img
           key={a.url}
           src={a.url}
           alt={a.alt}
-          className="max-h-72 w-full rounded-2xl bg-surface object-contain"
+          className={cn(
+            'w-full rounded-2xl bg-surface object-contain',
+            compact ? 'max-h-[min(18rem,34dvh)]' : 'max-h-72',
+          )}
         />
       ))}
 
@@ -196,7 +209,7 @@ export function QuestionView({
           role="radiogroup"
           aria-label="Answer options"
           className={cn(
-            'gap-2.5',
+            compact ? 'gap-2' : 'gap-2.5',
             pictureOptions(question.options) ? 'grid grid-cols-2' : 'flex flex-col',
           )}
         >
@@ -204,6 +217,7 @@ export function QuestionView({
             <OptionButton
               key={o.key}
               option={o}
+              compact={compact}
               disabled={lock}
               state={optionState(
                 o.key,
@@ -230,6 +244,7 @@ export function QuestionView({
               <OptionButton
                 key={o.key}
                 multi
+                compact={compact}
                 option={o}
                 disabled={lock}
                 state={optionState(o.key, selected, reveal)}
@@ -370,7 +385,7 @@ export function QuestionView({
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={cn('flex flex-col', compact ? 'gap-4 short:gap-3' : 'gap-5')}>
       {label || showMeta ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {label ? (
@@ -394,9 +409,17 @@ export function QuestionView({
       ) : null}
 
       {inline.passage ? (
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
-          <InlinePassage text={inline.passage} />
-          <div className="flex flex-col gap-5">{body}</div>
+        <div
+          className={cn(
+            'grid gap-6',
+            // Compact: side by side when the surrounding card (an @container) is wide enough.
+            compact
+              ? 'gap-4 @3xl:grid-cols-2 @3xl:items-start @3xl:gap-6'
+              : 'lg:grid-cols-2 lg:items-start lg:gap-8',
+          )}
+        >
+          <InlinePassage text={inline.passage} compact={compact} />
+          <div className={cn('flex flex-col', compact ? 'gap-4' : 'gap-5')}>{body}</div>
         </div>
       ) : (
         body
@@ -516,9 +539,12 @@ export function formatCorrectAnswer(key: AnswerKey, options: QuestionOptionDto[]
 export function AnswerFeedback({
   reveal,
   question,
+  compact,
 }: {
   reveal: AnswerRevealDto;
   question: StudentQuestionDto;
+  /** Smaller type and padding, for a side panel that must fit the screen. */
+  compact?: boolean;
 }) {
   const partial = !reveal.isCorrect && reveal.scoreFraction > 0;
   const tone = reveal.isCorrect
@@ -531,9 +557,9 @@ export function AnswerFeedback({
     <div
       role="status"
       aria-live="polite"
-      className={cn('flex flex-col gap-2 rounded-2xl p-5', tone)}
+      className={cn('flex flex-col gap-2 rounded-2xl', compact ? 'p-4' : 'p-5', tone)}
     >
-      <p className="flex items-center gap-2 text-lg font-bold">
+      <p className={cn('flex items-center gap-2 font-bold', compact ? 'text-base' : 'text-lg')}>
         <Icon
           className={cn(
             'size-6',
@@ -553,16 +579,29 @@ export function AnswerFeedback({
       </p>
       {!reveal.isCorrect ? (
         <p className="text-sm font-semibold text-ink-secondary">
-          Correct answer: {formatCorrectAnswer(reveal.correctAnswer, question.options)}
+          Correct answer:{' '}
+          {/* Compact (beside the question): the letter is enough, its option is marked green. */}
+          {compact && reveal.correctAnswer.type === 'SINGLE_CHOICE'
+            ? reveal.correctAnswer.correct
+            : compact && reveal.correctAnswer.type === 'MULTIPLE_SELECT'
+              ? reveal.correctAnswer.correct.join(', ')
+              : formatCorrectAnswer(reveal.correctAnswer, question.options)}
         </p>
       ) : null}
-      <RichText text={reveal.explanation} className="text-ink-secondary" />
+      <RichText
+        text={reveal.explanation}
+        variant={compact ? 'small' : 'body'}
+        className="text-ink-secondary"
+      />
       {reveal.explanationAssets.map((a) => (
         <img
           key={a.url}
           src={a.url}
           alt={a.alt}
-          className="max-h-72 w-full rounded-xl bg-surface object-contain"
+          className={cn(
+            'w-full rounded-xl bg-surface object-contain',
+            compact ? 'max-h-[min(18rem,30dvh)]' : 'max-h-72',
+          )}
         />
       ))}
     </div>
@@ -573,13 +612,24 @@ export function AnswerFeedback({
  * A short reading text stored at the top of the stem (SAT Reading and Writing style: one text,
  * one question). Shown beside the question on wide screens, above it on narrow ones.
  */
-function InlinePassage({ text }: { text: string }) {
+function InlinePassage({ text, compact }: { text: string; compact?: boolean }) {
   return (
     <section
       aria-label="Text"
-      className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-4 lg:max-h-[75vh] lg:overflow-y-auto"
+      className={cn(
+        'rounded-2xl border border-border bg-surface',
+        compact
+          ? 'p-4 sm:px-5 short:py-3'
+          : 'p-5 sm:p-6 lg:sticky lg:top-4 lg:max-h-[75vh] lg:overflow-y-auto',
+      )}
     >
-      <RichText text={text} className="font-display text-[1.0625rem] leading-8 text-ink" />
+      <RichText
+        text={text}
+        className={cn(
+          'font-display text-ink',
+          compact ? 'text-base leading-7' : 'text-[1.0625rem] leading-8',
+        )}
+      />
     </section>
   );
 }

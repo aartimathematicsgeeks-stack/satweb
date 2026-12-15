@@ -118,7 +118,7 @@ Preview deployments should use a separate Supabase project, or at least never th
      npx tsx scripts/bootstrap-admin.ts --email you@example.com --name "Your Name" --yes
    ```
 
-4. Smoke test: sign up as a parent, add a student, take the free diagnostic, start a mock test,
+4. Smoke test: sign up as a parent, add a student, take the Quick Assessment, start a mock test,
    buy a plan with a Stripe test card, and confirm the welcome email arrives.
 
 ## 6. Later deploys

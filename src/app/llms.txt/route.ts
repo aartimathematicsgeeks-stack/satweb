@@ -32,7 +32,7 @@ async function buildLlmsTxt(): Promise<string> {
     link('How it works', '/how-it-works', 'lessons, practice, mock tests and the parent dashboard'),
     link('The Digital SAT', '/digital-sat', 'format, timing, scoring, adaptivity and skills'),
     ...(paymentsEnabled() ? [link('Pricing', '/pricing', 'free and paid plans in USD')] : []),
-    link('Free SAT diagnostic', '/free-assessment', 'a short free diagnostic, no account needed'),
+    link('Quick Assessment', '/free-assessment', 'a short, free SAT assessment, no account needed'),
     ...(paymentsEnabled()
       ? [link('Gift a plan', '/gift', 'buy months of a paid plan as a gift')]
       : []),

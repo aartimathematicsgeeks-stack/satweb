@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Short screens (small laptops, 768px tall): tighter spacing where a view must fit one screen. */
+@custom-variant short (@media (max-height: 820px));
+
 /*
  * Design tokens, shared with the Mathematics Geeks main site (mathematicsgeek.com) so the SAT
  * subdomain reads as the same family: cool gray paper with a faint grid, cyan primary, amber

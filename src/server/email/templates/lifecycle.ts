@@ -80,15 +80,15 @@ export function leadFollowUpEmail(d: LeadFollowUpData, ctx: EmailContext): Rende
   const text: string[] = [];
 
   if (d.step === 1) {
-    subject = 'Practice tips after the free SAT diagnostic';
+    subject = 'Practice tips after the Quick Assessment';
     preheader = focus.length
       ? `Where to start: ${focus.join(', ')}.`
       : 'A few simple habits that make SAT practice work.';
-    const intro = `Thanks for taking the free SAT diagnostic (${where}). Here are a few habits that help students improve steadily.`;
+    const intro = `Thanks for taking the Quick Assessment (${where}). Here are a few habits that help students improve steadily.`;
     html.push(heading('Practice tips for your student'), p(esc(intro)));
     text.push('Practice tips for your student', '', intro, '');
     if (focus.length) {
-      const lead = 'From the diagnostic, these skills are a good place to start:';
+      const lead = 'From the Quick Assessment, these skills are a good place to start:';
       html.push(p(esc(lead)), list(focus.map(esc)));
       text.push(lead, ...focus.map((f) => `- ${f}`), '');
     }
@@ -114,11 +114,11 @@ export function leadFollowUpEmail(d: LeadFollowUpData, ctx: EmailContext): Rende
     preheader = 'No card needed. A little practice every day adds up.';
     const intro = `A free parent account gives your student ${freePlan()}.`;
     const last =
-      'This is the last email in this short series. We won’t send more follow-ups about the diagnostic.';
+      'This is the last email in this short series. We won’t send more follow-ups about the Quick Assessment.';
     html.push(heading('Keep practicing, for free'), p(esc(intro)));
     text.push('Keep practicing, for free', '', intro, '');
     if (focus.length) {
-      const line = `Your dashboard will start with the skills from the diagnostic: ${focus.join(', ')}.`;
+      const line = `Your dashboard will start with the skills from the Quick Assessment: ${focus.join(', ')}.`;
       html.push(p(esc(line)));
       text.push(line, '');
     }

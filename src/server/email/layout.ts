@@ -41,7 +41,7 @@ const YOUTUBE_URL = DEFAULT_BRAND.youtubeUrl;
 /** First footer line: why the recipient is getting this email. Plain text. */
 function receivingLine(ctx: EmailContext, reason?: string): string {
   if (ctx.audience === 'lead')
-    return `You’re receiving this because this email address was used for the free SAT diagnostic on ${ctx.productName}.`;
+    return `You’re receiving this because this email address was used for the Quick Assessment on ${ctx.productName}.`;
   if (ctx.audience === 'prospect-parent')
     return `You’re receiving this because we’d like to introduce ${ctx.productName} to your family. If it isn’t for you, reply “no thanks” and we won’t write again.`;
   if (ctx.audience === 'invitee')

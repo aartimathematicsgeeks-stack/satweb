@@ -243,7 +243,7 @@ describe('Lifecycle emails (lead follow-ups, first-week activation, weekly Premi
       leadId: yes.id,
       userId: null,
       to: 'yes@example.test',
-      subject: 'Practice tips after the free SAT diagnostic',
+      subject: 'Practice tips after the Quick Assessment',
       dedupeKey: `lead-follow-up:1:${yes.id}`,
     });
     expect((one!.payload as { focus: string[] }).focus).toEqual(['Comparing Fractions']);

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const PLACES = [
-  { emoji: '→', href: '/free-assessment', label: 'Free SAT diagnostic' },
+  { emoji: '→', href: '/free-assessment', label: 'Quick Assessment' },
   { emoji: '→', href: '/digital-sat', label: 'The Digital SAT, explained' },
   { emoji: '→', href: '/how-it-works', label: 'How it works' },
   ...(paymentsEnabled() ? [{ emoji: '→', href: '/pricing', label: 'Pricing' }] : []),

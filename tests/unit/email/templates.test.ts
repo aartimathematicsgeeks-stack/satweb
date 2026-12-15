@@ -455,14 +455,14 @@ describe('lifecycle emails', () => {
       expectWellFormed(r);
       subjects.add(r.subject);
       expect(r.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
-      expect(r.text).toContain('used for the free SAT diagnostic on SATPrep');
+      expect(r.text).toContain('used for the Quick Assessment on SATPrep');
       expect(r.text).toContain('/register/parent?from=assessment&grade=1&subject=MATH');
       expect(r.html).toContain('>Unsubscribe</a>');
       expect(`${r.subject} ${r.text}`).not.toMatch(/guarantee|official/i);
     }
     expect(subjects.size).toBe(3);
     const tips = renderEmail('lead-follow-up', { ...lead, step: 1 }, leadCtx);
-    expect(tips.subject).toBe('Practice tips after the free SAT diagnostic');
+    expect(tips.subject).toBe('Practice tips after the Quick Assessment');
     expect(tips.text).toContain('- Circles');
     expect(renderEmail('lead-follow-up', { ...lead, step: 2 }, leadCtx).subject).toBe(
       'How SATPrep works',

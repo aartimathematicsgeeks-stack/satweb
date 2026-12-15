@@ -44,7 +44,9 @@ export function AssessmentNote({ hasChildren }: { hasChildren: boolean }) {
     <Banner
       tone="info"
       title={
-        topics ? 'Where to start, from the free SAT diagnostic' : 'Thanks for taking the diagnostic'
+        topics
+          ? 'Where to start, from the Quick Assessment'
+          : 'Thanks for taking the Quick Assessment'
       }
       onDismiss={dismiss}
       action={
@@ -56,7 +58,7 @@ export function AssessmentNote({ hasChildren }: { hasChildren: boolean }) {
       }
     >
       {topics
-        ? `The diagnostic showed these skills are worth practicing: ${topics}. ${next}`
+        ? `The Quick Assessment showed these skills are worth practicing: ${topics}. ${next}`
         : hasChildren
           ? 'Open your student’s profile below to keep practicing.'
           : `Add your student’s profile to keep practicing.${classReady}`}

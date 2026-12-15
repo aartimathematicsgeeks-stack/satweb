@@ -90,6 +90,11 @@ export interface AppShellProps {
   homeHref: string;
   /** Hide all chrome (e.g. the full-screen exam player). */
   immersive?: boolean;
+  /**
+   * Focus mode: no sidebar on laptops and desktops, so a task (a practice set) gets the whole
+   * screen. The page provides its own way back. Phones keep their top bar and tabs.
+   */
+  focus?: boolean;
   children: ReactNode;
 }
 
@@ -104,6 +109,7 @@ export function AppShell({
   areaLabel,
   homeHref,
   immersive,
+  focus,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -122,7 +128,12 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-surface px-3 py-6 lg:flex">
+      <aside
+        className={cn(
+          'sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-surface px-3 py-6',
+          !focus && 'lg:flex',
+        )}
+      >
         <div className="px-2">
           <BrandMark href={homeHref} />
           {areaLabel ? (

@@ -10,7 +10,7 @@ export const PRIMARY_LINKS: SiteLink[] = [
   { href: '/how-it-works', label: 'How it works' },
   { href: '/digital-sat', label: 'The Digital SAT' },
   ...(paymentsEnabled() ? [{ href: '/pricing', label: 'Pricing' }] : []),
-  { href: '/free-assessment', label: 'Free diagnostic' },
+  { href: '/free-assessment', label: 'Quick Assessment' },
 ];
 
 /** Footer navigation, grouped. */
@@ -21,7 +21,7 @@ export const FOOTER_GROUPS: { title: string; links: SiteLink[] }[] = [
       { href: '/how-it-works', label: 'How it works' },
       { href: '/digital-sat', label: 'The Digital SAT' },
       ...(paymentsEnabled() ? [{ href: '/pricing', label: 'Pricing' }] : []),
-      { href: '/free-assessment', label: 'Free SAT diagnostic' },
+      { href: '/free-assessment', label: 'Quick Assessment' },
     ],
   },
   {

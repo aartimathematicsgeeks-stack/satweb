@@ -104,7 +104,7 @@ function Hero() {
           <div className="flex flex-wrap gap-3">
             <PrimaryCta label="Start free" variant="brand" />
             <ButtonLink href="/free-assessment" variant="secondary" size="lg">
-              Take the free diagnostic
+              Take the Quick Assessment
             </ButtonLink>
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-muted">
@@ -496,12 +496,12 @@ function FinalCta() {
           Find out where the points are. It takes about 20 minutes.
         </h2>
         <p className="relative max-w-xl text-lg text-white/75">
-          Take the free diagnostic without an account, or create a parent account and start the full
-          plan today.
+          Take the Quick Assessment without an account, or create a parent account and start the
+          full plan today.
         </p>
         <div className="relative flex flex-wrap gap-3">
           <ButtonLink href="/free-assessment" size="lg" iconRight={ArrowRight}>
-            Take the free diagnostic
+            Take the Quick Assessment
           </ButtonLink>
           <ButtonLink
             href="/register"

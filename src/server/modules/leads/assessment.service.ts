@@ -40,7 +40,7 @@ import {
 
 /** Shown when an address already took the assessment or belongs to an account. */
 export const ASSESSMENT_USED_MESSAGE =
-  'This email address has already been used for the free SAT diagnostic. Log in, or create a free account, to keep practicing.';
+  'This email address has already been used for the Quick Assessment. Log in, or create a free account, to keep practicing.';
 export const ASSESSMENT_USED_REASON = 'ASSESSMENT_ALREADY_TAKEN';
 const NO_QUESTIONS_REASON = 'NO_QUESTIONS';
 
