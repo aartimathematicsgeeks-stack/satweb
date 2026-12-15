@@ -6,7 +6,7 @@ import type { ChildWeek } from '@/server/email/templates/weekly-summary';
 
 const ctx: EmailContext = {
   webUrl: 'https://sat.mathematicsgeek.com',
-  supportEmail: 'aartimathematicsgeeks@gmail.com',
+  supportEmail: 'satgenius@mathematicsgeek.com',
   productName: 'SATGenius',
   companyName: 'Example Learning LLC',
 };
@@ -27,7 +27,7 @@ function expectWellFormed(r: { subject: string; html: string; text: string }) {
   expect(r.html).toMatch(/<img [^>]*width="160" height="40"/);
   expect(r.html).not.toMatch(/<script|<form|<link |<style|<svg/i);
   expect(r.html).toContain('SATGenius is a product of Example Learning LLC');
-  expect(r.html).toContain('aartimathematicsgeeks@gmail.com');
+  expect(r.html).toContain('satgenius@mathematicsgeek.com');
   expect(r.html).toContain('>The SATGenius team</p>');
   // Plain punctuation: no em dashes in what people read.
   expect(r.html).not.toContain('\u2014');
@@ -124,7 +124,7 @@ describe('email templates', () => {
     expect(one.html).toContain(esc(unsub));
     expect(one.text).toContain(`Unsubscribe: ${unsub}`);
     expect(one.headers).toEqual({
-      'List-Unsubscribe': `<${unsub}>, <mailto:aartimathematicsgeeks@gmail.com?subject=unsubscribe>`,
+      'List-Unsubscribe': `<${unsub}>, <mailto:satgenius@mathematicsgeek.com?subject=unsubscribe>`,
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
     });
 

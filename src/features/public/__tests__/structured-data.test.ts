@@ -83,7 +83,7 @@ describe('JSON-LD builders', () => {
       '@type': 'Organization',
       name: 'SATGenius',
       url: `${O}/`,
-      email: 'aartimathematicsgeeks@gmail.com',
+      email: 'satgenius@mathematicsgeek.com',
       logo: `${O}/brand/badge-512.png`,
       parentOrganization: { '@type': 'Organization', name: 'Mathematics Geek' },
     });

@@ -12,7 +12,7 @@ export const DEFAULT_BRAND = {
   productName: 'SATGenius',
   companyName: 'Mathematics Geek',
   tagline: 'Your SAT. Your strategy. Your score.',
-  supportEmail: 'aartimathematicsgeeks@gmail.com',
+  supportEmail: 'satgenius@mathematicsgeek.com',
   youtubeUrl: '',
 } as const;
 /** The Mathematics Geek main site; this app is its SAT subdomain. */

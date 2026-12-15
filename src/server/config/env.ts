@@ -15,7 +15,7 @@ const schema = z.object({
 
   BRAND_PRODUCT_NAME: z.string().default('SATGenius'),
   BRAND_COMPANY_NAME: z.string().default('Mathematics Geek'),
-  BRAND_SUPPORT_EMAIL: z.string().default('aartimathematicsgeeks@gmail.com'),
+  BRAND_SUPPORT_EMAIL: z.string().default('satgenius@mathematicsgeek.com'),
 
   DATABASE_URL: z.string().min(1),
 
@@ -42,7 +42,7 @@ const schema = z.object({
   /** Resend API key for app emails. Without it emails are rendered to tmp/emails (dev/test). */
   RESEND_API_KEY: optional,
   EMAIL_FROM: z.string().default('SATGenius <noreply@mathematicsgeek.com>'),
-  EMAIL_REPLY_TO: z.string().default('aartimathematicsgeeks@gmail.com'),
+  EMAIL_REPLY_TO: z.string().default('satgenius@mathematicsgeek.com'),
   /** HMAC key for unsubscribe links (min 32 chars). Falls back to a key derived from STUDENT_TOKEN_SECRET. */
   EMAIL_SIGNING_SECRET: z
     .string()
