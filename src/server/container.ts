@@ -50,6 +50,7 @@ import { ReviewQueueService } from './modules/content/review/review-queue.servic
 import { InMemoryStorageProvider } from './modules/content/storage/in-memory-storage.provider';
 import type { StorageProvider } from './modules/content/storage/storage.provider';
 import { SupabaseStorageProvider } from './modules/content/storage/supabase-storage.provider';
+import { AssignmentsService } from './modules/assignments/assignments.service';
 import { ExamAttemptService } from './modules/exams/exam-attempt.service';
 import { ExamCatalogService } from './modules/exams/exam-catalog.service';
 import { ExamFinalizerService } from './modules/exams/exam-finalizer.service';
@@ -291,6 +292,20 @@ export class Container {
           this.gamification,
           this.practice,
           this.examCatalog,
+        ),
+    );
+  }
+  get assignments(): AssignmentsService {
+    return this.once(
+      'assignments',
+      () =>
+        new AssignmentsService(
+          this.prisma,
+          this.studentScope,
+          this.examAttempts,
+          this.examFinalizer,
+          this.printables,
+          this.audit,
         ),
     );
   }

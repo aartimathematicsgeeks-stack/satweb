@@ -56,6 +56,7 @@ export class ExamTemplateAdminService {
 
   async list(q: TemplateListQuery): Promise<Paginated<AdminExamTemplateListItem>> {
     const where: Prisma.ExamTemplateWhereInput = {
+      assignmentOnly: false,
       ...(q.status ? { status: q.status } : {}),
       ...(q.gradeId ? { gradeId: q.gradeId } : {}),
       ...(q.q ? { title: { contains: q.q, mode: 'insensitive' } } : {}),
@@ -264,6 +265,8 @@ export class ExamTemplateAdminService {
       throw Errors.conflict(
         'This template has student attempts; archive it instead of deleting it',
       );
+    if (await this.prisma.assignment.count({ where: { templateId: id } }))
+      throw Errors.conflict('A teacher assignment uses this template; archive it instead');
     await this.prisma.examTemplate.delete({ where: { id } });
     await this.audit.record(principal, {
       action: 'exam_template.delete',
@@ -279,7 +282,7 @@ export class ExamTemplateAdminService {
       where: { id },
       include: TEMPLATE_STRUCTURE_INCLUDE,
     });
-    if (!t) throw Errors.notFound('Exam template');
+    if (!t || t.assignmentOnly) throw Errors.notFound('Exam template');
     return t;
   }
 

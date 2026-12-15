@@ -77,6 +77,8 @@ export const Permission = {
   STUDENTS_MANAGE_OWN: 'students.manage_own',
   /** Read-only view of every child (deleted ones too, until erased), for teachers. */
   STUDENTS_VIEW_ALL: 'students.view_all',
+  /** Set timed practices and mock tests for every student (teachers). */
+  ASSIGNMENTS_MANAGE: 'assignments.manage',
 } as const;
 export type Permission = (typeof Permission)[keyof typeof Permission];
 export const PERMISSIONS = values(Permission);
@@ -96,7 +98,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<RoleCode, Permission[]> = {
     Permission.CONTENT_REVIEW,
     Permission.CONTENT_PUBLISH,
   ],
-  TEACHER: [Permission.STUDENTS_VIEW_ALL],
+  TEACHER: [Permission.STUDENTS_VIEW_ALL, Permission.ASSIGNMENTS_MANAGE],
   SUPER_ADMIN: values(Permission).filter((p) => p !== Permission.STUDENTS_MANAGE_OWN),
 };
 
@@ -330,6 +332,27 @@ export const PracticeSessionStatus = {
 } as const;
 export type PracticeSessionStatus =
   (typeof PracticeSessionStatus)[keyof typeof PracticeSessionStatus];
+
+// ---------------------------------------------------------------------------
+// Teacher assignments (timed practice or mock test for every student)
+// ---------------------------------------------------------------------------
+export const AssignmentKind = { PRACTICE: 'PRACTICE', MOCK: 'MOCK' } as const;
+export type AssignmentKind = (typeof AssignmentKind)[keyof typeof AssignmentKind];
+export const ASSIGNMENT_KINDS = values(AssignmentKind);
+
+/** FIXED: every student gets the same questions. RANDOM: each student gets their own draw. */
+export const AssignmentSelection = { FIXED: 'FIXED', RANDOM: 'RANDOM' } as const;
+export type AssignmentSelection = (typeof AssignmentSelection)[keyof typeof AssignmentSelection];
+export const ASSIGNMENT_SELECTIONS = values(AssignmentSelection);
+
+export const ASSIGNMENT_LIMITS = {
+  minQuestions: 5,
+  maxQuestions: 100,
+  minMinutes: 5,
+  maxMinutes: 240,
+  /** Longest window between start and end. */
+  maxDays: 120,
+} as const;
 
 export const ExamAttemptStatus = {
   IN_PROGRESS: 'IN_PROGRESS',

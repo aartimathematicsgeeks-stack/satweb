@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  ClipboardList,
   BookOpen,
   ChartColumn,
   CircleCheckBig,
@@ -21,6 +22,7 @@ import {
   Upload,
   Users,
 } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Permission } from '@/shared/constants';
 import { AppShell, type NavItem } from '@/components/shell/app-shell';
@@ -54,6 +56,12 @@ const ALL: (NavItem & { perm?: Permission })[] = [
     icon: GraduationCap,
     perm: Permission.STUDENTS_VIEW_ALL,
   },
+  {
+    label: 'Assignments',
+    href: '/admin/assignments',
+    icon: ClipboardList,
+    perm: Permission.ASSIGNMENTS_MANAGE,
+  },
   { label: 'Users', href: '/admin/users', icon: Users, perm: Permission.USERS_MANAGE },
   { label: 'Leads', href: '/admin/leads', icon: Mailbox, perm: Permission.LEADS_MANAGE },
   { label: 'Revenue', href: '/admin/revenue', icon: ChartColumn, perm: Permission.BILLING_MANAGE },
@@ -83,6 +91,8 @@ const ALL: (NavItem & { perm?: Permission })[] = [
 function AdminShell({ children }: { children: ReactNode }) {
   const perms = useSession((s) => s.me?.user.permissions ?? []);
   const items = ALL.filter((i) => !i.perm || perms.includes(i.perm));
+  // Print pages render without app chrome (an A4 sheet and a screen-only toolbar).
+  const immersive = /\/print$/.test(usePathname() ?? '');
   return (
     <AppShell
       items={items}
@@ -90,6 +100,7 @@ function AdminShell({ children }: { children: ReactNode }) {
       areaLabel="Content studio"
       homeHref="/admin"
       account={<AccountMenu />}
+      immersive={immersive}
     >
       {children}
     </AppShell>

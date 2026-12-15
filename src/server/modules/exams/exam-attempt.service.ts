@@ -32,7 +32,7 @@ import { randomRng } from './domain/random';
 import { acceptsAnswers, isOverdue, remainingMs } from './domain/timing';
 import { ExamCatalogService, templateTotals } from './exam-catalog.service';
 import { EXAM_TX_OPTS, ExamFinalizerService, lockAttempt } from './exam-finalizer.service';
-import { ExamPoolService, ruleSpecs } from './exam-pool.service';
+import { ExamPoolService, ruleSpecs, type TemplateWithStructure } from './exam-pool.service';
 
 const OPEN = [ExamAttemptStatus.IN_PROGRESS, ExamAttemptStatus.PAUSED];
 const FINAL = new Set<ExamAttemptStatus>([
@@ -48,6 +48,19 @@ const STATE_INCLUDE = {
   answers: true,
 } as const satisfies Prisma.ExamAttemptInclude;
 type AttemptWithState = Prisma.ExamAttemptGetPayload<{ include: typeof STATE_INCLUDE }>;
+
+/** One question of a new attempt, in order. */
+export interface AttemptItem {
+  sectionId: string;
+  questionId: string;
+  questionVersionId: string;
+  topicId: string;
+  subjectId: string;
+  passageId: string | null;
+  marks: number;
+  negativeMarks: number;
+  optionOrder: string[];
+}
 
 function isUniqueViolation(e: unknown): boolean {
   return e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
@@ -83,13 +96,15 @@ export class ExamAttemptService {
     const template = await this.catalog.publishedForStudent(templateId, student.gradeId);
     await this.finalizer.finalizeOverdueForStudent(studentId, templateId);
 
-    // Resume rather than duplicate: one open attempt per template.
+    // Resume rather than duplicate: one open attempt per template (assignment attempts are apart).
     const open = await this.prisma.examAttempt.findFirst({
-      where: { studentId, templateId, status: { in: OPEN } },
+      where: { studentId, templateId, assignmentId: null, status: { in: OPEN } },
     });
     if (open) return this.state(studentId, open.id);
 
-    const used = await this.prisma.examAttempt.count({ where: { studentId, templateId } });
+    const used = await this.prisma.examAttempt.count({
+      where: { studentId, templateId, assignmentId: null },
+    });
     if (template.maxAttempts !== null && used >= template.maxAttempts)
       throw Errors.conflict(`You've used all ${template.maxAttempts} attempts for this test`);
     const ctx = await this.catalog.accessContext(studentId, student.timezone);
@@ -97,7 +112,16 @@ export class ExamAttemptService {
       throw Errors.entitlementRequired(FeatureKey.MOCK_EXAMS);
 
     // Generate the question set from the template rules.
-    const rng = randomRng();
+    return this.createAttempt(studentId, template, idempotencyKey, {
+      items: await this.drawQuestions(template),
+    });
+  }
+
+  /**
+   * The question list for a new attempt: a fresh draw from the template rules (shuffled as the
+   * template says). Used by mock attempts, RANDOM assignments and FIXED assignment creation.
+   */
+  async drawQuestions(template: TemplateWithStructure, rng = randomRng()): Promise<AttemptItem[]> {
     const pools = await this.pools.pools(template);
     const { picks, shortages } = selectExamQuestions(ruleSpecs(template), pools, rng);
     if (shortages.length)
@@ -105,16 +129,77 @@ export class ExamAttemptService {
         "This test can't be started right now because there aren't enough questions available.",
         { shortages },
       );
-    const arranged = arrangeQuestions(
+    return arrangeQuestions(
       picks,
       template.sections.map((s) => s.id),
       template.shuffleQuestions,
       rng,
-    );
+    ).map((p) => ({
+      sectionId: p.rule.sectionId,
+      questionId: p.candidate.questionId,
+      questionVersionId: p.candidate.versionId,
+      topicId: p.candidate.topicId,
+      subjectId: p.candidate.subjectId,
+      passageId: p.candidate.passageId ?? null,
+      marks: p.rule.marks,
+      negativeMarks: p.rule.negativeMarks,
+      optionOrder: optionOrderFor(
+        p.candidate.type,
+        p.candidate.optionKeys,
+        template.shuffleOptions,
+        rng,
+      ),
+    }));
+  }
+
+  /**
+   * Starts (or resumes) the student's one attempt at a teacher assignment. The caller has checked
+   * that the assignment is open to this student. No pausing; the clock stops at the assignment's
+   * end even if the duration would run past it.
+   */
+  async startAssignment(
+    studentId: string,
+    assignment: {
+      id: string;
+      title: string;
+      durationSec: number;
+      endsAt: Date;
+      template: TemplateWithStructure;
+      items: () => Promise<AttemptItem[]>;
+    },
+    idempotencyKey: string,
+  ): Promise<ExamAttemptState> {
+    const prior = await this.prisma.examAttempt.findFirst({
+      where: {
+        OR: [{ startIdempotencyKey: idempotencyKey }, { assignmentId: assignment.id, studentId }],
+      },
+    });
+    if (prior) {
+      if (prior.studentId !== studentId || prior.assignmentId !== assignment.id)
+        throw Errors.conflict('This idempotency key was already used for a different request');
+      if (FINAL.has(prior.status as ExamAttemptStatus))
+        throw Errors.conflict('You have already taken this test');
+      return this.state(studentId, prior.id);
+    }
+    return this.createAttempt(studentId, assignment.template, idempotencyKey, {
+      items: await assignment.items(),
+      assignment,
+    });
+  }
+
+  private async createAttempt(
+    studentId: string,
+    template: TemplateWithStructure,
+    idempotencyKey: string,
+    opts: {
+      items: AttemptItem[];
+      assignment?: { id: string; title: string; durationSec: number; endsAt: Date };
+    },
+  ): Promise<ExamAttemptState> {
+    const { items, assignment } = opts;
+    const templateId = template.id;
     const totals = templateTotals(template);
-    const passageIds = [
-      ...new Set(arranged.flatMap((p) => (p.candidate.passageId ? [p.candidate.passageId] : []))),
-    ];
+    const passageIds = [...new Set(items.flatMap((p) => (p.passageId ? [p.passageId] : [])))];
     const passages = passageIds.length
       ? await this.prisma.passage.findMany({
           where: { id: { in: passageIds } },
@@ -122,17 +207,19 @@ export class ExamAttemptService {
           orderBy: { id: 'asc' },
         })
       : [];
+    const durationSec = assignment?.durationSec ?? template.durationSec;
+    const pausePolicy = assignment ? PausePolicy.NONE : template.pausePolicy;
     const snapshot: ExamConfigSnapshot = {
       templateId: template.id,
       templateVersion: template.version,
-      title: template.title,
+      title: assignment?.title ?? template.title,
       instructions: template.instructions,
       examination: template.examination,
-      durationSec: template.durationSec,
-      pausePolicy: template.pausePolicy,
-      maxPauses: template.pausePolicy === PausePolicy.ALLOW_PAUSE ? template.maxPauses : 0,
+      durationSec,
+      pausePolicy,
+      maxPauses: pausePolicy === PausePolicy.ALLOW_PAUSE ? template.maxPauses : 0,
       totalMarks: totals.totalMarks,
-      totalQuestions: arranged.length,
+      totalQuestions: items.length,
       sections: template.sections.map((s) => ({
         id: s.id,
         title: s.title,
@@ -143,43 +230,47 @@ export class ExamAttemptService {
       })),
       passages,
     };
+    const lockKey = assignment
+      ? `${studentId}:assignment:${assignment.id}`
+      : `${studentId}:${templateId}`;
 
     let attemptId: string;
     try {
       attemptId = await this.prisma.$transaction(async (tx) => {
         // Serialise concurrent starts for the same student+template (different idempotency keys).
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${studentId}:${templateId}`}))`;
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
         const raced = await tx.examAttempt.findFirst({
-          where: { studentId, templateId, status: { in: OPEN } },
+          where: assignment
+            ? { studentId, assignmentId: assignment.id }
+            : { studentId, templateId, assignmentId: null, status: { in: OPEN } },
           select: { id: true },
         });
         if (raced) return raced.id;
         const startedAt = new Date();
+        const timeUp = startedAt.getTime() + durationSec * 1000;
         const created = await tx.examAttempt.create({
           data: {
             templateId,
             templateVersion: template.version,
             studentId,
+            assignmentId: assignment?.id ?? null,
             configSnapshot: snapshot as unknown as Prisma.InputJsonValue,
             startedAt,
-            deadlineAt: new Date(startedAt.getTime() + template.durationSec * 1000),
+            deadlineAt: new Date(
+              assignment ? Math.min(timeUp, assignment.endsAt.getTime()) : timeUp,
+            ),
             startIdempotencyKey: idempotencyKey,
             questions: {
-              create: arranged.map((p, i) => ({
-                sectionId: p.rule.sectionId,
+              create: items.map((p, i) => ({
+                sectionId: p.sectionId,
                 order: i + 1,
-                questionId: p.candidate.questionId,
-                questionVersionId: p.candidate.versionId,
-                topicId: p.candidate.topicId,
-                subjectId: p.candidate.subjectId,
-                marks: p.rule.marks,
-                negativeMarks: p.rule.negativeMarks,
-                optionOrder: optionOrderFor(
-                  p.candidate.type,
-                  p.candidate.optionKeys,
-                  template.shuffleOptions,
-                  rng,
-                ),
+                questionId: p.questionId,
+                questionVersionId: p.questionVersionId,
+                topicId: p.topicId,
+                subjectId: p.subjectId,
+                marks: p.marks,
+                negativeMarks: p.negativeMarks,
+                optionOrder: p.optionOrder,
               })),
             },
           },
@@ -187,7 +278,7 @@ export class ExamAttemptService {
         await this.gamification.recordActivity(tx, {
           studentId,
           type: ActivityType.EXAM_STARTED,
-          title: `Started ${template.title}`,
+          title: `Started ${snapshot.title}`,
           entityId: created.id,
           at: startedAt,
         });
@@ -195,8 +286,10 @@ export class ExamAttemptService {
       }, EXAM_TX_OPTS);
     } catch (e) {
       if (!isUniqueViolation(e)) throw e;
-      const again = await this.prisma.examAttempt.findUnique({
-        where: { startIdempotencyKey: idempotencyKey },
+      const again = await this.prisma.examAttempt.findFirst({
+        where: assignment
+          ? { studentId, assignmentId: assignment.id }
+          : { startIdempotencyKey: idempotencyKey },
       });
       if (!again || again.studentId !== studentId)
         throw Errors.conflict('This idempotency key was already used');

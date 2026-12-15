@@ -159,6 +159,17 @@ enum PracticeSessionStatus {
   ABANDONED
 }
 
+enum AssignmentKind {
+  PRACTICE
+  MOCK
+}
+
+/// FIXED: one question list for every student. RANDOM: each student gets their own draw.
+enum AssignmentSelection {
+  FIXED
+  RANDOM
+}
+
 enum PausePolicy {
   NONE
   ALLOW_PAUSE
@@ -404,6 +415,8 @@ model User {
   testimonials          Testimonial[]         @relation("TestimonialAuthor")
   testimonialsRequested Testimonial[]         @relation("TestimonialRequester")
 
+  createdAssignments Assignment[]
+
   @@index([status])
   @@map("users")
 }
@@ -604,11 +617,11 @@ model Country {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
-  curricula    Curriculum[]
-  providers    ExaminationProvider[]
-  users        User[]
-  students     StudentProfile[]
-  prices       PlanPrice[]
+  curricula Curriculum[]
+  providers ExaminationProvider[]
+  users     User[]
+  students  StudentProfile[]
+  prices    PlanPrice[]
 
   @@map("countries")
 }
@@ -718,6 +731,8 @@ model Grade {
   activities       LearningActivity[]
   practiceSessions PracticeSession[]
 
+  assignments Assignment[]
+
   @@map("grades")
 }
 
@@ -738,6 +753,8 @@ model Subject {
   syllabusVersions     SyllabusVersion[]
   examTemplateSections ExamTemplateSection[]
   leadAssessments      LeadAssessment[]
+
+  assignments Assignment[]
 
   @@map("subjects")
 }
@@ -801,6 +818,8 @@ model Chapter {
   examRules        ExamTemplateQuestionRule[]
   practiceSessions PracticeSession[]
 
+  assignments Assignment[]
+
   @@unique([subjectId, gradeId, slug])
   @@index([gradeId, subjectId, order])
   @@map("chapters")
@@ -825,6 +844,8 @@ model Topic {
   performance      TopicPerformance[]
   examRules        ExamTemplateQuestionRule[]
   practiceSessions PracticeSession[]
+
+  assignments Assignment[]
 
   @@unique([chapterId, slug])
   @@index([chapterId, order])
@@ -970,6 +991,8 @@ model QuestionVersion {
   examQuestions ExamAttemptQuestion[]
   practiceItems PracticeSessionQuestion[]
   mistakes      Mistake[]
+
+  assignmentQuestions AssignmentQuestion[]
 
   @@unique([questionId, version])
   @@index([passageId])
@@ -1269,6 +1292,8 @@ model ExamTemplate {
   version          Int           @default(1)
   publishedAt      DateTime?     @map("published_at")
   createdById      String?       @map("created_by_id") @db.Uuid
+  /// Built for one teacher assignment (a timed practice): never listed in the catalogue or admin.
+  assignmentOnly   Boolean       @default(false) @map("assignment_only")
   createdAt        DateTime      @default(now()) @map("created_at")
   updatedAt        DateTime      @updatedAt @map("updated_at")
 
@@ -1276,6 +1301,7 @@ model ExamTemplate {
   grade       Grade                 @relation(fields: [gradeId], references: [id])
   sections    ExamTemplateSection[]
   attempts    ExamAttempt[]
+  assignments Assignment[]
 
   @@index([gradeId, status])
   @@map("exam_templates")
@@ -1321,6 +1347,62 @@ model ExamTemplateQuestionRule {
   @@map("exam_template_question_rules")
 }
 
+/// A timed practice or mock test a teacher sets for every student of a grade, open between
+/// startsAt and endsAt. Attempts are ordinary exam attempts (with assignmentId) on `template`:
+/// an existing mock template, or a hidden one built for a practice (assignmentOnly).
+model Assignment {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  title       String
+  kind        AssignmentKind
+  selection   AssignmentSelection
+  templateId  String              @map("template_id") @db.Uuid
+  gradeId     String              @map("grade_id") @db.Uuid
+  /// Practice scope (for display; the template's rule carries it).
+  subjectId   String?             @map("subject_id") @db.Uuid
+  chapterId   String?             @map("chapter_id") @db.Uuid
+  topicId     String?             @map("topic_id") @db.Uuid
+  difficulty  Difficulty?
+  durationSec Int                 @map("duration_sec")
+  startsAt    DateTime            @map("starts_at")
+  endsAt      DateTime            @map("ends_at")
+  createdById String?             @map("created_by_id") @db.Uuid
+  cancelledAt DateTime?           @map("cancelled_at")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  template  ExamTemplate         @relation(fields: [templateId], references: [id])
+  grade     Grade                @relation(fields: [gradeId], references: [id])
+  subject   Subject?             @relation(fields: [subjectId], references: [id])
+  chapter   Chapter?             @relation(fields: [chapterId], references: [id])
+  topic     Topic?               @relation(fields: [topicId], references: [id])
+  createdBy User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  questions AssignmentQuestion[]
+  attempts  ExamAttempt[]
+
+  @@index([gradeId, startsAt])
+  @@map("assignments")
+}
+
+/// FIXED assignments: the question list every student gets, frozen at creation, in order.
+model AssignmentQuestion {
+  id                String          @id @default(uuid(7)) @db.Uuid
+  assignmentId      String          @map("assignment_id") @db.Uuid
+  order             Int
+  sectionId         String          @map("section_id") @db.Uuid
+  questionId        String          @map("question_id") @db.Uuid
+  questionVersionId String          @map("question_version_id") @db.Uuid
+  topicId           String          @map("topic_id") @db.Uuid
+  subjectId         String          @map("subject_id") @db.Uuid
+  marks             Decimal         @db.Decimal(6, 2)
+  negativeMarks     Decimal         @default(0) @map("negative_marks") @db.Decimal(6, 2)
+  optionOrder       String[]        @default([]) @map("option_order")
+  assignment        Assignment      @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  questionVersion   QuestionVersion @relation(fields: [questionVersionId], references: [id])
+
+  @@unique([assignmentId, order])
+  @@map("assignment_questions")
+}
+
 model ExamAttempt {
   id                   String            @id @default(uuid(7)) @db.Uuid
   templateId           String            @map("template_id") @db.Uuid
@@ -1344,12 +1426,17 @@ model ExamAttempt {
   createdAt            DateTime          @default(now()) @map("created_at")
   updatedAt            DateTime          @updatedAt @map("updated_at")
 
-  template  ExamTemplate          @relation(fields: [templateId], references: [id])
-  student   StudentProfile        @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  questions ExamAttemptQuestion[]
-  answers   ExamAnswer[]
-  result    ExamResult?
+  /// Set when the attempt is a teacher assignment (one attempt per student per assignment).
+  assignmentId String? @map("assignment_id") @db.Uuid
 
+  template   ExamTemplate          @relation(fields: [templateId], references: [id])
+  student    StudentProfile        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignment Assignment?           @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  questions  ExamAttemptQuestion[]
+  answers    ExamAnswer[]
+  result     ExamResult?
+
+  @@unique([assignmentId, studentId])
   @@index([studentId, status])
   @@index([studentId, templateId])
   @@index([status, deadlineAt])
@@ -1476,21 +1563,21 @@ model TopicPerformance {
 }
 
 model LearningActivity {
-  id            String         @id @default(uuid(7)) @db.Uuid
-  studentId     String         @map("student_id") @db.Uuid
-  type          ActivityType
-  entityId      String?        @map("entity_id") @db.Uuid
-  title         String
-  detail        String?
-  durationSec   Int            @default(0) @map("duration_sec")
+  id          String         @id @default(uuid(7)) @db.Uuid
+  studentId   String         @map("student_id") @db.Uuid
+  type        ActivityType
+  entityId    String?        @map("entity_id") @db.Uuid
+  title       String
+  detail      String?
+  durationSec Int            @default(0) @map("duration_sec")
   /// Student-local date (YYYY-MM-DD).
-  date          String
-  xp            Int            @default(0)
+  date        String
+  xp          Int            @default(0)
   /// The child's class at the time (feeds, streaks and charts are per class).
-  gradeId       String         @map("grade_id") @db.Uuid
-  occurredAt    DateTime       @default(now()) @map("occurred_at")
-  student       StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  grade         Grade          @relation(fields: [gradeId], references: [id])
+  gradeId     String         @map("grade_id") @db.Uuid
+  occurredAt  DateTime       @default(now()) @map("occurred_at")
+  student     StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  grade       Grade          @relation(fields: [gradeId], references: [id])
 
   @@index([studentId, occurredAt])
   @@index([studentId, date])
@@ -1550,26 +1637,26 @@ model XPTransaction {
 // COMMERCIAL
 // ============================================================================
 model SubscriptionPlan {
-  id                       String                    @id @default(uuid(7)) @db.Uuid
-  code                     String                    @unique
-  name                     String
-  description              String
-  featureKeys              String[]                  @default([]) @map("feature_keys")
-  maxStudents              Int                       @default(1) @map("max_students")
+  id              String           @id @default(uuid(7)) @db.Uuid
+  code            String           @unique
+  name            String
+  description     String
+  featureKeys     String[]         @default([]) @map("feature_keys")
+  maxStudents     Int              @default(1) @map("max_students")
   /// maxStudents = student profiles the parent may create.
-  audience                 PlanAudience              @default(PARENT)
-  isFree                   Boolean                   @default(false) @map("is_free")
-  highlighted              Boolean                   @default(false)
-  isActive                 Boolean                   @default(true) @map("is_active")
-  order                    Int                       @default(0)
-  createdAt                DateTime                  @default(now()) @map("created_at")
-  updatedAt                DateTime                  @updatedAt @map("updated_at")
-  prices                   PlanPrice[]
-  subscriptions            Subscription[]
-  paymentRequests          PaymentRequest[]
-  adminGrants              Entitlement[]
-  parentInvites            ParentInvite[]
-  gifts                    Gift[]
+  audience        PlanAudience     @default(PARENT)
+  isFree          Boolean          @default(false) @map("is_free")
+  highlighted     Boolean          @default(false)
+  isActive        Boolean          @default(true) @map("is_active")
+  order           Int              @default(0)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  prices          PlanPrice[]
+  subscriptions   Subscription[]
+  paymentRequests PaymentRequest[]
+  adminGrants     Entitlement[]
+  parentInvites   ParentInvite[]
+  gifts           Gift[]
 
   @@map("subscription_plans")
 }
@@ -1838,11 +1925,11 @@ model PaymentRequest {
   createdAt        DateTime             @default(now()) @map("created_at")
   updatedAt        DateTime             @updatedAt @map("updated_at")
 
-  user                     User?                     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  plan                     SubscriptionPlan          @relation(fields: [planId], references: [id])
-  promoCode                PromoCode?                @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
-  subscriptions            Subscription[]
-  parentInvites            ParentInvite[]
+  user          User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          SubscriptionPlan @relation(fields: [planId], references: [id])
+  promoCode     PromoCode?       @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  subscriptions Subscription[]
+  parentInvites ParentInvite[]
 
   @@index([userId, createdAt])
   @@map("payment_requests")
@@ -2017,26 +2104,26 @@ model AppSetting {
 /// that caused them and delivered after the request (next/server `after`) or by the
 /// `send-emails` cron. `dedupeKey` makes every event produce at most one email.
 model EmailOutbox {
-  id                String          @id @default(uuid(7)) @db.Uuid
-  userId            String?         @map("user_id") @db.Uuid
+  id                String      @id @default(uuid(7)) @db.Uuid
+  userId            String?     @map("user_id") @db.Uuid
   to                String
   /// Template key, see src/server/email/templates.
   template          String
   payload           Json
   subject           String
-  status            EmailStatus     @default(PENDING)
-  attempts          Int             @default(0)
-  lastError         String?         @map("last_error")
-  providerMessageId String?         @map("provider_message_id")
+  status            EmailStatus @default(PENDING)
+  attempts          Int         @default(0)
+  lastError         String?     @map("last_error")
+  providerMessageId String?     @map("provider_message_id")
   /// Earliest time the next delivery attempt may run (also used as a short claim lease).
-  sendAfter         DateTime        @default(now()) @map("send_after")
-  sentAt            DateTime?       @map("sent_at")
-  dedupeKey         String          @unique @map("dedupe_key")
-  createdAt         DateTime        @default(now()) @map("created_at")
+  sendAfter         DateTime    @default(now()) @map("send_after")
+  sentAt            DateTime?   @map("sent_at")
+  dedupeKey         String      @unique @map("dedupe_key")
+  createdAt         DateTime    @default(now()) @map("created_at")
   /// Set for emails to a lead (public assessment), which has no account.
-  leadId            String?         @map("lead_id") @db.Uuid
-  user              User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
-  lead              Lead?           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId            String?     @map("lead_id") @db.Uuid
+  user              User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  lead              Lead?       @relation(fields: [leadId], references: [id], onDelete: Cascade)
 
   @@index([status, sendAfter])
   @@index([template, createdAt])
@@ -2137,34 +2224,34 @@ model LeadEmailCampaign {
 /// (authored trap of the chosen answer, else timing, else UNKNOWN); the student may say what
 /// happened instead. The Review Lab retests the skill on a spaced schedule until it is fixed.
 model Mistake {
-  id                String         @id @default(uuid(7)) @db.Uuid
-  studentId         String         @map("student_id") @db.Uuid
-  questionId        String         @map("question_id") @db.Uuid
+  id                String        @id @default(uuid(7)) @db.Uuid
+  studentId         String        @map("student_id") @db.Uuid
+  questionId        String        @map("question_id") @db.Uuid
   /// Version that was answered wrongly (shown in the error log).
-  questionVersionId String         @map("question_version_id") @db.Uuid
-  topicId           String         @map("topic_id") @db.Uuid
+  questionVersionId String        @map("question_version_id") @db.Uuid
+  topicId           String        @map("topic_id") @db.Uuid
   source            MistakeSource
   /// Practice session or exam attempt of the latest miss.
-  sourceId          String?        @map("source_id") @db.Uuid
+  sourceId          String?       @map("source_id") @db.Uuid
   /// The latest wrong response.
   response          Json?
   diagnosis         MistakeType
   /// What the student said happened; overrides the diagnosis when set.
-  selfReport        MistakeType?   @map("self_report")
+  selfReport        MistakeType?  @map("self_report")
   /// RUSHED or TIME_PRESSURE when the timing stood out, alongside the diagnosis.
   pace              MistakeType?
-  timeTakenMs       Int?           @map("time_taken_ms")
+  timeTakenMs       Int?          @map("time_taken_ms")
   /// Times this exact question was missed.
-  missCount         Int            @default(1) @map("miss_count")
-  status            MistakeStatus  @default(OPEN)
+  missCount         Int           @default(1) @map("miss_count")
+  status            MistakeStatus @default(OPEN)
   /// Successful retests so far (REVIEW_STEPS_TO_FIX = fixed).
-  reviewStep        Int            @default(0) @map("review_step")
-  nextReviewAt      DateTime       @map("next_review_at")
-  lastMissedAt      DateTime       @default(now()) @map("last_missed_at")
-  lastReviewedAt    DateTime?      @map("last_reviewed_at")
-  fixedAt           DateTime?      @map("fixed_at")
-  createdAt         DateTime       @default(now()) @map("created_at")
-  updatedAt         DateTime       @updatedAt @map("updated_at")
+  reviewStep        Int           @default(0) @map("review_step")
+  nextReviewAt      DateTime      @map("next_review_at")
+  lastMissedAt      DateTime      @default(now()) @map("last_missed_at")
+  lastReviewedAt    DateTime?     @map("last_reviewed_at")
+  fixedAt           DateTime?     @map("fixed_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
 
   student         StudentProfile  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   questionVersion QuestionVersion @relation(fields: [questionVersionId], references: [id])

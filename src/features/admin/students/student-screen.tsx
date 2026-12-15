@@ -26,12 +26,14 @@ import { ActivityCalendar } from './activity-calendar';
 import { ActivityLog } from './activity-log';
 import { todayIn } from './calendar';
 import { useStaffStudent } from './hooks';
+import { StaffStudentAssignments } from '@/features/assignments/admin-screens';
 
-type Tab = 'progress' | 'calendar' | 'log';
+type Tab = 'progress' | 'calendar' | 'log' | 'assignments';
 const TABS: { value: Tab; label: string }[] = [
   { value: 'progress', label: 'Progress' },
   { value: 'calendar', label: 'Calendar & daily progress' },
   { value: 'log', label: 'Activity log' },
+  { value: 'assignments', label: 'Assignments & rank' },
 ];
 
 function BackToStudents() {
@@ -81,6 +83,8 @@ export function StaffStudentScreen({ id }: { id: string }) {
             initialMonth={startMonth}
             timeZone={d.timezone}
           />
+        ) : tab === 'assignments' ? (
+          <StaffStudentAssignments studentId={id} />
         ) : (
           <ActivityLog studentId={id} timeZone={d.timezone} />
         )}

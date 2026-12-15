@@ -7,6 +7,8 @@ import type { MistakeType } from '@/shared/mistakes';
 import type {
   AchievementCriterion,
   ActivityType,
+  AssignmentKind,
+  AssignmentSelection,
   AvatarKey,
   BillingInterval,
   BillingProvider,
@@ -791,6 +793,114 @@ export interface ExamAttemptListItem {
   percentage: number | null;
   score: number | null;
   maxScore: number | null;
+}
+
+/** Teacher assignments ------------------------------------------------------------------------ */
+export type AssignmentStatus = 'UPCOMING' | 'OPEN' | 'CLOSED' | 'CANCELLED';
+
+export interface AssignmentSummary {
+  id: string;
+  title: string;
+  kind: AssignmentKind;
+  selection: AssignmentSelection;
+  status: AssignmentStatus;
+  startsAt: ISODate;
+  endsAt: ISODate;
+  durationMinutes: number;
+  totalQuestions: number;
+  totalMarks: number;
+  /** "Math · Algebra · Linear functions" for a practice, the mock test's title for a mock. */
+  scope: string;
+  difficulty: Difficulty | null;
+  /** Students who can take it / have submitted / are absent (only after it closes). */
+  counts: { eligible: number; submitted: number; absent: number };
+}
+
+export interface AssignmentStaffItem extends AssignmentSummary {
+  createdBy: string | null;
+  cancelledAt: ISODate | null;
+}
+
+/** One leaderboard line. Equal scores share a rank; absent students have no rank. */
+export interface LeaderboardRow {
+  rank: number | null;
+  /** Staff views only. */
+  studentId: string | null;
+  displayName: string;
+  avatar: string;
+  status: 'SUBMITTED' | 'IN_PROGRESS' | 'NOT_STARTED' | 'ABSENT';
+  score: number | null;
+  maxScore: number | null;
+  percentage: number | null;
+  timeSpentSec: number | null;
+  submittedAt: ISODate | null;
+  /** Staff views: the attempt, for the result page. */
+  attemptId: string | null;
+  /** The child this view is for. */
+  isYou: boolean;
+}
+
+export interface AssignmentDetail extends AssignmentSummary {
+  /** Ranks can still change while it is open. */
+  provisional: boolean;
+  leaderboard: LeaderboardRow[];
+  /** The viewing child's own line (parent and student views). */
+  you: LeaderboardRow | null;
+  /** Staff only. */
+  createdBy: string | null;
+  cancelledAt: ISODate | null;
+}
+
+/** A child's line in their list of assignments. */
+export interface StudentAssignmentItem extends AssignmentSummary {
+  you: LeaderboardRow;
+  /** Students ranked (submitted) so far. */
+  rankedCount: number;
+  provisional: boolean;
+}
+
+export interface RankPoint {
+  assignmentId: string;
+  title: string;
+  kind: AssignmentKind;
+  /** When the child submitted. */
+  date: ISODate;
+  rank: number;
+  rankedCount: number;
+  percentage: number;
+  provisional: boolean;
+}
+
+/** What a teacher can choose from when setting an assignment. */
+export interface AssignmentOptions {
+  grades: {
+    id: string;
+    name: string;
+    subjects: {
+      id: string;
+      name: string;
+      questionCount: number;
+      chapters: {
+        id: string;
+        title: string;
+        questionCount: number;
+        topics: { id: string; title: string; questionCount: number }[];
+      }[];
+    }[];
+  }[];
+  mocks: {
+    id: string;
+    title: string;
+    gradeId: string;
+    durationMinutes: number;
+    totalQuestions: number;
+  }[];
+}
+
+export interface StudentAssignments {
+  items: StudentAssignmentItem[];
+  /** Oldest first. */
+  timeline: RankPoint[];
 }
 
 /** Admin */

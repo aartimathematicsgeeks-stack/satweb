@@ -9,6 +9,9 @@ import { checkPhone, E164, PHONE_MESSAGES } from '@/shared/phone';
 import {
   ACTIVITY_TYPES,
   ASSESSMENT,
+  ASSIGNMENT_KINDS,
+  ASSIGNMENT_LIMITS,
+  ASSIGNMENT_SELECTIONS,
   AVATARS,
   CONSENT_TYPES,
   CONTENT_STATUSES,
@@ -701,6 +704,57 @@ export const saveExamAnswersSchema = z.object({
 export type SaveExamAnswersInput = z.infer<typeof saveExamAnswersSchema>;
 
 export const submitExamAttemptSchema = z.object({ idempotencyKey: id });
+
+// ---------------------------------------------------------------------------- assignments
+const L = ASSIGNMENT_LIMITS;
+export const createAssignmentSchema = z
+  .object({
+    title: z.string().trim().min(3).max(120),
+    kind: z.enum(ASSIGNMENT_KINDS),
+    selection: z.enum(ASSIGNMENT_SELECTIONS),
+    startsAt: z.coerce.date(),
+    endsAt: z.coerce.date(),
+    /** MOCK: a published mock test. */
+    templateId: id.optional(),
+    /** PRACTICE: grade and subject, optionally narrowed to a chapter or a skill. */
+    gradeId: id.optional(),
+    subjectId: id.optional(),
+    chapterId: id.optional(),
+    topicId: id.optional(),
+    difficulty: z.enum(DIFFICULTIES).optional(),
+    questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions).optional(),
+    durationMinutes: z.number().int().min(L.minMinutes).max(L.maxMinutes).optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.endsAt <= v.startsAt)
+      ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'End must be after the start' });
+    else if (v.endsAt.getTime() - v.startsAt.getTime() > L.maxDays * 86_400_000)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endsAt'],
+        message: `Keep it open for at most ${L.maxDays} days`,
+      });
+    if (v.endsAt <= new Date())
+      ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'End must be in the future' });
+    if (v.kind === 'MOCK' && !v.templateId)
+      ctx.addIssue({ code: 'custom', path: ['templateId'], message: 'Choose a mock test' });
+    if (v.kind === 'PRACTICE') {
+      if (!v.gradeId)
+        ctx.addIssue({ code: 'custom', path: ['gradeId'], message: 'Choose a class' });
+      if (!v.subjectId)
+        ctx.addIssue({ code: 'custom', path: ['subjectId'], message: 'Choose a subject' });
+      if (!v.questionCount)
+        ctx.addIssue({ code: 'custom', path: ['questionCount'], message: 'How many questions?' });
+      if (!v.durationMinutes)
+        ctx.addIssue({ code: 'custom', path: ['durationMinutes'], message: 'How many minutes?' });
+    }
+  });
+export type CreateAssignmentInput = z.infer<typeof createAssignmentSchema>;
+
+export const assignmentListQuerySchema = z.object({
+  status: z.enum(['current', 'past', 'all']).default('all'),
+});
+export type AssignmentListQuery = z.infer<typeof assignmentListQuerySchema>;
 export type SubmitExamAttemptInput = z.infer<typeof submitExamAttemptSchema>;
 
 export const examTemplateInputSchema = z.object({

@@ -187,19 +187,20 @@ export function ExamResults({ result: r }: { result: ExamResultDetail }) {
                   <span className="w-16 text-right text-xs font-semibold text-muted">
                     {t.correct}/{t.total}
                   </span>
-                  <ProgressBar
-                    value={t.accuracy}
-                    label={`${t.title} accuracy`}
-                    size="sm"
-                    className="w-24"
-                    color={
-                      t.accuracy >= 0.8
-                        ? 'bg-success'
-                        : t.accuracy >= 0.5
-                          ? 'bg-primary'
-                          : 'bg-warning'
-                    }
-                  />
+                  <span className="w-24 shrink-0">
+                    <ProgressBar
+                      value={t.accuracy}
+                      label={`${t.title} accuracy`}
+                      size="sm"
+                      color={
+                        t.accuracy >= 0.8
+                          ? 'bg-success'
+                          : t.accuracy >= 0.5
+                            ? 'bg-primary'
+                            : 'bg-warning'
+                      }
+                    />
+                  </span>
                 </li>
               ))}
           </ul>

@@ -16,7 +16,7 @@ import { PrintablePaper } from './printable-paper';
 export const SAVE_AS_PDF_HINT = 'Choose ‘Save as PDF’ as the destination';
 
 /** Teachers print one paper for the whole class (no child's name on it). */
-type Audience = 'student' | 'parent';
+type Audience = 'student' | 'parent' | 'teacher';
 
 export interface PrintScreenProps {
   query: UseQueryResult<PrintablePaperDto>;
@@ -41,8 +41,8 @@ export function PrintScreen({
   onNewPaper,
   controls,
 }: PrintScreenProps) {
-  // Parents usually want the answer key; students get a clean paper by default.
-  const [answers, setAnswers] = useState(audience !== 'student');
+  // Parents usually want the answer key; students and a teacher's class copy start clean.
+  const [answers, setAnswers] = useState(audience === 'parent');
   const [explanations, setExplanations] = useState(false);
   const paper = query.data;
 
@@ -94,10 +94,16 @@ export function PrintScreen({
                 label="Include explanations"
               />
             </div>
-            <p className="text-xs text-muted">
-              Paper code <span className="font-bold">{paper.seed}</span>. Open this page again with
-              the same code to reprint exactly this paper.
-            </p>
+            {audience === 'teacher' ? (
+              <p className="text-xs text-muted">
+                Every student gets exactly these questions online. The paper has no name on it.
+              </p>
+            ) : (
+              <p className="text-xs text-muted">
+                Paper code <span className="font-bold">{paper.seed}</span>. Open this page again
+                with the same code to reprint exactly this paper.
+              </p>
+            )}
           </div>
         ) : null}
       </div>

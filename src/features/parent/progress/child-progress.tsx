@@ -1,5 +1,6 @@
 'use client';
 
+import { ChildAssignmentsPanel } from '@/features/assignments/parent-screens';
 import {
   ArrowRight,
   BookOpenCheck,
@@ -272,6 +273,8 @@ export function ChildProgressView({
           )}
         </Panel>
       </div>
+
+      {past || staff ? null : <ChildAssignmentsPanel childId={childId} />}
 
       <Panel title="Subjects, chapters & topics">
         {performance.isError ? (

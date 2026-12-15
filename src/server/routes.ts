@@ -21,6 +21,7 @@ import { printablesRoutes } from './modules/printables/routes';
 import { questionsRoutes } from './modules/questions/routes';
 import { studentsRoutes } from './modules/students/routes';
 import { staffStudentsRoutes } from './modules/students/staff-routes';
+import { assignmentsRoutes } from './modules/assignments/routes';
 import { testimonialsRoutes } from './modules/testimonials/routes';
 
 /**
@@ -32,6 +33,7 @@ export function registerRoutes(route: Router) {
   authRoutes(route);
   studentsRoutes(route);
   staffStudentsRoutes(route);
+  assignmentsRoutes(route);
   academicsRoutes(route);
   contentRoutes(route);
   lessonsRoutes(route);

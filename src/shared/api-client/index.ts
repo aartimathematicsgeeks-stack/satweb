@@ -277,6 +277,9 @@ export class ApiClient {
         }),
       examResult: (id: string, attemptId: string) =>
         this.request<T.ExamResultDetail>('GET', `${base}/${id}/exam-attempts/${attemptId}/result`),
+      /** Teacher assignments: each with the child's rank, plus the rank timeline. */
+      assignments: (id: string) =>
+        this.request<T.StudentAssignments>('GET', `${base}/${id}/assignments`),
       /** Mistake Detective: where this student's points leak. */
       mistakeSummary: (id: string) =>
         this.request<T.MistakeSummary>('GET', `${base}/${id}/mistakes/summary`),
@@ -308,6 +311,9 @@ export class ApiClient {
       this.request<T.StudentSummary>('PATCH', `/students/${id}`, { body }),
     remove: (id: string) => this.request<void>('DELETE', `/students/${id}`),
     ...this.studentReads('/students'),
+    /** One teacher assignment's leaderboard, with this child's line. */
+    assignment: (id: string, assignmentId: string) =>
+      this.request<T.AssignmentDetail>('GET', `/students/${id}/assignments/${assignmentId}`),
     /** Mock tests and chapters/topics that can be printed for this child. */
     printables: (id: string) =>
       this.request<T.PrintablesCatalogDto>('GET', `/students/${id}/printables`),
@@ -381,6 +387,28 @@ export class ApiClient {
   };
 
   // ---------------------------------------------------------------- exams
+  /** The signed-in student's teacher assignments. */
+  readonly assignments = {
+    list: () => this.request<T.StudentAssignments>('GET', '/assignments'),
+    get: (id: string) => this.request<T.AssignmentDetail>('GET', `/assignments/${id}`),
+    start: (id: string, body: V.StartExamAttemptInput) =>
+      this.request<T.ExamAttemptState>('POST', `/assignments/${id}/start`, { body }),
+  };
+
+  /** Admin → Assignments (assignments.manage): teachers set and follow them. */
+  readonly teacherAssignments = {
+    options: () => this.request<T.AssignmentOptions>('GET', '/admin/assignments/options'),
+    list: (query: Partial<V.AssignmentListQuery> = {}) =>
+      this.request<T.AssignmentStaffItem[]>('GET', '/admin/assignments', { query }),
+    create: (body: V.CreateAssignmentInput) =>
+      this.request<T.AssignmentDetail>('POST', '/admin/assignments', { body }),
+    get: (id: string) => this.request<T.AssignmentDetail>('GET', `/admin/assignments/${id}`),
+    cancel: (id: string) =>
+      this.request<T.AssignmentDetail>('POST', `/admin/assignments/${id}/cancel`),
+    paper: (id: string) =>
+      this.request<T.PrintablePaperDto>('GET', `/admin/assignments/${id}/paper`),
+  };
+
   readonly exams = {
     list: () => this.request<T.ExamListItem[]>('GET', '/exams'),
     get: (templateId: string) => this.request<T.ExamTemplateDetail>('GET', `/exams/${templateId}`),

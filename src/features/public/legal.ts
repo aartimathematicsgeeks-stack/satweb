@@ -188,6 +188,10 @@ export const PRIVACY_POLICY: LegalDocument = {
         },
         {
           type: 'p',
+          text: 'Teacher assignments: when our teachers set a timed practice or mock test for a class, its leaderboard is shown to the other students in that class and their parents. It shows each student’s display name, avatar, rank, score and time taken, or that they were absent. It never shows a surname, email address or anything else from your account. A display name can be changed at any time in the student’s profile settings.',
+        },
+        {
+          type: 'p',
           text: 'We may disclose information if required by law or to protect the safety of a student or others. If our business is sold or merged, personal information may be transferred under the same protections described in this policy. The College Board does not receive any information from us; we are independent of it.',
         },
       ],

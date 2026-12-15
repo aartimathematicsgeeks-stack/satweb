@@ -1,5 +1,6 @@
 'use client';
 
+import { AssignmentsTeaser } from '@/features/assignments/student-screens';
 import { ArrowRight, CheckCircle2, Clock, History, Lock, Play, Timer, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import type { ExamAttemptListItem, ExamListItem } from '@/shared/types';
@@ -36,6 +37,7 @@ export function ExamListScreen() {
         title="Practice tests"
         subtitle="Full-length and section tests, timed like the Digital SAT, with a score estimate at the end. Your answers save as you go."
       />
+      <AssignmentsTeaser />
       <QueryView query={exams} loadingLabel="Loading tests…">
         {(list) =>
           list.length ? (

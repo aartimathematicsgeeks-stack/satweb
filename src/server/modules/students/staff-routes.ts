@@ -50,6 +50,9 @@ export function staffStudentsRoutes(route: Router) {
       return fn();
     });
 
+  route.get('/admin/students/:id/assignments', { ...viewAll, params: STUDENT_ID }, ({ params }) =>
+    read(params.id, () => c().assignments.forStudent(params.id)),
+  );
   route.get('/admin/students/:id/classes', { ...viewAll, params: STUDENT_ID }, ({ params }) =>
     read(params.id, () => c().analytics.classes(params.id)),
   );

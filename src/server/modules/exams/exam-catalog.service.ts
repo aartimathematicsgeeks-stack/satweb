@@ -68,6 +68,7 @@ export class ExamCatalogService {
     const recent = await this.prisma.examAttempt.findMany({
       where: {
         studentId,
+        assignmentId: null,
         template: { isFree: false },
         startedAt: { gte: new Date(now.getTime() - 32 * 86_400_000) },
       },
@@ -98,7 +99,8 @@ export class ExamCatalogService {
       where: {
         gradeId: student.gradeId,
         status: ContentStatus.PUBLISHED,
-        ...(opts.onlyUnattempted ? { attempts: { none: { studentId } } } : {}),
+        assignmentOnly: false,
+        ...(opts.onlyUnattempted ? { attempts: { none: { studentId, assignmentId: null } } } : {}),
       },
       include: TEMPLATE_STRUCTURE_INCLUDE,
       orderBy: [{ isFree: 'desc' }, { title: 'asc' }],
@@ -109,7 +111,11 @@ export class ExamCatalogService {
     // pooled database has only a few connections per instance).
     const attempts = templates.length
       ? await this.prisma.examAttempt.findMany({
-          where: { studentId, templateId: { in: templates.map((t) => t.id) } },
+          where: {
+            studentId,
+            assignmentId: null,
+            templateId: { in: templates.map((t) => t.id) },
+          },
           select: ATTEMPT_SUMMARY,
           orderBy: { startedAt: 'desc' },
         })
@@ -161,7 +167,7 @@ export class ExamCatalogService {
 
   async publishedForStudent(templateId: string, gradeId: string): Promise<TemplateWithStructure> {
     const t = await this.prisma.examTemplate.findFirst({
-      where: { id: templateId, gradeId, status: ContentStatus.PUBLISHED },
+      where: { id: templateId, gradeId, status: ContentStatus.PUBLISHED, assignmentOnly: false },
       include: TEMPLATE_STRUCTURE_INCLUDE,
     });
     if (!t) throw Errors.notFound('Exam');
@@ -174,7 +180,7 @@ export class ExamCatalogService {
     ctx: ExamAccessContext,
   ): Promise<ExamListItem> {
     const attempts = await this.prisma.examAttempt.findMany({
-      where: { studentId, templateId: t.id },
+      where: { studentId, templateId: t.id, assignmentId: null },
       select: ATTEMPT_SUMMARY,
       orderBy: { startedAt: 'desc' },
     });

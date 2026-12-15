@@ -400,6 +400,47 @@ export class PrintablesService {
     };
   }
 
+  // ---------------------------------------------------------------- teacher assignment
+  /**
+   * A teacher's class paper for a FIXED assignment: exactly the questions every student gets, in
+   * the same order, with a blank Name line (no child's name on it).
+   */
+  async assignmentPaper(
+    t: TemplateWithStructure,
+    items: { sectionId: string; questionVersionId: string; marks: number; negativeMarks: number }[],
+    meta: { title: string; subtitle: string; durationMinutes: number; seed: string },
+  ): Promise<PrintablePaperDto> {
+    const versions = await this.versions(items.map((i) => i.questionVersionId));
+    const sections = numberSections<PaperItem>(
+      t.sections.map((s) => ({
+        title: s.title,
+        instructions: s.instructions,
+        items: items
+          .filter((i) => i.sectionId === s.id)
+          .map((i) => ({
+            version: versions.get(i.questionVersionId) as QuestionVersionWithRelations,
+            marks: i.marks,
+            negativeMarks: i.negativeMarks,
+          })),
+      })),
+    );
+    const subjects = [...new Set(t.sections.flatMap((s) => (s.subject ? [s.subject.name] : [])))];
+    return this.toPaper(
+      sections,
+      { className: gradeName(t.grade.level), studentName: null },
+      {
+        kind: 'EXAM',
+        title: meta.title,
+        subtitle: meta.subtitle,
+        subjectName: subjects.length ? subjects.join(', ') : null,
+        durationMinutes: meta.durationMinutes,
+        totalMarks: roundMarks(items.reduce((a, i) => a + i.marks, 0)),
+        instructions: t.instructions ?? EXAM_PAPER_INSTRUCTIONS,
+        seed: meta.seed,
+      },
+    );
+  }
+
   // ---------------------------------------------------------------- shared
   private async versions(ids: string[]): Promise<Map<string, QuestionVersionWithRelations>> {
     const rows = await this.prisma.questionVersion.findMany({
