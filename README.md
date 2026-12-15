@@ -16,7 +16,7 @@ SATPrep is independent. SAT® is a trademark registered by the College Board, wh
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | **Web app**  | Next.js 16 (App Router, Cache Components) · React 19 · Tailwind CSS v4 · TanStack Query · Zustand · React Hook Form + Zod · KaTeX |
 | **API**      | Same Next.js app: `/api/v1/*` route handler → typed server router (`src/server`) · Prisma 7 · PostgreSQL · Zod · Vercel Cron      |
-| **Platform** | Supabase (Auth, Postgres, Storage) · Stripe (billing) · Resend (email) · LLM provider abstraction (mock / Anthropic / OpenAI)      |
+| **Platform** | Supabase (Auth, Postgres, Storage) · Stripe (billing) · Resend (email) · LLM provider abstraction (mock / Anthropic / OpenAI)     |
 | **Quality**  | TypeScript strict · Vitest (unit, components, integration on real Postgres) · Testing Library · Playwright E2E                    |
 
 ## Repository layout
@@ -55,12 +55,12 @@ The local Supabase stack uses its own project id (`satprep`) and ports, so it ru
 
 ### Demo accounts (local seed only)
 
-| Role                               | Email                | Password          |
-| ---------------------------------- | -------------------- | ----------------- |
+| Role                                 | Email                | Password          |
+| ------------------------------------ | -------------------- | ----------------- |
 | Parent (student "Maya", target 1450) | `parent@demo.test`   | `DemoParent123`   |
-| Super admin                        | `admin@demo.test`    | `DemoAdmin123`    |
-| Content manager                    | `editor@demo.test`   | `DemoEditor123`   |
-| Content reviewer                   | `reviewer@demo.test` | `DemoReviewer123` |
+| Super admin                          | `admin@demo.test`    | `DemoAdmin123`    |
+| Content manager                      | `editor@demo.test`   | `DemoEditor123`   |
+| Content reviewer                     | `reviewer@demo.test` | `DemoReviewer123` |
 
 ## Everyday commands
 
@@ -104,13 +104,13 @@ Questions and lessons are keyed by stable ids. A corrected seed question is publ
 
 ## Integrations and development-safe fallbacks
 
-| Integration                 | Configured by                                | Without credentials                                         |
-| --------------------------- | -------------------------------------------- | ----------------------------------------------------------- |
-| Supabase Auth/Storage       | `SUPABASE_*`                                 | Local Supabase CLI stack (always real)                      |
-| Stripe                      | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | **Mock billing provider**, clearly labelled "Test mode"     |
-| Email                       | `RESEND_API_KEY`, `EMAIL_FROM`               | Emails are written to `tmp/emails/*.html`                   |
-| LLM (AI tutor)              | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`      | **Deterministic mock provider**                             |
-| Upstash Redis (rate limits) | `UPSTASH_REDIS_REST_URL`, `_TOKEN`           | In-memory rate limiting per instance                        |
+| Integration                 | Configured by                                | Without credentials                                     |
+| --------------------------- | -------------------------------------------- | ------------------------------------------------------- |
+| Supabase Auth/Storage       | `SUPABASE_*`                                 | Local Supabase CLI stack (always real)                  |
+| Stripe                      | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | **Mock billing provider**, clearly labelled "Test mode" |
+| Email                       | `RESEND_API_KEY`, `EMAIL_FROM`               | Emails are written to `tmp/emails/*.html`               |
+| LLM (AI tutor)              | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`      | **Deterministic mock provider**                         |
+| Upstash Redis (rate limits) | `UPSTASH_REDIS_REST_URL`, `_TOKEN`           | In-memory rate limiting per instance                    |
 
 Nothing is reported as live while it is mocked.
 
