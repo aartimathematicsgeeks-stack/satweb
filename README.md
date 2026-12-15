@@ -116,4 +116,6 @@ Nothing is reported as live while it is mocked.
 
 ## Deployment
 
-See [docs/deployment.md](docs/deployment.md) for the production checklist.
+Live at https://sat.mathematicsgeek.com. See [docs/deployment.md](docs/deployment.md) for the production checklist.
+
+Supabase does not read the auth email templates from this repo: after changing a file in `supabase/templates/`, paste it into the Supabase dashboard (Authentication → Email Templates).
