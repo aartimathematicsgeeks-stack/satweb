@@ -120,7 +120,7 @@ describe('EmailOutboxService', () => {
     expect(r.providerMessageId).toBe('msg-1');
     expect(provider.sent[0]).toMatchObject({
       id: r.id,
-      from: 'SATGenius <noreply@mathematicsgeek.com>',
+      from: 'SATGenius <satgenius@mathematicsgeek.com>',
       replyTo: 'satgenius@mathematicsgeek.com',
       to: 'parent@example.test',
       subject: 'Welcome to SATGenius',
@@ -205,7 +205,7 @@ describe('EmailOutboxService', () => {
 describe('ResendEmailProvider', () => {
   const email: OutgoingEmail = {
     id: 'outbox-1',
-    from: 'SATGenius <noreply@mathematicsgeek.com>',
+    from: 'SATGenius <satgenius@mathematicsgeek.com>',
     replyTo: 'satgenius@mathematicsgeek.com',
     to: 'p@example.test',
     subject: 'S',

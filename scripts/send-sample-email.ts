@@ -147,9 +147,8 @@ async function main() {
       'idempotency-key': randomUUID(),
     },
     body: JSON.stringify({
-      from:
-        process.env.EMAIL_FROM ?? `${DEFAULT_BRAND.productName} <${DEFAULT_BRAND.supportEmail}>`,
-      reply_to: process.env.EMAIL_REPLY_TO ?? DEFAULT_BRAND.supportEmail,
+      from: `${DEFAULT_BRAND.productName} <${DEFAULT_BRAND.supportEmail}>`,
+      reply_to: DEFAULT_BRAND.supportEmail,
       to: [to],
       subject: email.subject,
       html: email.html,

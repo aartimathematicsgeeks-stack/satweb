@@ -108,7 +108,7 @@ Questions and lessons are keyed by stable ids. A corrected seed question is publ
 | --------------------------- | -------------------------------------------- | ------------------------------------------------------- |
 | Supabase Auth/Storage       | `SUPABASE_*`                                 | Local Supabase CLI stack (always real)                  |
 | Stripe                      | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | **Mock billing provider**, clearly labelled "Test mode" |
-| Email                       | `RESEND_API_KEY`, `EMAIL_FROM`               | Emails are written to `tmp/emails/*.html`               |
+| Email                       | `RESEND_API_KEY`                             | Emails are written to `tmp/emails/*.html`               |
 | LLM (AI tutor)              | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`      | **Deterministic mock provider**                         |
 | Upstash Redis (rate limits) | `UPSTASH_REDIS_REST_URL`, `_TOKEN`           | In-memory rate limiting per instance                    |
 

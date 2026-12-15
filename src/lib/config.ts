@@ -29,6 +29,6 @@ export const brand: BrandConfig = {
   productName: process.env.NEXT_PUBLIC_BRAND_PRODUCT_NAME ?? DEFAULT_BRAND.productName,
   companyName: process.env.NEXT_PUBLIC_BRAND_COMPANY_NAME ?? DEFAULT_BRAND.companyName,
   tagline: DEFAULT_BRAND.tagline,
-  supportEmail: process.env.NEXT_PUBLIC_BRAND_SUPPORT_EMAIL ?? DEFAULT_BRAND.supportEmail,
+  supportEmail: DEFAULT_BRAND.supportEmail,
   youtubeUrl: DEFAULT_BRAND.youtubeUrl,
 };

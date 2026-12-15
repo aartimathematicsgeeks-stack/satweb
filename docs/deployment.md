@@ -78,11 +78,8 @@ Generate the secrets with `openssl rand -base64 48`.
 | `CRON_SECRET`                                                     | Generated, 32+ characters                                                     |
 | `EMAIL_SIGNING_SECRET`                                            | Generated, 32+ characters (optional)                                          |
 | `RESEND_API_KEY`                                                  | Resend API key                                                                |
-| `EMAIL_FROM`                                                      | `SATGenius <hello@<your domain>>`                                             |
-| `EMAIL_REPLY_TO`                                                  | Support address                                                               |
 | `BRAND_PRODUCT_NAME`, `NEXT_PUBLIC_BRAND_PRODUCT_NAME`            | `SATGenius`                                                                   |
 | `BRAND_COMPANY_NAME`, `NEXT_PUBLIC_BRAND_COMPANY_NAME`            | Legal company name                                                            |
-| `BRAND_SUPPORT_EMAIL`, `NEXT_PUBLIC_BRAND_SUPPORT_EMAIL`          | Support address                                                               |
 | `NEXT_PUBLIC_DEFAULT_COUNTRY`                                     | `US`                                                                          |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                      | From step 3                                                                   |
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`                           | Optional. `mock` needs no key.                                                |

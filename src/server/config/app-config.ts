@@ -21,7 +21,7 @@ export class AppConfig {
       productName: this.env.BRAND_PRODUCT_NAME || DEFAULT_BRAND.productName,
       companyName: this.env.BRAND_COMPANY_NAME || DEFAULT_BRAND.companyName,
       tagline: DEFAULT_BRAND.tagline,
-      supportEmail: this.env.BRAND_SUPPORT_EMAIL || DEFAULT_BRAND.supportEmail,
+      supportEmail: DEFAULT_BRAND.supportEmail,
     };
   }
   get stripeEnabled() {

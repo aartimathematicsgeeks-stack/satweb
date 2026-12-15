@@ -77,10 +77,11 @@ export class EmailService {
   }
 
   get from(): string {
-    return this.config.env.EMAIL_FROM;
+    const { productName, supportEmail } = this.config.brand;
+    return `${productName} <${supportEmail}>`;
   }
   get replyTo(): string {
-    return this.config.env.EMAIL_REPLY_TO;
+    return this.config.brand.supportEmail;
   }
 
   get webUrl(): string {
