@@ -83,6 +83,27 @@ export class LearnService {
     return new Map(rows.map((r) => [r.lessonId, r]));
   }
 
+  /**
+   * How far through these lessons the student is (0–1): a completed lesson counts 1, a started one
+   * by the share of its parts done. Lesson work only; null before any of them is started.
+   */
+  private lessonShare(
+    lessons: LessonRow[],
+    progress: Map<string, { status: string; completedSectionIds: string[] }>,
+  ): number | null {
+    if (!lessons.length || !lessons.some((l) => progress.has(l.id))) return null;
+    const total = lessons.reduce((sum, l) => {
+      const lp = progress.get(l.id);
+      if (!lp) return sum;
+      if (lp.status === ProgressStatus.COMPLETED) return sum + 1;
+      const snap = readSnapshot(l.publishedSnapshot) as LessonSnapshot;
+      const ids = new Set(snap.sections.map((x) => x.id));
+      const done = lp.completedSectionIds.filter((id) => ids.has(id)).length;
+      return sum + (ids.size ? done / ids.size : 0);
+    }, 0);
+    return Math.round((total / lessons.length) * 10_000) / 10_000;
+  }
+
   private async topicStats(studentId: string, topicIds: string[]) {
     const rows = await this.prisma.studentTopicProgress.findMany({
       where: { studentId, topicId: { in: topicIds } },
@@ -108,13 +129,9 @@ export class LearnService {
       studentId,
       lessons.map((l) => l.id),
     );
-    const stats = await this.topicStats(studentId, [...s.topicIds]);
     const chapterSubject = new Map(s.chapters.map((c) => [c.id, c.subjectId]));
     return s.subjects.map((subject) => {
       const subjectLessons = lessons.filter((l) => chapterSubject.get(l.chapterId) === subject.id);
-      const topics = s.topics.filter((t) => t.subjectId === subject.id);
-      const attempted = topics.reduce((sum, t) => sum + (stats.get(t.id)?.attempted ?? 0), 0);
-      const correct = topics.reduce((sum, t) => sum + (stats.get(t.id)?.correct ?? 0), 0);
       return {
         subject,
         chapterCount: s.chapters.filter((c) => c.subjectId === subject.id).length,
@@ -122,7 +139,7 @@ export class LearnService {
         lessonsCompleted: subjectLessons.filter(
           (l) => progress.get(l.id)?.status === ProgressStatus.COMPLETED,
         ).length,
-        accuracy: attempted > 0 ? Math.round((correct / attempted) * 10_000) / 10_000 : null,
+        lessonProgress: this.lessonShare(subjectLessons, progress),
       };
     });
   }
@@ -132,12 +149,8 @@ export class LearnService {
     if (!s.subjectIds.has(subjectId)) throw Errors.notFound('Subject');
     const chapters = s.chapters.filter((c) => c.subjectId === subjectId);
     const topics = s.topics.filter((t) => t.subjectId === subjectId);
-    const [lessons, stats, counts] = await Promise.all([
+    const [lessons, counts] = await Promise.all([
       this.servableLessons(chapters.map((c) => c.id)),
-      this.topicStats(
-        studentId,
-        topics.map((t) => t.id),
-      ),
       this.questionCounts(topics.map((t) => t.id)),
     ]);
     const progress = await this.lessonProgress(
@@ -147,7 +160,6 @@ export class LearnService {
     return chapters.map((c) => {
       const chTopics = topics.filter((t) => t.chapterId === c.id);
       const chLessons = lessons.filter((l) => l.chapterId === c.id);
-      const withAttempts = chTopics.map((t) => stats.get(t.id)).filter((x) => x && x.attempted > 0);
       return {
         id: c.id,
         title: c.title,
@@ -159,12 +171,7 @@ export class LearnService {
           (l) => progress.get(l.id)?.status === ProgressStatus.COMPLETED,
         ).length,
         questionsAvailable: chTopics.reduce((sum, t) => sum + (counts.get(t.id) ?? 0), 0),
-        mastery: withAttempts.length
-          ? Math.round(
-              (withAttempts.reduce((sum, x) => sum + num(x?.mastery), 0) / withAttempts.length) *
-                10_000,
-            ) / 10_000
-          : null,
+        lessonProgress: this.lessonShare(chLessons, progress),
       };
     });
   }

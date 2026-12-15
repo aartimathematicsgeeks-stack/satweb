@@ -49,7 +49,7 @@ export function SubjectsScreen() {
           subjects.length ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {subjects.map((s) => {
-                const frac = s.lessonsTotal ? s.lessonsCompleted / s.lessonsTotal : 0;
+                const frac = s.lessonProgress ?? 0;
                 return (
                   <Link
                     key={s.subject.id}
@@ -80,9 +80,9 @@ export function SubjectsScreen() {
                           {s.lessonsCompleted}/{s.lessonsTotal} lessons
                         </span>
                         <span>
-                          {s.accuracy === null
-                            ? 'No practice yet'
-                            : `${percent(s.accuracy)} accuracy`}
+                          {s.lessonProgress === null
+                            ? 'Not started'
+                            : `${percent(s.lessonProgress)} done`}
                         </span>
                       </div>
                     </div>
@@ -153,8 +153,8 @@ export function SubjectChaptersScreen() {
                             <p className="line-clamp-2 text-sm text-muted">{c.description}</p>
                           ) : null}
                           <ProgressBar
-                            value={c.lessonsTotal ? c.lessonsCompleted / c.lessonsTotal : 0}
-                            label={`${c.title}: lessons completed`}
+                            value={c.lessonProgress ?? 0}
+                            label={`${c.title}: lesson progress`}
                             size="sm"
                           />
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-muted">
@@ -162,7 +162,11 @@ export function SubjectChaptersScreen() {
                               {c.lessonsCompleted}/{c.lessonsTotal} lessons ·{' '}
                               {plural(c.topicCount, 'topic')}
                             </span>
-                            <MasteryMeter value={c.mastery} label={`${c.title} mastery`} />
+                            <span>
+                              {c.lessonProgress === null
+                                ? 'New'
+                                : `${percent(c.lessonProgress)} done`}
+                            </span>
                           </div>
                         </div>
                         <ChevronRight className="mt-2 size-5 shrink-0 text-muted" aria-hidden />

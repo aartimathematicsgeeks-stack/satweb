@@ -11,6 +11,7 @@ import { GiftDashboardCard, GiftWaitingCard } from '@/features/gifts/gift-spotli
 import { AssessmentNote } from './assessment-note';
 import { ChildCard } from './child-card';
 import { FreePlanCard } from './free-plan-card';
+import { ParentAssignmentsSpotlight } from '@/features/assignments/parent-screens';
 import { useChildren, useChildrenProgress, useOpenLearningProfile } from './hooks';
 
 /** Set by the student app when a child's session token expires (`/parent?notice=…`). */
@@ -81,6 +82,8 @@ export function ParentHome() {
           Open their profile again to continue.
         </Banner>
       ) : null}
+
+      {hasChildren ? <ParentAssignmentsSpotlight students={children.data ?? []} /> : null}
 
       {children.isError ? (
         <ErrorState

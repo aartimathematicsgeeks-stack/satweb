@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { AssignmentSummary, LeaderboardRow } from '@/shared/types';
 import { Button, ButtonLink, Page, PageHeader } from '@/components/ui';
@@ -10,6 +10,7 @@ import { useRouteParam } from '@/features/student/route-params';
 import { useStudent } from '@/features/student/use-student';
 import { useMyAssignment, useMyAssignments, useStartAssignment } from './hooks';
 import { Leaderboard } from './leaderboard';
+import { actionable, countLine, Spotlight, SpotlightRow } from './spotlight';
 import { AssignmentFacts, ChildAssignmentsView } from './views';
 
 /** Start / continue / see result, for the signed-in student's own line. */
@@ -111,28 +112,33 @@ export function StudentAssignmentScreen() {
   );
 }
 
-/** A short block for the Tests page: open teacher assignments, linking to the full list. */
-export function AssignmentsTeaser() {
+/**
+ * The highlighted "From your teacher" card (student home and the Tests page): every open or
+ * upcoming assignment with its Start button. With nothing to do it shows a short link to past
+ * results, or nothing at all with `hideWhenIdle` (the home screen).
+ */
+export function AssignmentsTeaser({ hideWhenIdle = false }: { hideWhenIdle?: boolean }) {
   const query = useMyAssignments();
-  const open = (query.data?.items ?? []).filter(
-    (i) => (i.status === 'OPEN' && i.you.status !== 'SUBMITTED') || i.status === 'UPCOMING',
-  );
-  if (!query.data?.items.length) return null;
+  const items = query.data?.items ?? [];
+  if (!items.length) return null;
+  const todo = actionable(items);
+  if (!todo.length)
+    return hideWhenIdle ? null : (
+      <Spotlight
+        subtitle="See your results, leaderboards and how your rank has moved."
+        href="/student/assignments"
+      />
+    );
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-primary-soft p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-extrabold">From your teacher</h2>
-          <p className="text-sm text-ink-secondary">
-            {open.length
-              ? `${open.length} ${open.length === 1 ? 'assignment is' : 'assignments are'} open or coming up.`
-              : 'See your results, leaderboards and how your rank has moved.'}
-          </p>
-        </div>
-        <ButtonLink href="/student/assignments" variant="secondary" iconRight={ArrowRight}>
-          See all
-        </ButtonLink>
-      </div>
-    </section>
+    <Spotlight subtitle={`${countLine(todo.length)}.`} href="/student/assignments">
+      {todo.slice(0, 3).map((i) => (
+        <SpotlightRow
+          key={i.id}
+          item={i}
+          href={`/student/assignments/${i.id}`}
+          action={<MyAction a={i} you={i.you} />}
+        />
+      ))}
+    </Spotlight>
   );
 }

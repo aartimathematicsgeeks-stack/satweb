@@ -1,5 +1,6 @@
 'use client';
 
+import { AssignmentsTeaser } from '@/features/assignments/student-screens';
 import { gradeName } from '@/shared/copy/grade';
 import { daysUntil } from '@/shared/sat';
 import {
@@ -73,6 +74,8 @@ export function Dashboard({ data }: { data: StudentDashboard }) {
         </div>
         <TestCountdown targetScore={student.targetScore} testDate={student.testDate} />
       </header>
+
+      <AssignmentsTeaser hideWhenIdle />
 
       {/* Today strip */}
       <section aria-label="Today" className="grid gap-4 sm:grid-cols-3">

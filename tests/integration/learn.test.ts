@@ -43,7 +43,7 @@ describe('Learn: scope, lessons and progress', () => {
       chapterCount: 1,
       lessonsTotal: 1,
       lessonsCompleted: 0,
-      accuracy: null,
+      lessonProgress: null,
     });
 
     const chapters = await t
@@ -281,6 +281,12 @@ describe('Learn: scope, lessons and progress', () => {
     expect(dash.body.continueLearning).toBeNull();
     expect(dash.body.progress.totals.lessonsCompleted).toBe(1);
     expect(dash.body.subjects[0].lessonsCompleted).toBe(1);
+    // Lesson progress counts lessons only: one of the chapter's two lessons is done.
+    expect(dash.body.subjects[0].lessonProgress).toBe(0.5);
+    const chapters = await t
+      .call('GET', `/api/v1/learn/subjects/${f.a.subject.id}/chapters`, { token: f.token })
+      .expect(200);
+    expect(chapters.body[0].lessonProgress).toBe(0.5);
     expect(dash.body.dailyChallenge.questionCount).toBe(0);
     const me = await t.call('GET', '/api/v1/student/me', { token: f.token }).expect(200);
     expect(me.body.displayName).toBe(f.student.displayName);

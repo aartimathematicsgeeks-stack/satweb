@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { Page, PageHeader } from '@/components/ui';
 import { BackLink, QueryView } from '@/features/student/components';
 import { standing } from './format';
-import { useChildAssignment, useChildAssignments } from './hooks';
+import { useQueries } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { assignmentKeys, useChildAssignment, useChildAssignments } from './hooks';
+import { actionable, countLine, Spotlight, SpotlightRow } from './spotlight';
 import { Leaderboard } from './leaderboard';
 import { AssignmentFacts, ChildAssignmentsView } from './views';
 
@@ -104,5 +107,53 @@ export function ChildAssignmentsPanel({ childId }: { childId: string }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Parent dashboard: the highlighted "From the teacher" card listing every child's open or upcoming
+ * assignments. Shows nothing when none of them has one.
+ */
+export function ParentAssignmentsSpotlight({
+  students,
+}: {
+  students: { id: string; displayName: string }[];
+}) {
+  const results = useQueries({
+    queries: students.map((c) => ({
+      queryKey: assignmentKeys.child(c.id),
+      queryFn: () => api.students.assignments(c.id),
+    })),
+  });
+  const rows = students.flatMap((c, i) =>
+    actionable(results[i]?.data?.items ?? []).map((item) => ({ child: c, item })),
+  );
+  if (!rows.length) return null;
+  const many = students.length > 1;
+  const first = rows[0]!.child;
+  const sameChild = rows.every((r) => r.child.id === first.id);
+  return (
+    <Spotlight
+      title="From the teacher"
+      subtitle={`${countLine(rows.length)}${many && sameChild ? ` for ${first.displayName}` : ''}. Results and rank appear here after they take it.`}
+      href={`${base(first.id)}/assignments`}
+    >
+      {rows.slice(0, 4).map(({ child, item }) => (
+        <SpotlightRow
+          key={`${child.id}:${item.id}`}
+          item={item}
+          who={many ? child.displayName : undefined}
+          href={`${base(child.id)}/assignments/${item.id}`}
+          action={
+            <Link
+              href={`${base(child.id)}/assignments/${item.id}`}
+              className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+            >
+              View <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          }
+        />
+      ))}
+    </Spotlight>
   );
 }

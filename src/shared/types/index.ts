@@ -444,8 +444,11 @@ export interface LearnSubjectDto {
   chapterCount: number;
   lessonsCompleted: number;
   lessonsTotal: number;
-  /** 0–1, null if no attempts yet. */
-  accuracy: number | null;
+  /**
+   * 0–1 through the subject's lessons (each lesson counts by the parts done), from lessons only:
+   * practice answers never move it. Null before any lesson is started.
+   */
+  lessonProgress: number | null;
 }
 export interface LearnChapterListItem {
   id: string;
@@ -456,8 +459,8 @@ export interface LearnChapterListItem {
   lessonsTotal: number;
   lessonsCompleted: number;
   questionsAvailable: number;
-  /** 0–1 mastery averaged across topics with attempts; null if none. */
-  mastery: number | null;
+  /** 0–1 through the chapter's lessons (lessons only, as for subjects); null before any start. */
+  lessonProgress: number | null;
 }
 export interface LearnChapterDetail {
   id: string;
