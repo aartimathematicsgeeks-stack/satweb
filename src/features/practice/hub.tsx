@@ -16,7 +16,7 @@ import {
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { PRACTICE_LEVEL_INFO, type PracticeMode } from '@/shared/constants';
+import { PRACTICE_LEVEL_INFO, PRACTICE_MAX_QUESTIONS, type PracticeMode } from '@/shared/constants';
 import type { CreatePracticeSessionInput } from '@/shared/validation';
 import {
   Badge,
@@ -38,12 +38,14 @@ import { useStudent } from '@/features/student/use-student';
 import { cn } from '@/lib/cn';
 import { useDailyChallenge, usePracticeHistory, useStartPractice } from './hooks';
 
-type Count = '5' | '10' | '15';
+type Count = '15' | '30' | '50' | 'all';
 const COUNT_OPTIONS: { value: Count; label: string }[] = [
-  { value: '5', label: '5' },
-  { value: '10', label: '10' },
   { value: '15', label: '15' },
+  { value: '30', label: '30' },
+  { value: '50', label: '50' },
+  { value: 'all', label: 'All' },
 ];
+const countOf = (c: Count) => (c === 'all' ? PRACTICE_MAX_QUESTIONS : Number(c));
 
 type Starter = ReturnType<typeof useStartPractice>;
 
@@ -103,7 +105,10 @@ function ParamStarter({ starter, count }: { starter: Starter; count: number }) {
         <div>
           <p className="text-lg font-extrabold">{heading}</p>
           <p className="text-sm text-ink-secondary">
-            {go.questionCount} questions · take your time
+            {go.questionCount >= PRACTICE_MAX_QUESTIONS
+              ? 'All questions'
+              : `${go.questionCount} questions`}{' '}
+            · take your time
           </p>
         </div>
       </div>
@@ -398,8 +403,8 @@ export function PracticeHub() {
   const starter = useStartPractice();
   const { student } = useStudent();
   const level = student?.practiceLevel ? PRACTICE_LEVEL_INFO[student.practiceLevel] : null;
-  const [count, setCount] = useState<Count>('10');
-  const n = Number(count);
+  const [count, setCount] = useState<Count>('50');
+  const n = countOf(count);
   return (
     <Page>
       <PageHeader

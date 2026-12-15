@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { LEARN_PRACTICE_QUESTIONS } from '@/shared/constants';
 import type { LessonDetailDto } from '@/shared/types';
 import { Badge, Button, ButtonLink, Card, Page, ProgressBar } from '@/components/ui';
 import { LessonBlocks } from '@/features/content/lesson-blocks';
@@ -141,7 +142,11 @@ export function LessonPlayer({ lesson }: { lesson: LessonDetailDto }) {
               loading={practice.isPending}
               disabled={practice.isPending}
               onClick={() =>
-                practice.start({ mode: 'CHAPTER', chapterId: lesson.chapter.id, questionCount: 10 })
+                practice.start({
+                  mode: 'CHAPTER',
+                  chapterId: lesson.chapter.id,
+                  questionCount: LEARN_PRACTICE_QUESTIONS,
+                })
               }
             >
               Practice this chapter

@@ -61,10 +61,6 @@ const MATH = SAT_SECTIONS.MATH;
 
 const FREE_PLAN_DETAILS = `The free plan includes the skill lessons, ${FREE_TIER.practiceQuestionsPerDay} practice questions a day, ${FREE_TIER.worksheetsPerDay} printable worksheets a day, ${FREE_TIER.mockExamsPerMonth} timed mock test a month and the parent dashboard for ${students(FREE_TIER.maxStudents)}. No card is needed.`;
 
-/** While payments are switched off: everything is free. */
-const ALL_FREE =
-  'Yes, right now everything is free: every lesson, unlimited practice, every full-length mock test, printable worksheets and the parent dashboard. No card is needed.';
-
 const CANCEL =
   'Yes, from the Plan page in your account. Access continues until the end of the period you’ve paid for, and you won’t be charged again.';
 
@@ -99,7 +95,7 @@ export function homeFaq(plans: PlanDto[] | null): FaqItem[] {
               : 'Paid plans are billed monthly or yearly and cover several students. See the pricing page for current prices. You can cancel any time; access continues to the end of the paid period.',
           },
         ]
-      : [{ q: `Is ${brand.productName} free?`, a: ALL_FREE }]),
+      : []),
     { q: 'Are these real SAT questions?', a: ORIGINAL },
     {
       q: 'Do you guarantee a score increase?',

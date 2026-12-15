@@ -15,6 +15,7 @@ import {
   DIFFICULTIES,
   FEATURE_KEYS,
   LESSON_SECTION_KINDS,
+  PRACTICE_MAX_QUESTIONS,
   PRACTICE_MODES,
   QUESTION_FORMATS,
   QUESTION_SOURCES,
@@ -644,7 +645,7 @@ export const createPracticeSessionSchema = z
     subjectId: id.optional(),
     chapterId: id.optional(),
     topicId: id.optional(),
-    questionCount: z.number().int().min(1).max(50).default(10),
+    questionCount: z.number().int().min(1).max(PRACTICE_MAX_QUESTIONS).default(10),
   })
   .superRefine((v, ctx) => {
     const need: Record<string, keyof typeof v | undefined> = {

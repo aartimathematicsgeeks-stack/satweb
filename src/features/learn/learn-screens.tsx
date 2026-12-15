@@ -12,6 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import Link from 'next/link';
+import { LEARN_PRACTICE_QUESTIONS } from '@/shared/constants';
 import type { LearnChapterDetail } from '@/shared/types';
 import {
   Badge,
@@ -260,7 +261,11 @@ function ChapterDetail({ chapter: c }: { chapter: LearnChapterDetail }) {
               loading={practice.isPending}
               disabled={practice.isPending}
               onClick={() =>
-                practice.start({ mode: 'CHAPTER', chapterId: c.id, questionCount: 10 })
+                practice.start({
+                  mode: 'CHAPTER',
+                  chapterId: c.id,
+                  questionCount: LEARN_PRACTICE_QUESTIONS,
+                })
               }
             >
               Practice whole chapter
@@ -360,7 +365,11 @@ function ChapterDetail({ chapter: c }: { chapter: LearnChapterDetail }) {
                               }
                               disabled={practice.isPending}
                               onClick={() =>
-                                practice.start({ mode: 'TOPIC', topicId: t.id, questionCount: 10 })
+                                practice.start({
+                                  mode: 'TOPIC',
+                                  topicId: t.id,
+                                  questionCount: LEARN_PRACTICE_QUESTIONS,
+                                })
                               }
                             >
                               Practice

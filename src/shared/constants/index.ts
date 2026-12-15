@@ -375,6 +375,14 @@ export const AchievementCriterion = {
 } as const;
 export type AchievementCriterion = (typeof AchievementCriterion)[keyof typeof AchievementCriterion];
 
+/**
+ * Practice session sizes. "All" asks for every question in scope: the server takes what exists,
+ * up to PRACTICE_MAX_QUESTIONS (more than the whole bank). Practice started from a lesson, chapter
+ * or skill asks for LEARN_PRACTICE_QUESTIONS (fewer when the bank has fewer).
+ */
+export const PRACTICE_MAX_QUESTIONS = 2000;
+export const LEARN_PRACTICE_QUESTIONS = 30;
+
 /** Mastery threshold (0–1) at which a topic counts as "strong". Below WEAK it is "needs practice". */
 export const MASTERY_STRONG = 0.8;
 export const MASTERY_WEAK = 0.5;
