@@ -525,6 +525,7 @@ model StudentProfile {
   dailyChallengeRuns DailyChallengeRun[]
   worksheetDownloads WorksheetDownload[]
   mistakes           Mistake[]
+  assignments        AssignmentStudent[]
 
   @@index([gradeId])
   @@map("student_profiles")
@@ -1379,11 +1380,27 @@ model Assignment {
   questions AssignmentQuestion[]
   attempts  ExamAttempt[]
 
+  /// The students it was set for (chosen by the teacher). Only they can take it or are ranked.
+  students AssignmentStudent[]
+
   @@index([gradeId, startsAt])
   @@map("assignments")
 }
 
 /// FIXED assignments: the question list every student gets, frozen at creation, in order.
+/// One student an assignment was set for.
+model AssignmentStudent {
+  assignmentId String         @map("assignment_id") @db.Uuid
+  studentId    String         @map("student_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at")
+  assignment   Assignment     @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([assignmentId, studentId])
+  @@index([studentId])
+  @@map("assignment_students")
+}
+
 model AssignmentQuestion {
   id                String          @id @default(uuid(7)) @db.Uuid
   assignmentId      String          @map("assignment_id") @db.Uuid

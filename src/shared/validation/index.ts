@@ -724,6 +724,8 @@ export const createAssignmentSchema = z
     difficulty: z.enum(DIFFICULTIES).optional(),
     questionCount: z.number().int().min(L.minQuestions).max(L.maxQuestions).optional(),
     durationMinutes: z.number().int().min(L.minMinutes).max(L.maxMinutes).optional(),
+    /** The students it is for (all in the assignment's class). */
+    studentIds: z.array(id).min(1, 'Choose at least one student').max(L.maxStudents),
   })
   .superRefine((v, ctx) => {
     if (v.endsAt <= v.startsAt)

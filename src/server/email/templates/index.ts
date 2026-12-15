@@ -1,4 +1,5 @@
 import { unsubscribeHeaders, type EmailContext, type RenderedEmail } from '../layout';
+import { assignmentSetEmail, type AssignmentSetData } from './assignment';
 import { badgesEmail, type BadgesData } from './badges';
 import {
   planReminderEmail,
@@ -74,6 +75,7 @@ export interface EmailTemplates {
   'gift-claimed': GiftClaimedData;
   'gift-ending': GiftEndingData;
   'checkout-reminder': CheckoutReminderData;
+  'assignment-set': AssignmentSetData;
 }
 export type EmailTemplateKey = keyof EmailTemplates;
 
@@ -128,6 +130,7 @@ const RENDERERS: {
   'gift-claimed': giftClaimedEmail,
   'gift-ending': giftEndingEmail,
   'checkout-reminder': checkoutReminderEmail,
+  'assignment-set': assignmentSetEmail,
 };
 
 /**

@@ -276,6 +276,96 @@ export class EmailService {
   }
 
   /**
+   * A teacher set an assignment: one email per active parent of the students it was set for,
+   * naming each of their children on it. Sent after the commit; large classes go through the
+   * paced cron rather than the request.
+   */
+  async assignmentSet(tx: Tx, assignmentId: string): Promise<void> {
+    const a = await tx.assignment.findUniqueOrThrow({
+      where: { id: assignmentId },
+      select: {
+        id: true,
+        title: true,
+        kind: true,
+        selection: true,
+        durationSec: true,
+        startsAt: true,
+        endsAt: true,
+        subject: { select: { name: true } },
+        chapter: { select: { title: true } },
+        topic: { select: { title: true } },
+        template: {
+          select: { title: true, sections: { select: { rules: { select: { count: true } } } } },
+        },
+        createdBy: { select: { name: true } },
+        _count: { select: { questions: true } },
+        students: {
+          where: { student: { deletedAt: null } },
+          select: {
+            student: {
+              select: {
+                id: true,
+                displayName: true,
+                timezone: true,
+                parents: {
+                  select: {
+                    parent: {
+                      select: {
+                        user: { select: { id: true, email: true, name: true, status: true } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    type Kid = { id: string; name: string; timezone: string };
+    const byParent = new Map<string, { email: string; name: string | null; kids: Kid[] }>();
+    for (const { student } of a.students)
+      for (const { parent } of student.parents) {
+        const u = parent.user;
+        if (u.status !== UserStatus.ACTIVE) continue;
+        const entry = byParent.get(u.id) ?? { email: u.email, name: u.name, kids: [] };
+        entry.kids.push({ id: student.id, name: student.displayName, timezone: student.timezone });
+        byParent.set(u.id, entry);
+      }
+    const totalQuestions =
+      a.selection === 'FIXED'
+        ? a._count.questions
+        : a.template.sections.reduce((n, s) => n + s.rules.reduce((m, r) => m + r.count, 0), 0);
+    const scope =
+      a.kind === 'MOCK'
+        ? a.template.title
+        : [a.subject?.name, a.chapter?.title, a.topic?.title].filter(Boolean).join(' · ');
+    const deliverNow = byParent.size <= 25;
+    for (const [userId, p] of byParent)
+      await this.enqueue(tx, {
+        userId,
+        to: p.email,
+        template: 'assignment-set',
+        data: {
+          parentName: p.name,
+          children: p.kids.map(({ id, name }) => ({ id, name })),
+          assignmentId: a.id,
+          title: a.title,
+          kind: a.kind as 'PRACTICE' | 'MOCK',
+          scope,
+          totalQuestions,
+          durationMinutes: Math.round(a.durationSec / 60),
+          startsAt: a.startsAt.toISOString(),
+          endsAt: a.endsAt.toISOString(),
+          timezone: p.kids[0]?.timezone ?? 'UTC',
+          setBy: a.createdBy?.name ?? null,
+        },
+        dedupeKey: `assignment-set:${a.id}:${userId}`,
+        deliverNow,
+      });
+  }
+
+  /**
    * #7 — the subscription is ACTIVE/TRIALING (called from every billing path that may activate
    * it; the dedupe key keeps it to one email per subscription).
    */

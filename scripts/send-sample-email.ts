@@ -1,6 +1,6 @@
 /**
  * Sends one sample of an outreach email to an address through Resend (RESEND_API_KEY must be set).
- *   RESEND_API_KEY=… npx tsx --conditions=react-server scripts/send-sample-email.ts you@example.com [parent-pitch|testimonial-request|gift-received|gift-receipt|checkout-reminder]
+ *   RESEND_API_KEY=… npx tsx --conditions=react-server scripts/send-sample-email.ts you@example.com [parent-pitch|testimonial-request|gift-received|gift-receipt|checkout-reminder|assignment-set]
  * Uses sample data and writes nothing to the database. Pictures load from PUBLIC_WEB_URL/email/
  * (public/email/, deployed with the site), exactly like real sends.
  */
@@ -20,7 +20,7 @@ async function main() {
   const key = process.env.RESEND_API_KEY;
   if (!to || !key) {
     console.error(
-      'Usage: RESEND_API_KEY=… tsx scripts/send-sample-email.ts <to> [parent-pitch|testimonial-request|gift-received|gift-receipt|checkout-reminder]',
+      'Usage: RESEND_API_KEY=… tsx scripts/send-sample-email.ts <to> [parent-pitch|testimonial-request|gift-received|gift-receipt|checkout-reminder|assignment-set]',
     );
     process.exit(1);
   }
@@ -136,7 +136,27 @@ async function main() {
                   },
                   { ...base, audience: 'parent' },
                 )
-              : null;
+              : template === 'assignment-set'
+                ? renderEmail(
+                    'assignment-set',
+                    // A sample assignment id: the link opens the "not found" page.
+                    {
+                      parentName: arg('name'),
+                      children: [{ id: '00000000-0000-7000-8000-000000000000', name: 'Maya' }],
+                      assignmentId: '00000000-0000-7000-8000-000000000001',
+                      title: 'Algebra quick check',
+                      kind: 'PRACTICE',
+                      scope: 'Math · Algebra',
+                      totalQuestions: 20,
+                      durationMinutes: 30,
+                      startsAt: new Date().toISOString(),
+                      endsAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+                      timezone: arg('tz') ?? 'Asia/Kolkata',
+                      setBy: arg('teacher'),
+                    },
+                    { ...base, audience: 'parent' },
+                  )
+                : null;
   if (!email) throw new Error(`No sample data for ${template}`);
 
   const res = await fetch('https://api.resend.com/emails', {
@@ -147,7 +167,8 @@ async function main() {
       'idempotency-key': randomUUID(),
     },
     body: JSON.stringify({
-      from: `${DEFAULT_BRAND.productName} <${DEFAULT_BRAND.supportEmail}>`,
+      // --from overrides the sender (e.g. onboarding@resend.dev before the domain is verified).
+      from: `${DEFAULT_BRAND.productName} <${arg('from-address') ?? DEFAULT_BRAND.supportEmail}>`,
       reply_to: DEFAULT_BRAND.supportEmail,
       to: [to],
       subject: email.subject,

@@ -306,6 +306,7 @@ export class Container {
           this.examFinalizer,
           this.printables,
           this.audit,
+          this.email,
         ),
     );
   }

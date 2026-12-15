@@ -26,14 +26,3 @@ export function assignmentStatus(
   if (now < a.endsAt) return 'OPEN';
   return 'CLOSED';
 }
-
-/**
- * Whether a student is expected to take the assignment: in its class and on the platform before
- * it closed. Students added later are neither ranked nor marked absent.
- */
-export function isEligible(
-  student: { gradeId: string; createdAt: Date },
-  a: { gradeId: string; endsAt: Date },
-): boolean {
-  return student.gradeId === a.gradeId && student.createdAt < a.endsAt;
-}

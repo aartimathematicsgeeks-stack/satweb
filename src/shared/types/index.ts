@@ -895,6 +895,15 @@ export interface AssignmentOptions {
     durationMinutes: number;
     totalQuestions: number;
   }[];
+  /** Every active student, for choosing who it is for (filtered by class in the form). */
+  students: {
+    id: string;
+    displayName: string;
+    avatar: string;
+    gradeId: string;
+    /** The (primary) parent's name or email, to tell same-named students apart. */
+    parent: string | null;
+  }[];
 }
 
 export interface StudentAssignments {

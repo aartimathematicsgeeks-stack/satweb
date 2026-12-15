@@ -352,6 +352,7 @@ export const ASSIGNMENT_LIMITS = {
   maxMinutes: 240,
   /** Longest window between start and end. */
   maxDays: 120,
+  maxStudents: 5000,
 } as const;
 
 export const ExamAttemptStatus = {

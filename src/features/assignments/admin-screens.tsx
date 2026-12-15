@@ -41,6 +41,7 @@ import {
   useTeacherAssignments,
 } from './hooks';
 import { Leaderboard } from './leaderboard';
+import { StudentPicker } from './student-picker';
 import { AssignmentFacts, ChildAssignmentsView } from './views';
 
 type Filter = 'current' | 'past' | 'all';
@@ -60,7 +61,7 @@ export function AssignmentsAdminScreen() {
       <PageHeader
         eyebrow="Teaching"
         title="Assignments"
-        subtitle="Set a timed practice or mock test for every student. Each student gets one attempt between the start and the end; results are ranked on a leaderboard."
+        subtitle="Set a timed practice or mock test for the students you choose. Each gets one attempt between the start and the end, their parents get an email, and results are ranked on a leaderboard."
         actions={
           <ButtonLink href="/admin/assignments/new" icon={Plus}>
             New assignment
@@ -149,7 +150,10 @@ export function NewAssignmentScreen() {
       <Link href="/admin/assignments" className="font-bold text-primary hover:underline">
         ← Assignments
       </Link>
-      <PageHeader title="New assignment" subtitle="Every student in the class can take it once." />
+      <PageHeader
+        title="New assignment"
+        subtitle="Each student you choose can take it once. Their parents get an email when you set it."
+      />
       {options.isError ? (
         <ErrorState
           error={new Error(errorMessage(options.error))}
@@ -171,6 +175,9 @@ function AssignmentForm({ options }: { options: AssignmentOptions }) {
   const [selection, setSelection] = useState<AssignmentSelection>('FIXED');
   const [gradeId, setGradeId] = useState(options.grades[0]?.id ?? '');
   const grade = options.grades.find((g) => g.id === gradeId);
+  const classStudents = options.students.filter((s) => s.gradeId === gradeId);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(classStudents.map((s) => s.id)));
+  const studentIds = classStudents.filter((s) => picked.has(s.id)).map((s) => s.id);
   const [subjectId, setSubjectId] = useState(grade?.subjects[0]?.id ?? '');
   const subject = grade?.subjects.find((s) => s.id === subjectId);
   const [chapterId, setChapterId] = useState('');
@@ -206,6 +213,7 @@ function AssignmentForm({ options }: { options: AssignmentOptions }) {
         selection,
         startsAt: new Date(startsAt),
         endsAt: new Date(endsAt),
+        studentIds,
         ...(kind === 'MOCK'
           ? { templateId }
           : {
@@ -240,6 +248,11 @@ function AssignmentForm({ options }: { options: AssignmentOptions }) {
             value={gradeId}
             onChange={(e) => {
               setGradeId(e.target.value);
+              setPicked(
+                new Set(
+                  options.students.filter((s) => s.gradeId === e.target.value).map((s) => s.id),
+                ),
+              );
               setSubjectId('');
               setChapterId('');
               setTopicId('');
@@ -384,6 +397,15 @@ function AssignmentForm({ options }: { options: AssignmentOptions }) {
         </div>
       </Card>
 
+      <Card>
+        <StudentPicker
+          students={classStudents}
+          selected={picked}
+          onChange={setPicked}
+          error={studentIds.length ? undefined : 'Choose at least one student.'}
+        />
+      </Card>
+
       {create.error ? (
         <Banner tone="danger" title="We couldn’t set this assignment">
           {errorMessage(create.error)}
@@ -394,9 +416,9 @@ function AssignmentForm({ options }: { options: AssignmentOptions }) {
           type="submit"
           size="lg"
           loading={create.isPending}
-          disabled={kind === 'MOCK' ? !templateId : !subjectId}
+          disabled={!studentIds.length || (kind === 'MOCK' ? !templateId : !subjectId)}
         >
-          Set assignment
+          Set for {studentIds.length} {studentIds.length === 1 ? 'student' : 'students'}
         </Button>
       </div>
     </form>

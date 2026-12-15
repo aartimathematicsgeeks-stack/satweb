@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  assignmentStatus,
-  competitionRanks,
-  isEligible,
-} from '@/server/modules/assignments/domain/ranking';
+import { assignmentStatus, competitionRanks } from '@/server/modules/assignments/domain/ranking';
 
 describe('competitionRanks', () => {
   it('gives equal scores the same rank and skips the next', () => {
@@ -27,14 +23,5 @@ describe('assignmentStatus', () => {
     expect(assignmentStatus({ ...a, cancelledAt: new Date() }, new Date('2026-12-11'))).toBe(
       'CANCELLED',
     );
-  });
-});
-
-describe('isEligible', () => {
-  it('needs the same class and joining before the end', () => {
-    const a = { gradeId: 'g', endsAt: new Date('2026-12-12') };
-    expect(isEligible({ gradeId: 'g', createdAt: new Date('2026-12-01') }, a)).toBe(true);
-    expect(isEligible({ gradeId: 'g', createdAt: new Date('2026-12-13') }, a)).toBe(false);
-    expect(isEligible({ gradeId: 'h', createdAt: new Date('2026-12-01') }, a)).toBe(false);
   });
 });

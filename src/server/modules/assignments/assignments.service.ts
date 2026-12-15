@@ -29,7 +29,8 @@ import { templateTotals } from '../exams/exam-catalog.service';
 import type { ExamFinalizerService } from '../exams/exam-finalizer.service';
 import { TEMPLATE_STRUCTURE_INCLUDE } from '../exams/exam-pool.service';
 import type { PrintablesService } from '../printables/printables.service';
-import { assignmentStatus, competitionRanks, isEligible } from './domain/ranking';
+import type { EmailService } from '@/server/email/email.service';
+import { assignmentStatus, competitionRanks } from './domain/ranking';
 
 const INCLUDE = {
   template: { include: TEMPLATE_STRUCTURE_INCLUDE },
@@ -79,11 +80,12 @@ export class AssignmentsService {
     private readonly finalizer: ExamFinalizerService,
     private readonly printables: PrintablesService,
     private readonly audit: AuditService,
+    private readonly email: EmailService,
   ) {}
 
   // ---------------------------------------------------------------- staff
   async options(): Promise<AssignmentOptions> {
-    const [chapters, counts, mocks] = await Promise.all([
+    const [chapters, counts, mocks, students] = await Promise.all([
       this.prisma.chapter.findMany({
         where: { isActive: true, subject: { isActive: true } },
         orderBy: [{ order: 'asc' }, { title: 'asc' }],
@@ -108,6 +110,21 @@ export class AssignmentsService {
         where: { status: ContentStatus.PUBLISHED, assignmentOnly: false },
         include: TEMPLATE_STRUCTURE_INCLUDE,
         orderBy: { title: 'asc' },
+      }),
+      this.prisma.studentProfile.findMany({
+        where: { deletedAt: null },
+        orderBy: { displayName: 'asc' },
+        select: {
+          id: true,
+          displayName: true,
+          avatar: true,
+          gradeId: true,
+          parents: {
+            orderBy: { isPrimary: 'desc' },
+            take: 1,
+            select: { parent: { select: { user: { select: { name: true, email: true } } } } },
+          },
+        },
       }),
     ]);
     const perTopic = new Map(counts.map((c) => [c.topicId, c._count._all]));
@@ -148,6 +165,16 @@ export class AssignmentsService {
         durationMinutes: Math.round(t.durationSec / 60),
         totalQuestions: templateTotals(t).totalQuestions,
       })),
+      students: students.map((s) => {
+        const parent = s.parents[0]?.parent.user;
+        return {
+          id: s.id,
+          displayName: s.displayName,
+          avatar: s.avatar,
+          gradeId: s.gradeId,
+          parent: parent ? (parent.name ?? parent.email) : null,
+        };
+      }),
     };
   }
 
@@ -156,6 +183,17 @@ export class AssignmentsService {
       input.kind === AssignmentKind.MOCK
         ? await this.mockTemplate(input)
         : await this.practiceTemplate(principal, input);
+    const studentIds = [...new Set(input.studentIds)];
+    const students = await this.prisma.studentProfile.count({
+      where: { id: { in: studentIds }, gradeId, deletedAt: null },
+    });
+    if (students !== studentIds.length) {
+      if (input.kind === AssignmentKind.PRACTICE)
+        await this.prisma.examTemplate.delete({ where: { id: templateId } });
+      throw Errors.validation('Choose students from this class only', {
+        studentIds: ['Some of these students are not in this class'],
+      });
+    }
     const template = await this.prisma.examTemplate.findUniqueOrThrow({
       where: { id: templateId },
       include: TEMPLATE_STRUCTURE_INCLUDE,
@@ -170,45 +208,56 @@ export class AssignmentsService {
       if (e instanceof AppError && e.status === 409) throw Errors.conflict(NOT_ENOUGH);
       throw e;
     }
-    const created = await this.prisma.assignment.create({
-      data: {
-        title: input.title,
-        kind: input.kind,
-        selection: input.selection,
-        templateId,
-        gradeId,
-        subjectId: scope.subjectId,
-        chapterId: scope.chapterId,
-        topicId: scope.topicId,
-        difficulty: scope.difficulty,
-        durationSec,
-        startsAt: input.startsAt,
-        endsAt: input.endsAt,
-        createdById: principal.userId,
-        ...(input.selection === AssignmentSelection.FIXED
-          ? {
-              questions: {
-                create: items.map((p, i) => ({
-                  order: i + 1,
-                  sectionId: p.sectionId,
-                  questionId: p.questionId,
-                  questionVersionId: p.questionVersionId,
-                  topicId: p.topicId,
-                  subjectId: p.subjectId,
-                  marks: p.marks,
-                  negativeMarks: p.negativeMarks,
-                  optionOrder: p.optionOrder,
-                })),
-              },
-            }
-          : {}),
-      },
+    const created = await this.prisma.$transaction(async (tx) => {
+      const a = await tx.assignment.create({
+        data: {
+          title: input.title,
+          kind: input.kind,
+          selection: input.selection,
+          templateId,
+          gradeId,
+          subjectId: scope.subjectId,
+          chapterId: scope.chapterId,
+          topicId: scope.topicId,
+          difficulty: scope.difficulty,
+          durationSec,
+          startsAt: input.startsAt,
+          endsAt: input.endsAt,
+          createdById: principal.userId,
+          ...(input.selection === AssignmentSelection.FIXED
+            ? {
+                questions: {
+                  create: items.map((p, i) => ({
+                    order: i + 1,
+                    sectionId: p.sectionId,
+                    questionId: p.questionId,
+                    questionVersionId: p.questionVersionId,
+                    topicId: p.topicId,
+                    subjectId: p.subjectId,
+                    marks: p.marks,
+                    negativeMarks: p.negativeMarks,
+                    optionOrder: p.optionOrder,
+                  })),
+                },
+              }
+            : {}),
+          students: { create: studentIds.map((studentId) => ({ studentId })) },
+        },
+      });
+      // Parents hear about it with the assignment (one email per parent, sent after the commit).
+      await this.email.assignmentSet(tx, a.id);
+      return a;
     });
     await this.audit.record(principal, {
       action: 'assignment.create',
       entityType: 'ASSIGNMENT',
       entityId: created.id,
-      metadata: { title: input.title, kind: input.kind, selection: input.selection },
+      metadata: {
+        title: input.title,
+        kind: input.kind,
+        selection: input.selection,
+        students: studentIds.length,
+      },
     });
     return this.detail(created.id, { staff: true, studentId: null });
   }
@@ -369,8 +418,9 @@ export class AssignmentsService {
   async detail(id: string, viewer: Viewer): Promise<AssignmentDetail> {
     const r = await this.row(id);
     if (!viewer.staff) {
-      const student = await this.scopes.student(viewer.studentId as string);
-      if (r.cancelledAt || r.gradeId !== student.gradeId) throw Errors.notFound('Assignment');
+      await this.scopes.student(viewer.studentId as string);
+      if (r.cancelledAt || !(await this.isFor(r.id, viewer.studentId as string)))
+        throw Errors.notFound('Assignment');
     }
     const now = new Date();
     const board = await this.board(r, viewer, now);
@@ -391,7 +441,7 @@ export class AssignmentsService {
     await this.finalizer.finalizeOverdueForStudent(studentId);
     const now = new Date();
     const rows = await this.prisma.assignment.findMany({
-      where: { gradeId: student.gradeId, cancelledAt: null, endsAt: { gt: student.createdAt } },
+      where: { cancelledAt: null, students: { some: { studentId } } },
       include: INCLUDE,
       orderBy: { startsAt: 'desc' },
     });
@@ -450,8 +500,7 @@ export class AssignmentsService {
   async start(studentId: string, id: string, idempotencyKey: string): Promise<ExamAttemptState> {
     const student = await this.scopes.student(studentId);
     const r = await this.row(id);
-    if (r.cancelledAt || r.gradeId !== student.gradeId) throw Errors.notFound('Assignment');
-    if (!isEligible(student, r)) throw Errors.forbidden('This test was set before you joined');
+    if (r.cancelledAt || !(await this.isFor(r.id, student.id))) throw Errors.notFound('Assignment');
     const status = assignmentStatus(r, new Date());
     if (status === 'UPCOMING') throw Errors.conflict('This test hasn’t opened yet');
     if (status === 'CLOSED') {
@@ -505,8 +554,14 @@ export class AssignmentsService {
     }));
   }
 
+  /** The students it was set for (removed profiles drop out). */
   private eligibleWhere(r: Row): Prisma.StudentProfileWhereInput {
-    return { gradeId: r.gradeId, deletedAt: null, createdAt: { lt: r.endsAt } };
+    return { deletedAt: null, assignments: { some: { assignmentId: r.id } } };
+  }
+
+  private async isFor(assignmentId: string, studentId: string): Promise<boolean> {
+    const n = await this.prisma.assignmentStudent.count({ where: { assignmentId, studentId } });
+    return n > 0;
   }
 
   private async summary(r: Row, now: Date): Promise<AssignmentSummary> {

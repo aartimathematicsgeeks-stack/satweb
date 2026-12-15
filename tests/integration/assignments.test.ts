@@ -53,6 +53,7 @@ describe('Teacher assignments', () => {
     durationMinutes: 20,
     startsAt: new Date(Date.now() - HOUR).toISOString(),
     endsAt: new Date(Date.now() + 24 * HOUR).toISOString(),
+    studentIds: f.kids.map((k) => k.student.id),
     ...overrides,
   });
 
@@ -262,6 +263,7 @@ describe('Teacher assignments', () => {
           templateId: mock.id,
           startsAt: new Date(Date.now() + HOUR).toISOString(),
           endsAt: new Date(Date.now() + 3 * HOUR).toISOString(),
+          studentIds: f.kids.map((k) => k.student.id),
         },
       })
       .expect(201);
@@ -301,5 +303,69 @@ describe('Teacher assignments', () => {
     const list = await t.call('GET', '/api/v1/assignments', { token: f.token }).expect(200);
     expect(list.body.items.map((i: { id: string }) => i.id)).toEqual([later.body.id]);
     await t.call('GET', `/api/v1/assignments/${random.body.id}`, { token: f.token }).expect(404);
+  });
+
+  it('is only for the chosen students, and emails each of their parents once', async () => {
+    const f = await classroom();
+    const otherKid = await t.factory.student(f.other.user.parentProfile!.id, f.other.user.id, f.a);
+    const [k1, k2, k3] = f.kids;
+    const body = practice(f, { studentIds: [k1!.student.id, k2!.student.id, otherKid.student.id] });
+
+    // Nobody, or a removed profile (or one from another class), is refused (and leaves no hidden template).
+    await t
+      .call('POST', '/api/v1/admin/assignments', {
+        token: f.teacher.token,
+        body: { ...body, studentIds: [] },
+      })
+      .expect(400);
+    const removed = await studentFixture(t, { parentName: 'Parent C' });
+    await t.prisma.studentProfile.update({
+      where: { id: removed.student.id },
+      data: { deletedAt: new Date() },
+    });
+    await t
+      .call('POST', '/api/v1/admin/assignments', {
+        token: f.teacher.token,
+        body: { ...body, studentIds: [k1!.student.id, removed.student.id] },
+      })
+      .expect(400);
+    expect(await t.prisma.examTemplate.count()).toBe(0);
+
+    const created = await t
+      .call('POST', '/api/v1/admin/assignments', { token: f.teacher.token, body })
+      .expect(201);
+    const id = created.body.id as string;
+    expect(created.body.counts).toMatchObject({ eligible: 3 });
+    expect(created.body.leaderboard).toHaveLength(3);
+
+    // A student who wasn't chosen neither sees nor starts it.
+    const theirs = await t.call('GET', '/api/v1/assignments', { token: k3!.token }).expect(200);
+    expect(theirs.body.items).toEqual([]);
+    await t.call('GET', `/api/v1/assignments/${id}`, { token: k3!.token }).expect(404);
+    await t
+      .call('POST', `/api/v1/assignments/${id}/start`, {
+        token: k3!.token,
+        body: { idempotencyKey: uuid() },
+      })
+      .expect(404);
+    await start(otherKid.token, id);
+
+    // One email per parent, naming their chosen children.
+    const emails = await t.prisma.emailOutbox.findMany({
+      where: { template: 'assignment-set' },
+      orderBy: { to: 'asc' },
+    });
+    expect(emails).toHaveLength(2);
+    const byParent = new Map(
+      emails.map((e) => [e.userId, e.payload as { children: { name: string }[] }]),
+    );
+    expect(
+      byParent
+        .get(f.parent.user.id)
+        ?.children.map((c) => c.name)
+        .sort(),
+    ).toEqual([k1!.student.displayName, k2!.student.displayName].sort());
+    expect(byParent.get(f.other.user.id)?.children).toHaveLength(1);
+    expect(emails[0]!.subject).toMatch(/^New timed practice for .+: Fractions sprint$/);
   });
 });
