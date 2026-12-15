@@ -1,4 +1,22 @@
-import { DEFAULT_BRAND, type BrandConfig } from '@/shared/constants';
+import { DEFAULT_BRAND, PRODUCTION_SITE_URL, type BrandConfig } from '@/shared/constants';
+
+/**
+ * NEXT_PUBLIC_SITE_URL without a trailing slash. Unset means local development. A value that is
+ * not an http(s) URL (say a leftover placeholder) falls back to the live address, so a bad
+ * setting can't break the build.
+ */
+export function siteUrlFrom(raw: string | undefined): string {
+  if (raw === undefined || raw.trim() === '') return 'http://localhost:8081';
+  const value = raw.trim().replace(/\/+$/, '');
+  try {
+    const { protocol } = new URL(value);
+    if (protocol === 'http:' || protocol === 'https:') return value;
+  } catch {
+    // fall through
+  }
+  console.warn(`NEXT_PUBLIC_SITE_URL is not a valid URL; using ${PRODUCTION_SITE_URL}`);
+  return PRODUCTION_SITE_URL;
+}
 
 /** Public build-time configuration (NEXT_PUBLIC_* only — never secrets). */
 export const appConfig = {
@@ -7,7 +25,7 @@ export const appConfig = {
    * /api/v1. Set NEXT_PUBLIC_API_URL only to point the browser at a different deployment.
    */
   apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, ''),
-  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:8081').replace(/\/$/, ''),
+  siteUrl: siteUrlFrom(process.env.NEXT_PUBLIC_SITE_URL),
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   /** Supabase publishable key (newer name) or legacy anon key — both are public by design. */
   supabaseAnonKey:

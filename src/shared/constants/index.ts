@@ -17,6 +17,8 @@ export const DEFAULT_BRAND = {
 } as const;
 /** The Mathematics Geek main site; this app is its SAT subdomain. */
 export const MAIN_SITE_URL = 'https://www.mathematicsgeek.com';
+/** This app's live address; used when NEXT_PUBLIC_SITE_URL is not a valid http(s) URL. */
+export const PRODUCTION_SITE_URL = 'https://sat.mathematicsgeek.com';
 export type BrandConfig = {
   productName: string;
   companyName: string;
