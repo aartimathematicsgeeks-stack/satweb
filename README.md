@@ -12,12 +12,12 @@ There are two account types:
 
 SATGenius is independent. SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this product.
 
-|              |                                                                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Web app**  | Next.js 16 (App Router, Cache Components) · React 19 · Tailwind CSS v4 · TanStack Query · Zustand · React Hook Form + Zod · KaTeX |
-| **API**      | Same Next.js app: `/api/v1/*` route handler → typed server router (`src/server`) · Prisma 7 · PostgreSQL · Zod · Vercel Cron      |
-| **Platform** | Supabase (Auth, Postgres, Storage) · Stripe (billing) · Resend (email) · LLM provider abstraction (mock / Anthropic / OpenAI)     |
-| **Quality**  | TypeScript strict · Vitest (unit, components, integration on real Postgres) · Testing Library · Playwright E2E                    |
+|              |                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Web app**  | Next.js 16 (App Router, Cache Components) · React 19 · Tailwind CSS v4 · TanStack Query · Zustand · React Hook Form + Zod · KaTeX          |
+| **API**      | Same Next.js app: `/api/v1/*` route handler → typed server router (`src/server`) · Prisma 7 · PostgreSQL · Zod · Vercel Cron               |
+| **Platform** | Supabase (Auth, Postgres, Storage) · Stripe (billing) · Resend (email) · LLM provider abstraction (mock / Anthropic / OpenAI / OpenRouter) |
+| **Quality**  | TypeScript strict · Vitest (unit, components, integration on real Postgres) · Testing Library · Playwright E2E                             |
 
 ## Repository layout
 
@@ -113,6 +113,29 @@ Questions and lessons are keyed by stable ids. A corrected seed question is publ
 | Upstash Redis (rate limits) | `UPSTASH_REDIS_REST_URL`, `_TOKEN`           | In-memory rate limiting per instance                    |
 
 Nothing is reported as live while it is mocked.
+
+### AI tutor
+
+The tutor gets the question (with its passage, official explanation and the author's note on the
+chosen wrong answer), notes from the skill's lesson, one style example reply, and a learner profile
+of practice aggregates. It never gets names, emails or ids. Students reach it from **Ask tutor** or
+in place on a practice question they got wrong. It works only when a parent has allowed AI features
+and turned the tutor on for that student, and never during a mock test.
+
+| Setting                | Purpose                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `AI_PROVIDER`          | `mock` (default), `anthropic`, `openai` or `openrouter`                             |
+| `AI_API_KEY`           | Provider key (Vercel only; never committed)                                         |
+| `AI_MODEL`             | Main model, e.g. `z-ai/glm-5.3:free` or `anthropic/claude-sonnet-5.5` on OpenRouter |
+| `AI_FALLBACK_MODELS`   | OpenRouter only: up to 2 comma-separated backups, used when the main model is busy  |
+| `AI_ZERO_RETENTION`    | OpenRouter only: `true` also requires zero data retention (default `false`)         |
+| `AI_TUTOR_DAILY_LIMIT` | Messages per student per day (default 40)                                           |
+| `AI_MAX_OUTPUT_TOKENS` | Longest reply (default 800)                                                         |
+
+OpenRouter requests always refuse providers that train on prompts, as the Privacy Policy promises,
+so free models whose providers train on prompts are rejected. A failed request shows students "The
+tutor is busy"; the reason is in the `ai_request_logs` table. Example replies to edit:
+`src/server/modules/ai/domain/tutor-examples.ts`.
 
 ## Deployment
 
