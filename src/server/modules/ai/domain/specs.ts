@@ -1,3 +1,4 @@
+import type { LearnerProfile } from './learner-profile';
 import type { Difficulty, QuestionType } from '@/shared/constants';
 
 /** Everything a question generator needs (no personal data). */
@@ -26,6 +27,9 @@ export interface TutorQuestionContext {
   correctAnswer?: string;
   studentAnswer?: string;
   explanation?: string;
+  /** why_wrong only: the author's note on why the learner's chosen wrong answer is tempting. */
+  trap?: { label: string; why: string };
+  difficulty?: string;
 }
 
 /** Tutor request context. Contains no names or personal data — only grade level and content. */
@@ -36,6 +40,8 @@ export interface TutorSpec {
   topicTitle: string | null;
   message: string;
   question: TutorQuestionContext | null;
+  /** The learner's practice profile (aggregates only, no personal data). */
+  profile?: LearnerProfile | null;
 }
 
 export function gradeBand(_level: number): 'early' | 'middle' | 'senior' {

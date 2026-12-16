@@ -139,7 +139,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         {
           type: 'list',
           items: [
-            'We send the minimum context needed to answer: the student’s message, the question or topic being studied and the student’s level. We never send names, email addresses or account IDs.',
+            'We send the minimum context needed to answer: the student’s message, the question or topic being studied, and a short summary of their practice in the app so the explanation fits them (their level, target score, weeks until the test, accuracy by section and skill, and the most common reasons for missed questions). We never send names, email addresses, account IDs or contact details.',
             'Tutor conversations are not stored on our servers beyond what is needed to deliver the reply and enforce daily limits; the short recent history is kept on the device.',
             'We choose AI providers whose terms do not allow them to use the information we send to train their models.',
             'AI answers can be wrong. The tutor is designed to guide rather than hand over answers, and it does not replace a teacher or parent.',

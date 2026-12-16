@@ -48,6 +48,7 @@ import {
   percent,
   plural,
 } from '@/features/student/format';
+import { QuestionTutorSheet } from '@/features/tutor/question-tutor-sheet';
 import { cn } from '@/lib/cn';
 import { newId } from '@/lib/ids';
 import { allAnswered, attemptFor, clampTimeTaken, resumeIndex, type AnswerAttempt } from './flow';
@@ -89,6 +90,7 @@ function QuestionStep({
   const [feedback, setFeedback] = useState<PracticeAnswerFeedback | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [tutorOpen, setTutorOpen] = useState(false);
   const [shownAt] = useState(() => performance.now());
   // Created once per answer attempt; reused for retries so the server scores it exactly once.
   const attemptRef = useRef<AnswerAttempt | null>(null);
@@ -136,167 +138,181 @@ function QuestionStep({
   // Live feedback from this answer, else what the server stored with it (after a reload).
   const detail = feedback ?? (answered?.reveal as PracticeAnswerFeedback | undefined);
   return (
-    <form
-      // Laptops and desktops: a fixed workspace that fills the screen (question on the left; the
-      // coach panel and the buttons on the right), so nothing moves when feedback appears and
-      // the buttons stay in view. Phones: the same parts stacked, scrolling as usual.
-      className="flex flex-col gap-6 lg:min-h-0 lg:flex-1"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!answered) check();
-        else if (isLast) onFinish();
-        else onNext();
-      }}
-    >
-      {/* The question gets most of the width, and keeps it after a correct answer (short
+    <>
+      <form
+        // Laptops and desktops: a fixed workspace that fills the screen (question on the left; the
+        // coach panel and the buttons on the right), so nothing moves when feedback appears and
+        // the buttons stay in view. Phones: the same parts stacked, scrolling as usual.
+        className="flex flex-col gap-6 lg:min-h-0 lg:flex-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!answered) check();
+          else if (isLast) onFinish();
+          else onNext();
+        }}
+      >
+        {/* The question gets most of the width, and keeps it after a correct answer (short
           feedback). A wrong answer brings the explanation and Mistake Detective, so the
           panel widens to almost half. */}
-      <div
-        className={cn(
-          'flex flex-col gap-6 lg:grid lg:min-h-0 lg:flex-1 lg:gap-4 lg:transition-[grid-template-columns] lg:duration-300 motion-reduce:transition-none',
-          answered && !answered.reveal.isCorrect
-            ? 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
-            : 'lg:grid-cols-[minmax(0,1fr)_clamp(300px,30%,440px)]',
-        )}
-      >
-        <div className="@container flex flex-col rounded-card border border-border bg-surface shadow-card lg:min-h-0 lg:overflow-hidden">
-          <ScrollArea
-            label="Question"
-            className="rounded-[inherit] lg:flex-1"
-            innerClassName="p-5 sm:p-7 lg:p-6 lg:short:p-4"
-          >
-            <QuestionView
-              key={q.questionId}
-              question={q}
-              label={`Question ${index + 1} of ${total}`}
-              passageNote={passageNoteFor(
-                session.questions.map((x) => x.question),
-                index,
-              )}
-              response={answered ? answered.response : response}
-              onChange={answered ? undefined : setResponse}
-              disabled={!!answered || answer.isPending}
-              reveal={answered ? answered.reveal : null}
-              showFeedback={false}
-              compact
-            />
-          </ScrollArea>
-        </div>
+        <div
+          className={cn(
+            'flex flex-col gap-6 lg:grid lg:min-h-0 lg:flex-1 lg:gap-4 lg:transition-[grid-template-columns] lg:duration-300 motion-reduce:transition-none',
+            answered && !answered.reveal.isCorrect
+              ? 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
+              : 'lg:grid-cols-[minmax(0,1fr)_clamp(300px,30%,440px)]',
+          )}
+        >
+          <div className="@container flex flex-col rounded-card border border-border bg-surface shadow-card lg:min-h-0 lg:overflow-hidden">
+            <ScrollArea
+              label="Question"
+              className="rounded-[inherit] lg:flex-1"
+              innerClassName="p-5 sm:p-7 lg:p-6 lg:short:p-4"
+            >
+              <QuestionView
+                key={q.questionId}
+                question={q}
+                label={`Question ${index + 1} of ${total}`}
+                passageNote={passageNoteFor(
+                  session.questions.map((x) => x.question),
+                  index,
+                )}
+                response={answered ? answered.response : response}
+                onChange={answered ? undefined : setResponse}
+                disabled={!!answered || answer.isPending}
+                reveal={answered ? answered.reveal : null}
+                showFeedback={false}
+                compact
+              />
+            </ScrollArea>
+          </div>
 
-        {/* Right column: the coach panel, with the buttons right under it. */}
-        <div className="flex flex-col gap-6 lg:min-h-0 lg:gap-3">
-          <ScrollArea
-            label="Feedback"
-            fade="background"
-            className="lg:flex-1"
-            innerClassName="flex flex-col gap-4 lg:gap-3 lg:pr-1"
-          >
-            {answered ? (
-              <AnswerFeedback reveal={answered.reveal} question={q} compact />
-            ) : (
-              <div className="hidden flex-col gap-2 rounded-2xl border border-dashed border-border-strong p-5 text-sm text-muted lg:flex">
-                <p className="font-bold text-ink-secondary">Your coach panel</p>
-                <p>
-                  Choose an answer, then press Check. The explanation, and what went wrong if you
-                  miss it, appear here.
-                </p>
-              </div>
-            )}
-
-            {!answered && q.hasHint ? (
-              hintText ? (
-                <aside className="flex gap-3 rounded-2xl bg-info-soft p-4" aria-live="polite">
-                  <Lightbulb className="mt-0.5 size-5 shrink-0 text-info-ink" aria-hidden />
-                  <div>
-                    <p className="text-xs font-bold tracking-widest text-info-ink uppercase">
-                      Hint
-                    </p>
-                    <RichText text={hintText} />
-                  </div>
-                </aside>
+          {/* Right column: the coach panel, with the buttons right under it. */}
+          <div className="flex flex-col gap-6 lg:min-h-0 lg:gap-3">
+            <ScrollArea
+              label="Feedback"
+              fade="background"
+              className="lg:flex-1"
+              innerClassName="flex flex-col gap-4 lg:gap-3 lg:pr-1"
+            >
+              {answered ? (
+                <AnswerFeedback reveal={answered.reveal} question={q} compact />
               ) : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={Lightbulb}
-                  className="self-start"
-                  loading={hint.isPending}
-                  onClick={() =>
-                    hint.mutate(q.questionId, {
-                      onSuccess: (r) => setHintText(r.hint),
-                      onError: (e) => setError(friendlyError(e)),
-                    })
-                  }
-                >
-                  Show a hint
-                </Button>
-              )
-            ) : null}
+                <div className="hidden flex-col gap-2 rounded-2xl border border-dashed border-border-strong p-5 text-sm text-muted lg:flex">
+                  <p className="font-bold text-ink-secondary">Your coach panel</p>
+                  <p>
+                    Choose an answer, then press Check. The explanation, and what went wrong if you
+                    miss it, appear here.
+                  </p>
+                </div>
+              )}
 
-            {answered && detail?.review ? <ReviewProgressNote review={detail.review} /> : null}
-            {answered && detail?.mistake ? (
-              <MistakeDetectiveCard key={detail.mistake.mistakeId} mistake={detail.mistake} />
-            ) : null}
-
-            {answered && (feedback || !answered.reveal.isCorrect) ? (
-              <div className="flex flex-wrap items-center gap-3">
-                {feedback ? (
-                  <>
-                    <XpPop xp={feedback.xpAwarded} />
-                    <span className="text-sm font-semibold text-muted">
-                      {q.topic.title}: {percent(feedback.topicMastery)} mastery
-                    </span>
-                  </>
-                ) : null}
-                {!answered.reveal.isCorrect ? (
-                  <ButtonLink
-                    href={`/student/tutor?mode=why_wrong&questionId=${q.questionId}&sessionId=${session.id}`}
+              {!answered && q.hasHint ? (
+                hintText ? (
+                  <aside className="flex gap-3 rounded-2xl bg-info-soft p-4" aria-live="polite">
+                    <Lightbulb className="mt-0.5 size-5 shrink-0 text-info-ink" aria-hidden />
+                    <div>
+                      <p className="text-xs font-bold tracking-widest text-info-ink uppercase">
+                        Hint
+                      </p>
+                      <RichText text={hintText} />
+                    </div>
+                  </aside>
+                ) : (
+                  <Button
                     variant="secondary"
                     size="sm"
-                    icon={MessagesSquare}
-                    className="ml-auto"
+                    icon={Lightbulb}
+                    className="self-start"
+                    loading={hint.isPending}
+                    onClick={() =>
+                      hint.mutate(q.questionId, {
+                        onSuccess: (r) => setHintText(r.hint),
+                        onError: (e) => setError(friendlyError(e)),
+                      })
+                    }
                   >
-                    Ask the tutor why
-                  </ButtonLink>
-                ) : null}
-              </div>
-            ) : null}
-            {answered && feedback ? <NewBadges achievements={feedback.newAchievements} /> : null}
+                    Show a hint
+                  </Button>
+                )
+              ) : null}
 
-            {error ? (
-              <Banner tone="danger" title="Hmm, that didn’t work">
-                {error}
-              </Banner>
-            ) : null}
-          </ScrollArea>
+              {answered && detail?.review ? <ReviewProgressNote review={detail.review} /> : null}
+              {answered && detail?.mistake ? (
+                <MistakeDetectiveCard key={detail.mistake.mistakeId} mistake={detail.mistake} />
+              ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 lg:shrink-0">
-            <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={onPrev}>
-              Previous
-            </Button>
-            {!answered ? (
-              <Button
-                type="submit"
-                size="lg"
-                icon={Check}
-                disabled={!response}
-                loading={answer.isPending}
-              >
-                {error && retrying ? 'Try again' : 'Check'}
+              {answered && (feedback || !answered.reveal.isCorrect) ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  {feedback ? (
+                    <>
+                      <XpPop xp={feedback.xpAwarded} />
+                      <span className="text-sm font-semibold text-muted">
+                        {q.topic.title}: {percent(feedback.topicMastery)} mastery
+                      </span>
+                    </>
+                  ) : null}
+                  {!answered.reveal.isCorrect ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={MessagesSquare}
+                      className="ml-auto"
+                      aria-haspopup="dialog"
+                      onClick={() => setTutorOpen(true)}
+                    >
+                      Ask the tutor why
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+              {answered && feedback ? <NewBadges achievements={feedback.newAchievements} /> : null}
+
+              {error ? (
+                <Banner tone="danger" title="Hmm, that didn’t work">
+                  {error}
+                </Banner>
+              ) : null}
+            </ScrollArea>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 lg:shrink-0">
+              <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={onPrev}>
+                Previous
               </Button>
-            ) : isLast ? (
-              <Button type="submit" size="lg" variant="success" icon={Flag} loading={finishing}>
-                See my results
-              </Button>
-            ) : (
-              <Button type="submit" size="lg" iconRight={ArrowRight}>
-                Next
-              </Button>
-            )}
+              {!answered ? (
+                <Button
+                  type="submit"
+                  size="lg"
+                  icon={Check}
+                  disabled={!response}
+                  loading={answer.isPending}
+                >
+                  {error && retrying ? 'Try again' : 'Check'}
+                </Button>
+              ) : isLast ? (
+                <Button type="submit" size="lg" variant="success" icon={Flag} loading={finishing}>
+                  See my results
+                </Button>
+              ) : (
+                <Button type="submit" size="lg" iconRight={ArrowRight}>
+                  Next
+                </Button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
+      {/* Outside the form: the panel has its own form, and forms can't nest. */}
+      {answered && !answered.reveal.isCorrect ? (
+        <QuestionTutorSheet
+          open={tutorOpen}
+          onClose={() => setTutorOpen(false)}
+          questionId={q.questionId}
+          practiceSessionId={session.id}
+          mode="why_wrong"
+          questionLabel={`Question ${index + 1} of ${total}`}
+        />
+      ) : null}
+    </>
   );
 }
 

@@ -15,12 +15,31 @@ import {
   isOffTopicReply,
   offTopicRedirect,
 } from './domain/prompts';
+import { assembleProfile, type LearnerProfile } from './domain/learner-profile';
 import type { TutorQuestionContext, TutorSpec } from './domain/specs';
+import { MISTAKE_COPY, type QuestionTrap } from '@/shared/mistakes';
 import { revealsAnswer, sanitiseTutorReply, SAFE_HINT_NUDGE } from './domain/tutor-text';
 import { LlmError, type LlmMessage } from './llm/llm-provider';
 import { LlmService } from './llm/llm.service';
 
 const ACTIVE_EXAM = [ExamAttemptStatus.IN_PROGRESS, ExamAttemptStatus.PAUSED];
+/** Mistakes from this many days back shape the "most common reasons" line. */
+const PROFILE_MISTAKE_DAYS = 90;
+
+/** The author's note on why the learner's (single) wrong choice is tempting, when there is one. */
+export function trapFor(
+  traps: QuestionTrap[] | null,
+  response: QuestionResponse,
+): { label: string; why: string } | undefined {
+  if (!traps?.length) return undefined;
+  const hit =
+    response.type === 'SINGLE_CHOICE'
+      ? traps.find((t) => t.key === response.optionKey)
+      : response.type === 'NUMERIC' && response.value.trim() !== ''
+        ? traps.find((t) => t.value !== undefined && t.value === Number(response.value))
+        : undefined;
+  return hit?.why ? { label: MISTAKE_COPY[hit.type].label, why: hit.why } : undefined;
+}
 
 /** Human-readable answer text from an answer key (for why_wrong explanations only). */
 export function describeAnswerKey(
@@ -92,6 +111,9 @@ export class AiTutorService {
       select: {
         aiTutorEnabled: true,
         timezone: true,
+        targetScore: true,
+        testDate: true,
+        practiceLevel: true,
         grade: { select: { level: true } },
         parents: { select: { parent: { select: { userId: true } } } },
       },
@@ -133,6 +155,12 @@ export class AiTutorService {
     }
 
     const context = await this.buildContext(studentId, input);
+    const profile = await this.learnerProfile(
+      studentId,
+      student,
+      context.topicId,
+      input.questionId,
+    );
     const spec: TutorSpec = {
       mode: input.mode,
       gradeLevel: student.grade.level,
@@ -140,6 +168,7 @@ export class AiTutorService {
       topicTitle: context.topicTitle,
       message: input.message,
       question: context.question,
+      profile,
     };
 
     const messages: LlmMessage[] = input.history
@@ -245,6 +274,7 @@ export class AiTutorService {
   ): Promise<{
     subjectName: string | null;
     topicTitle: string | null;
+    topicId: string | null;
     question: TutorQuestionContext | null;
     answerKey: AnswerKey | null;
   }> {
@@ -265,7 +295,14 @@ export class AiTutorService {
         'questionId and practiceSessionId are required to explain a wrong answer',
         [{ path: 'practiceSessionId', message: 'Required for why_wrong' }],
       );
-    if (!input.questionId) return { subjectName, topicTitle, question: null, answerKey: null };
+    if (!input.questionId)
+      return {
+        subjectName,
+        topicTitle,
+        topicId: input.topicId ?? null,
+        question: null,
+        answerKey: null,
+      };
 
     const question = await this.prisma.question.findUnique({
       where: { id: input.questionId },
@@ -273,7 +310,11 @@ export class AiTutorService {
         publishedVersionId: true,
         archivedAt: true,
         topic: {
-          select: { title: true, chapter: { select: { subject: { select: { name: true } } } } },
+          select: {
+            id: true,
+            title: true,
+            chapter: { select: { subject: { select: { name: true } } } },
+          },
         },
       },
     });
@@ -313,6 +354,8 @@ export class AiTutorService {
         stem: true,
         answerKey: true,
         explanation: true,
+        difficulty: true,
+        traps: true,
         options: { orderBy: { order: 'asc' }, select: { key: true, label: true } },
         passage: { select: { title: true, body: true } },
       },
@@ -324,6 +367,7 @@ export class AiTutorService {
       options: version.options,
       // Passage-set questions can't be discussed without the passage they are about.
       passage: version.passage,
+      difficulty: version.difficulty,
     };
     if (input.mode === 'why_wrong') {
       ctx.correctAnswer = describeAnswerKey(answerKey, version.options);
@@ -331,13 +375,84 @@ export class AiTutorService {
         ? describeResponse(studentResponse, version.options)
         : undefined;
       ctx.explanation = version.explanation;
+      ctx.trap = studentResponse
+        ? trapFor(json<QuestionTrap[] | null>(version.traps), studentResponse)
+        : undefined;
     }
     return {
       subjectName: subjectName ?? question.topic.chapter.subject.name,
       topicTitle: topicTitle ?? question.topic.title,
+      topicId: input.topicId ?? question.topic.id,
       question: ctx,
       answerKey,
     };
+  }
+
+  /**
+   * The learner's practice profile for personalising replies: section accuracy, this skill's
+   * mastery, secure and shaky skills, recent mistake habits and how this question went before.
+   * Aggregates and skill titles only; nothing that identifies the learner.
+   */
+  private async learnerProfile(
+    studentId: string,
+    student: {
+      targetScore: number | null;
+      testDate: Date | null;
+      practiceLevel: LearnerProfile['practiceLevel'];
+    },
+    topicId: string | null,
+    questionId: string | undefined,
+  ): Promise<LearnerProfile> {
+    const [skills, mistakes, thisMistake] = await Promise.all([
+      this.prisma.studentTopicProgress.findMany({
+        where: { studentId, attempted: { gt: 0 } },
+        select: {
+          topicId: true,
+          attempted: true,
+          correct: true,
+          mastery: true,
+          topic: {
+            select: { title: true, chapter: { select: { subject: { select: { name: true } } } } },
+          },
+        },
+      }),
+      this.prisma.mistake.findMany({
+        where: {
+          studentId,
+          lastMissedAt: { gte: new Date(Date.now() - PROFILE_MISTAKE_DAYS * 86_400_000) },
+        },
+        select: { diagnosis: true, selfReport: true, pace: true },
+        orderBy: { lastMissedAt: 'desc' },
+        take: 200,
+      }),
+      questionId
+        ? this.prisma.mistake.findUnique({
+            where: { studentId_questionId: { studentId, questionId } },
+            select: { missCount: true, diagnosis: true, selfReport: true },
+          })
+        : null,
+    ]);
+    return assembleProfile({
+      targetScore: student.targetScore,
+      testDate: student.testDate,
+      practiceLevel: student.practiceLevel,
+      skills: skills.map((s) => ({
+        topicId: s.topicId,
+        title: s.topic.title,
+        subject: s.topic.chapter.subject.name,
+        attempted: s.attempted,
+        correct: s.correct,
+        mastery: Number(s.mastery),
+      })),
+      currentTopicId: topicId,
+      mistakes,
+      thisQuestion: thisMistake
+        ? {
+            missCount: thisMistake.missCount,
+            reason: thisMistake.selfReport ?? thisMistake.diagnosis,
+          }
+        : null,
+    });
   }
 
   /** Metadata only — never the prompt, the child's message or the reply. */

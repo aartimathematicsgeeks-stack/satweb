@@ -247,7 +247,7 @@ const TOGGLES: { type: ConsentType; label: string; description: string }[] = [
     type: 'AI_FEATURES',
     label: 'AI features',
     description:
-      'Lets you switch on the AI tutor for each student. We send only the question being studied and your student’s message to our AI provider (never names, emails or account IDs), and providers may not train on it. Turning this off stops AI features for all your students immediately.',
+      'Lets you switch on the AI tutor for each student. We send only your student’s message, the question being studied and a short practice summary (level, target score, skill accuracy and common mistake types) to our AI provider, never names, emails or account IDs. Providers may not train on it. Turning this off stops AI features for all your students immediately.',
   },
   {
     type: 'PRODUCT_EMAILS',

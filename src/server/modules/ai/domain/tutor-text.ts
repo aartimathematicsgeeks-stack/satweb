@@ -10,7 +10,8 @@ export const MAX_TUTOR_REPLY_CHARS = 1200;
  */
 export function sanitiseTutorReply(text: string, max = MAX_TUTOR_REPLY_CHARS): string {
   let s = text
-    .replace(/<[^>]{0,200}>/g, ' ')
+    // HTML tags only (a tag name right after '<'), so inequalities like $x < 3$ … $y > 1$ survive.
+    .replace(/<\/?[a-z][a-z0-9-]*(?:\s[^<>]{0,200})?\/?>/gi, ' ')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\b(?:https?:\/\/|ftp:\/\/|www\.)\S+/gi, '')

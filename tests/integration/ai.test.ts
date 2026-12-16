@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { CURRENT_CONSENT_VERSION, RoleCode } from '@/shared/constants';
 import type { AiGenerationResult } from '@/shared/types';
@@ -276,6 +276,68 @@ describe('AI module (mock provider)', () => {
         })
         .expect(403);
       expect(res.body.error.message).toMatch(/not available during an exam/);
+    });
+
+    it('tailors the prompt to the learner profile without sending personal data', async () => {
+      const s = await setup();
+      await t.prisma.studentProfile.update({
+        where: { id: s.student.id },
+        data: {
+          targetScore: 1450,
+          practiceLevel: 'FOUNDATION',
+          testDate: new Date(Date.now() + 21 * 86_400_000),
+        },
+      });
+      await t.prisma.studentTopicProgress.create({
+        data: {
+          studentId: s.student.id,
+          topicId: s.a.topic.id,
+          attempted: 10,
+          correct: 4,
+          mastery: 0.38,
+        },
+      });
+      await t.prisma.mistake.create({
+        data: {
+          studentId: s.student.id,
+          questionId: s.question.id,
+          questionVersionId: s.version.id,
+          topicId: s.a.topic.id,
+          source: 'PRACTICE',
+          diagnosis: 'CALCULATION',
+          missCount: 2,
+          nextReviewAt: new Date(),
+        },
+      });
+      const spy = vi.spyOn(t.c.llm, 'complete');
+      try {
+        await t
+          .call('POST', '/api/v1/ai/tutor', {
+            token: s.token,
+            body: { message: 'Explain this one', mode: 'explain', questionId: s.question.id },
+          })
+          .expect(200);
+        const system = spy.mock.calls[0]![0].system;
+        expect(system).toContain('LEARNER PROFILE:');
+        expect(system).toContain('Target total SAT score: 1450');
+        expect(system).toContain('Official SAT in about 3 weeks');
+        expect(system).toContain('Practice level: Foundation');
+        expect(system).toMatch(
+          /This skill \(.+\): 38% mastery, 40% correct over 10 questions \(still building the basics\)/,
+        );
+        expect(system).toContain(
+          'This exact question: missed 2 times (a repeat miss); likely reason: Calculation slip',
+        );
+        expect(system).toContain('GROUNDING:');
+        const student = await t.prisma.studentProfile.findUniqueOrThrow({
+          where: { id: s.student.id },
+        });
+        expect(system).not.toContain(student.displayName);
+        expect(system).not.toContain(s.student.id);
+        expect(system).not.toContain(s.parent.user.email);
+      } finally {
+        spy.mockRestore();
+      }
     });
   });
 });
