@@ -34,6 +34,7 @@ export class LlmService {
         AI_MODEL || OpenRouterProvider.DEFAULT_MODEL,
         config.env.PUBLIC_WEB_URL,
         config.brand.productName,
+        config.env.AI_ZERO_RETENTION,
       );
     } else {
       this.provider = new OpenAIProvider(AI_API_KEY, AI_MODEL || OpenAIProvider.DEFAULT_MODEL);

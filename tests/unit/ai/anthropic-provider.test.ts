@@ -91,7 +91,7 @@ describe('providerErrorDetail', () => {
 });
 
 describe('OpenRouterProvider', () => {
-  it('always asks for no data collection and zero data retention', async () => {
+  it('always refuses providers that train on prompts; zero retention only when asked', async () => {
     const { OpenRouterProvider } = await import('@/server/modules/ai/llm/openrouter.provider');
     const fetchMock = vi.fn().mockImplementation(
       async () =>
@@ -115,8 +115,19 @@ describe('OpenRouterProvider', () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
     const body = JSON.parse(init.body);
-    expect(body.provider).toMatchObject({ data_collection: 'deny', zdr: true });
+    expect(body.provider).toMatchObject({ data_collection: 'deny' });
+    expect(body.provider.zdr).toBeUndefined();
     expect(body.reasoning).toEqual({ effort: 'medium', exclude: true });
     expect(body.messages[0]).toEqual({ role: 'system', content: 'sys' });
+
+    await new OpenRouterProvider('k', 'm', 'https://x.test', 'App', true).complete({
+      system: 'sys',
+      messages: [{ role: 'user', content: 'Hi' }],
+      maxTokens: 100,
+    });
+    expect(JSON.parse(fetchMock.mock.calls[1]![1].body).provider).toMatchObject({
+      data_collection: 'deny',
+      zdr: true,
+    });
   });
 });

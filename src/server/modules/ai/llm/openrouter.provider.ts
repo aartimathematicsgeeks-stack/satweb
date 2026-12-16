@@ -19,10 +19,12 @@ const REASONING_HEADROOM_TOKENS = 2000;
 /**
  * OpenRouter (OpenAI-compatible Chat Completions) via plain fetch.
  *
- * Privacy: every request asks OpenRouter to route only to providers that neither store nor
- * train on prompts (`data_collection: "deny"`) and that offer zero data retention (`zdr`).
- * If no such provider can serve the model, the request fails instead of falling back, so
- * students' messages never reach a provider that keeps them (Privacy Policy, AI section).
+ * Privacy: every request asks OpenRouter to route only to providers that do not train on or
+ * sell prompts (`data_collection: "deny"`). Short retention (abuse monitoring, debugging) is
+ * allowed unless `zeroRetention` is on (AI_ZERO_RETENTION), which also requires zero data
+ * retention (`zdr`). If no matching provider can serve the model, the request fails instead of
+ * falling back, so students' messages never reach a provider that trains on them (Privacy
+ * Policy, AI section).
  */
 export class OpenRouterProvider implements LlmProvider {
   readonly name = 'openrouter';
@@ -34,6 +36,7 @@ export class OpenRouterProvider implements LlmProvider {
     private readonly model: string = OpenRouterProvider.DEFAULT_MODEL,
     private readonly siteUrl = 'https://sat.mathematicsgeek.com',
     private readonly appName: string = DEFAULT_BRAND.productName,
+    private readonly zeroRetention = false,
     private readonly timeoutMs = 45_000,
     private readonly baseUrl = 'https://openrouter.ai/api/v1',
   ) {}
@@ -53,7 +56,11 @@ export class OpenRouterProvider implements LlmProvider {
       ],
       ...(req.effort ? { reasoning: { effort: req.effort, exclude: true } } : {}),
       ...(req.json ? { response_format: { type: 'json_object' } } : {}),
-      provider: { data_collection: 'deny', zdr: true, allow_fallbacks: true },
+      provider: {
+        data_collection: 'deny',
+        ...(this.zeroRetention ? { zdr: true } : {}),
+        allow_fallbacks: true,
+      },
     };
     const data = (await fetchJson(
       `${this.baseUrl}/chat/completions`,

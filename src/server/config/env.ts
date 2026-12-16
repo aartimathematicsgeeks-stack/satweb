@@ -55,6 +55,11 @@ const schema = z.object({
   AI_MODEL: z.string().default(''),
   AI_TUTOR_DAILY_LIMIT: z.coerce.number().int().min(0).default(40),
   AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(100).max(4000).default(800),
+  /** OpenRouter: also require zero data retention (no-training is always required). */
+  AI_ZERO_RETENTION: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 
   ERROR_MONITORING_DSN: z.string().default(''),
 
