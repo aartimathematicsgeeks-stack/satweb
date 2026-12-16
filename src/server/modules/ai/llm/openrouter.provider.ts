@@ -25,6 +25,10 @@ const REASONING_HEADROOM_TOKENS = 2000;
  * retention (`zdr`). If no matching provider can serve the model, the request fails instead of
  * falling back, so students' messages never reach a provider that trains on them (Privacy
  * Policy, AI section).
+ *
+ * Backups: with `fallbackModels`, OpenRouter tries the models in order (`models`) and moves to
+ * the next one when a model is down, throttled or out of free quota, e.g. a free model first
+ * and its paid version as the backup. The same privacy rules apply to every model in the list.
  */
 export class OpenRouterProvider implements LlmProvider {
   readonly name = 'openrouter';
@@ -37,6 +41,7 @@ export class OpenRouterProvider implements LlmProvider {
     private readonly siteUrl = 'https://sat.mathematicsgeek.com',
     private readonly appName: string = DEFAULT_BRAND.productName,
     private readonly zeroRetention = false,
+    private readonly fallbackModels: string[] = [],
     private readonly timeoutMs = 45_000,
     private readonly baseUrl = 'https://openrouter.ai/api/v1',
   ) {}
@@ -45,8 +50,10 @@ export class OpenRouterProvider implements LlmProvider {
     const system = req.json
       ? `${req.system}\nReturn only valid JSON. Do not wrap it in code fences.`
       : req.system;
+    const backups = this.fallbackModels.filter((m) => m && m !== this.model);
     const body = {
-      model: this.model,
+      // OpenRouter uses `models` in order when given; `model` alone otherwise.
+      ...(backups.length ? { models: [this.model, ...backups] } : { model: this.model }),
       max_tokens: req.maxTokens + (req.effort ? REASONING_HEADROOM_TOKENS : 0),
       messages: [
         { role: 'system', content: system },

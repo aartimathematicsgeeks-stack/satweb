@@ -60,6 +60,20 @@ const schema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  /**
+   * OpenRouter: comma-separated backup models, tried in order when AI_MODEL is down, throttled
+   * or out of free quota (e.g. AI_MODEL=z-ai/glm-5.3:free, AI_FALLBACK_MODELS=z-ai/glm-5.3).
+   */
+  AI_FALLBACK_MODELS: z
+    .string()
+    .default('')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((m) => m.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string()).max(2, 'AI_FALLBACK_MODELS: at most 2 backup models')),
 
   ERROR_MONITORING_DSN: z.string().default(''),
 

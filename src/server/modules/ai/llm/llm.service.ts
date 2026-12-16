@@ -35,6 +35,7 @@ export class LlmService {
         config.env.PUBLIC_WEB_URL,
         config.brand.productName,
         config.env.AI_ZERO_RETENTION,
+        config.env.AI_FALLBACK_MODELS,
       );
     } else {
       this.provider = new OpenAIProvider(AI_API_KEY, AI_MODEL || OpenAIProvider.DEFAULT_MODEL);

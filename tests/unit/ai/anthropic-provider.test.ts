@@ -129,5 +129,17 @@ describe('OpenRouterProvider', () => {
       data_collection: 'deny',
       zdr: true,
     });
+    expect(body.model).toBe('anthropic/claude-haiku-5.5');
+    expect(body.models).toBeUndefined();
+
+    // Backups: the whole list goes as `models`, primary first, under the same privacy rules.
+    await new OpenRouterProvider('k', 'z-ai/glm-5.3:free', 'https://x.test', 'App', false, [
+      'z-ai/glm-5.3',
+      'z-ai/glm-5.3:free',
+    ]).complete({ system: 'sys', messages: [{ role: 'user', content: 'Hi' }], maxTokens: 100 });
+    const withBackup = JSON.parse(fetchMock.mock.calls[2]![1].body);
+    expect(withBackup.models).toEqual(['z-ai/glm-5.3:free', 'z-ai/glm-5.3']);
+    expect(withBackup.model).toBeUndefined();
+    expect(withBackup.provider).toMatchObject({ data_collection: 'deny' });
   });
 });
