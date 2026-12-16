@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { HeaderActions } from './header-actions';
 import type { SiteLink } from './nav-links';
 
-/** Disclosure menu for small screens. */
-export function MobileMenu({ links }: { links: SiteLink[] }) {
+/** Disclosure menu for small screens. `footer` shows under the links (e.g. the main-site pill). */
+export function MobileMenu({ links, footer }: { links: SiteLink[]; footer?: ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -46,6 +46,7 @@ export function MobileMenu({ links }: { links: SiteLink[] }) {
                 </li>
               ))}
             </ul>
+            {footer ? <div className="mt-3 px-3">{footer}</div> : null}
           </nav>
           <div className="mt-4 border-t border-border pt-4" onClick={() => setOpen(false)}>
             <HeaderActions stacked />

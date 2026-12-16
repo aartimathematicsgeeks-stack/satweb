@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BrandMark } from '@/components/shell/app-shell';
 import { HeaderActions } from './header-actions';
+import { MainSiteLink } from './main-site-link';
 import { MobileMenu } from './mobile-menu';
 import { PRIMARY_LINKS } from './nav-links';
 
@@ -15,16 +16,26 @@ export function SiteHeader() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="rounded-lg px-3 py-2 text-[15px] font-medium text-ink-secondary transition-colors hover:text-primary"
+                  className="rounded-lg px-3 py-2 text-[15px] font-medium whitespace-nowrap text-ink-secondary transition-colors hover:text-primary"
                 >
                   {l.label}
                 </Link>
               </li>
             ))}
+            <li className="ml-2">
+              <MainSiteLink className="hidden xl:inline-flex" />
+              <MainSiteLink variant="icon" className="inline-flex xl:hidden" />
+            </li>
           </ul>
         </nav>
         <HeaderActions className="hidden lg:flex" />
-        <MobileMenu links={PRIMARY_LINKS} />
+        <div className="flex items-center gap-2 lg:hidden">
+          <MainSiteLink variant="compact" className="hidden sm:inline-flex" />
+          <MobileMenu
+            links={PRIMARY_LINKS}
+            footer={<MainSiteLink className="inline-flex sm:hidden" />}
+          />
+        </div>
       </div>
     </header>
   );
