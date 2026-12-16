@@ -7,7 +7,12 @@ import {
 } from '@/server/modules/ai/domain/learner-profile';
 import { lessonExcerpt } from '@/server/modules/ai/domain/lesson-excerpt';
 import { buildTutorSystemPrompt, tutorSection } from '@/server/modules/ai/domain/prompts';
-import { GENERAL_EXAMPLE, TUTOR_EXAMPLES } from '@/server/modules/ai/domain/tutor-examples';
+import {
+  exampleFor,
+  GENERAL_EXAMPLE,
+  TEACH_FROM_START_EXAMPLE,
+  TUTOR_EXAMPLES,
+} from '@/server/modules/ai/domain/tutor-examples';
 import type { LessonSnapshot } from '@/server/modules/learn/domain/lesson-snapshot';
 import type { TutorSpec } from '@/server/modules/ai/domain/specs';
 import { sanitiseTutorReply } from '@/server/modules/ai/domain/tutor-text';
@@ -276,11 +281,46 @@ describe('lesson notes and style examples', () => {
     const all = [
       ...Object.values(TUTOR_EXAMPLES).flatMap((m) => Object.values(m)),
       GENERAL_EXAMPLE,
+      TEACH_FROM_START_EXAMPLE,
     ];
     for (const e of all) {
       expect(e.tutor.split(/\s+/).length).toBeLessThan(150);
       expect((e.tutor.match(/\$/g) ?? []).length % 2).toBe(0);
       expect((e.context.match(/\$/g) ?? []).length % 2).toBe(0);
     }
+  });
+});
+
+describe('teaching a topic from the start', () => {
+  const general: TutorSpec = {
+    mode: 'explain',
+    gradeLevel: 11,
+    subjectName: null,
+    topicTitle: null,
+    message: 'teach me trigonometry from basics',
+    question: null,
+  };
+
+  it('teaches one idea at a time, starting below the formulas', () => {
+    const prompt = buildTutorSystemPrompt(general);
+    expect(prompt).toContain('TEACHING A TOPIC');
+    expect(prompt).toContain('Each reply covers ONE small idea');
+    expect(prompt).toContain(TEACH_FROM_START_EXAMPLE.learner);
+    // A single question is already one small thing; no course rules there.
+    expect(
+      buildTutorSystemPrompt({
+        ...general,
+        question: { stem: 'x?', type: 'NUMERIC', options: [] },
+      }),
+    ).not.toContain('TEACHING A TOPIC');
+  });
+
+  it('picks the planning example for planning questions', () => {
+    expect(exampleFor('general', 'explain', 'My test is in 3 weeks, what should I focus on?')).toBe(
+      GENERAL_EXAMPLE,
+    );
+    expect(exampleFor('general', 'explain', 'teach me trigonometry')).toBe(
+      TEACH_FROM_START_EXAMPLE,
+    );
   });
 });

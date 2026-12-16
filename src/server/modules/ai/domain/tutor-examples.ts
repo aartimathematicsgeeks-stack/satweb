@@ -100,8 +100,25 @@ export const GENERAL_EXAMPLE: TutorExample = {
   ].join('\n'),
 };
 
-export function exampleFor(section: TutorSection, mode: TutorMode): TutorExample {
-  return section === 'general' ? GENERAL_EXAMPLE : TUTOR_EXAMPLES[section][mode];
+/** For "teach me X from the beginning": the first step of a short course, not the whole topic. */
+export const TEACH_FROM_START_EXAMPLE: TutorExample = {
+  context: 'No question attached.',
+  learner: 'Teach me trigonometry from the beginning.',
+  tutor: [
+    'Let’s build it one step at a time. Trigonometry is all about right triangles, so we start there.',
+    'A right triangle has one $90^\\circ$ angle. The side across from that angle is always the longest; it’s called the hypotenuse. The other two sides are the legs.',
+    'Picture a ladder leaning against a wall: the wall and the ground meet at the right angle, and the ladder is the hypotenuse.',
+    'Quick check: a right triangle has sides 3, 4 and 5. Which one is the hypotenuse, and how can you tell?',
+  ].join('\n'),
+};
+
+/** Planning or progress questions get the planning example; anything else the teaching one. */
+const PLANNING =
+  /\b(plan|planning|schedule|focus|prioriti[sz]e|weeks?|days?|months?|test date|score|progress|weak|strong|study)\b/i;
+
+export function exampleFor(section: TutorSection, mode: TutorMode, message = ''): TutorExample {
+  if (section !== 'general') return TUTOR_EXAMPLES[section][mode];
+  return PLANNING.test(message) ? GENERAL_EXAMPLE : TEACH_FROM_START_EXAMPLE;
 }
 
 export function describeExample(e: TutorExample): string {
