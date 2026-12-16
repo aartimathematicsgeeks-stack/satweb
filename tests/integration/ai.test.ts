@@ -309,6 +309,30 @@ describe('AI module (mock provider)', () => {
           nextReviewAt: new Date(),
         },
       });
+      await t.prisma.lesson.create({
+        data: {
+          chapterId: s.a.chapter.id,
+          topicId: s.a.topic.id,
+          title: 'Adding whole numbers',
+          status: 'PUBLISHED',
+          publishedAt: new Date(),
+          publishedSnapshot: {
+            title: 'Adding whole numbers',
+            summary: null,
+            objectives: ['Add in columns'],
+            estimatedMinutes: 10,
+            sections: [
+              {
+                id: randomUUID(),
+                kind: 'CONCEPT',
+                title: 'Column addition',
+                order: 0,
+                blocks: [{ type: 'paragraph', text: 'Line up the ones, then carry.' }],
+              },
+            ],
+          },
+        },
+      });
       const spy = vi.spyOn(t.c.llm, 'complete');
       try {
         await t
@@ -329,6 +353,9 @@ describe('AI module (mock provider)', () => {
           'This exact question: missed 2 times (a repeat miss); likely reason: Calculation slip',
         );
         expect(system).toContain('GROUNDING:');
+        expect(system).toContain('STYLE EXAMPLE');
+        expect(system).toContain('LESSON NOTES:\nLesson: Adding whole numbers');
+        expect(system).toContain('Line up the ones, then carry.');
         const student = await t.prisma.studentProfile.findUniqueOrThrow({
           where: { id: s.student.id },
         });

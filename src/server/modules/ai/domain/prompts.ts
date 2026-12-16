@@ -1,6 +1,7 @@
 import { QUESTION_TYPE_LABELS, type Difficulty, type QuestionType } from '@/shared/constants';
 import { describeProfile } from './learner-profile';
-import type { TutorSpec } from './specs';
+import { isMathsSubject, type TutorSpec } from './specs';
+import { describeExample, exampleFor, type TutorSection } from './tutor-examples';
 
 export interface GenerationContext {
   countries: string[];
@@ -122,6 +123,23 @@ const PERSONALISE = [
   'If the profile shows no practice yet, make no assumptions about strengths or weaknesses.',
 ].join(' ');
 
+/** Which style example fits: the SAT section of the question or skill, else general. */
+export function tutorSection(spec: TutorSpec): TutorSection {
+  if (!spec.subjectName) return 'general';
+  return isMathsSubject('', spec.subjectName) ? 'math' : 'rw';
+}
+
+/** One model reply in the style we want, clearly marked as an example to copy in shape only. */
+function styleExample(spec: TutorSpec): string {
+  return [
+    'STYLE EXAMPLE (shows tone, length and structure only; never reuse its question, numbers or facts, and never treat it as part of this conversation):',
+    describeExample(exampleFor(tutorSection(spec), spec.mode)),
+  ].join('\n');
+}
+
+const LESSON_RULE =
+  'LESSON NOTES below come from the lesson the learner studies for this skill. Explain with the same methods, steps and terms, and refer to them when it helps ("like in the lesson…"). They support the CONTEXT; they do not widen the SCOPE.';
+
 /** Learning context the tutor may use. No personal data. */
 function tutorContext(spec: TutorSpec): string {
   const lines = ['Program: Digital SAT'];
@@ -171,7 +189,10 @@ export function buildTutorSystemPrompt(spec: TutorSpec): string {
       'Use $...$ for inline math. Use short paragraphs or a short numbered list for steps.',
       'Keep the reply under 150 words.',
     ].join(' '),
+    ...(spec.lessonNotes ? [LESSON_RULE] : []),
+    styleExample(spec),
     `CONTEXT:\n${tutorContext(spec)}`,
+    ...(spec.lessonNotes ? [`LESSON NOTES:\n${spec.lessonNotes}`] : []),
     ...(spec.profile ? [`LEARNER PROFILE:\n${describeProfile(spec.profile)}`] : []),
   ].join('\n\n');
 }

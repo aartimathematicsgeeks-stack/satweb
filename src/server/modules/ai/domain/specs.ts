@@ -42,6 +42,8 @@ export interface TutorSpec {
   question: TutorQuestionContext | null;
   /** The learner's practice profile (aggregates only, no personal data). */
   profile?: LearnerProfile | null;
+  /** Teaching text from the skill's published lesson, so explanations match the lessons. */
+  lessonNotes?: string | null;
 }
 
 export function gradeBand(_level: number): 'early' | 'middle' | 'senior' {

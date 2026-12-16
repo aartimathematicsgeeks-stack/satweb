@@ -15,7 +15,10 @@ import {
   isOffTopicReply,
   offTopicRedirect,
 } from './domain/prompts';
+import { SERVABLE_LESSON } from '../analytics/student-scope.service';
+import { readSnapshot } from '../learn/domain/lesson-snapshot';
 import { assembleProfile, type LearnerProfile } from './domain/learner-profile';
+import { lessonExcerpt } from './domain/lesson-excerpt';
 import type { TutorQuestionContext, TutorSpec } from './domain/specs';
 import { MISTAKE_COPY, type QuestionTrap } from '@/shared/mistakes';
 import { revealsAnswer, sanitiseTutorReply, SAFE_HINT_NUDGE } from './domain/tutor-text';
@@ -155,12 +158,10 @@ export class AiTutorService {
     }
 
     const context = await this.buildContext(studentId, input);
-    const profile = await this.learnerProfile(
-      studentId,
-      student,
-      context.topicId,
-      input.questionId,
-    );
+    const [profile, lessonNotes] = await Promise.all([
+      this.learnerProfile(studentId, student, context.topicId, input.questionId),
+      this.lessonNotes(context.topicId),
+    ]);
     const spec: TutorSpec = {
       mode: input.mode,
       gradeLevel: student.grade.level,
@@ -169,6 +170,7 @@ export class AiTutorService {
       message: input.message,
       question: context.question,
       profile,
+      lessonNotes,
     };
 
     const messages: LlmMessage[] = input.history
@@ -453,6 +455,18 @@ export class AiTutorService {
           }
         : null,
     });
+  }
+
+  /** Teaching text of the skill's first servable lesson, or null when it has none. */
+  private async lessonNotes(topicId: string | null): Promise<string | null> {
+    if (!topicId) return null;
+    const lesson = await this.prisma.lesson.findFirst({
+      where: { ...SERVABLE_LESSON, topicId },
+      orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
+      select: { publishedSnapshot: true },
+    });
+    const snap = lesson ? readSnapshot(lesson.publishedSnapshot) : null;
+    return snap ? lessonExcerpt(snap) : null;
   }
 
   /** Metadata only — never the prompt, the child's message or the reply. */

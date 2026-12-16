@@ -5,7 +5,10 @@ import {
   describeProfile,
   type SkillRow,
 } from '@/server/modules/ai/domain/learner-profile';
-import { buildTutorSystemPrompt } from '@/server/modules/ai/domain/prompts';
+import { lessonExcerpt } from '@/server/modules/ai/domain/lesson-excerpt';
+import { buildTutorSystemPrompt, tutorSection } from '@/server/modules/ai/domain/prompts';
+import { GENERAL_EXAMPLE, TUTOR_EXAMPLES } from '@/server/modules/ai/domain/tutor-examples';
+import type { LessonSnapshot } from '@/server/modules/learn/domain/lesson-snapshot';
 import type { TutorSpec } from '@/server/modules/ai/domain/specs';
 import { sanitiseTutorReply } from '@/server/modules/ai/domain/tutor-text';
 
@@ -177,5 +180,107 @@ describe('sanitiseTutorReply', () => {
       'If $x < 3$ and $y > 1$, then…',
     );
     expect(sanitiseTutorReply('Try <b>this</b> <a href="x">step</a>')).toBe('Try this step');
+  });
+});
+
+describe('lesson notes and style examples', () => {
+  const snap: LessonSnapshot = {
+    title: 'Transitions',
+    summary: 'Pick the word that matches how two ideas connect.',
+    objectives: ['Name the relationship', 'Match the transition'],
+    estimatedMinutes: 10,
+    sections: [
+      {
+        id: '1',
+        kind: 'INTRODUCTION',
+        title: 'Hook',
+        order: 0,
+        blocks: [{ type: 'paragraph', text: 'Fun intro' }],
+      },
+      {
+        id: '2',
+        kind: 'CONCEPT',
+        title: 'Relationships',
+        order: 1,
+        blocks: [
+          { type: 'paragraph', text: 'Contrast words: however, yet.' },
+          { type: 'callout', variant: 'fun-fact', text: 'Trivia' },
+          { type: 'callout', variant: 'warning', text: 'Do not read the choices first.' },
+          { type: 'list', ordered: true, items: ['Say the link', 'Pick the word'] },
+        ],
+      },
+      {
+        id: '3',
+        kind: 'WORKED_EXAMPLE',
+        title: 'Example',
+        order: 2,
+        blocks: [
+          {
+            type: 'example',
+            title: 'E',
+            problem: 'It rained. ___ we stayed in.',
+            steps: ['Cause then result'],
+            answer: 'Therefore',
+          },
+        ],
+      },
+      {
+        id: '4',
+        kind: 'KNOWLEDGE_CHECK',
+        title: 'Check',
+        order: 3,
+        blocks: [{ type: 'paragraph', text: 'Quiz time' }],
+      },
+    ],
+  };
+
+  it('keeps the teaching sections and drops intros, checks and fun facts', () => {
+    const text = lessonExcerpt(snap)!;
+    expect(text).toContain('Lesson: Transitions');
+    expect(text).toContain('Objectives: Name the relationship; Match the transition');
+    expect(text).toContain('Watch out: Do not read the choices first.');
+    expect(text).toContain('1. Say the link');
+    expect(text).toContain(
+      'Example: It rained. ___ we stayed in.\nStep 1: Cause then result\nAnswer: Therefore',
+    );
+    expect(text).not.toMatch(/Fun intro|Trivia|Quiz time/);
+    const short = lessonExcerpt(snap, 120)!;
+    expect(short.length).toBeLessThanOrEqual(122);
+    expect(short.endsWith('…')).toBe(true);
+    expect(lessonExcerpt({ ...snap, summary: null, objectives: [], sections: [] })).toBeNull();
+  });
+
+  it('adds one matching style example and the lesson notes to the prompt', () => {
+    const base: TutorSpec = {
+      mode: 'why_wrong',
+      gradeLevel: 11,
+      subjectName: 'Reading and Writing',
+      topicTitle: 'Transitions',
+      message: 'why?',
+      question: null,
+    };
+    expect(tutorSection(base)).toBe('rw');
+    expect(tutorSection({ ...base, subjectName: 'Math' })).toBe('math');
+    expect(tutorSection({ ...base, subjectName: null })).toBe('general');
+
+    const prompt = buildTutorSystemPrompt({ ...base, lessonNotes: 'Lesson: Transitions' });
+    expect(prompt).toContain('STYLE EXAMPLE');
+    expect(prompt).toContain(TUTOR_EXAMPLES.rw.why_wrong.learner);
+    expect(prompt).not.toContain(TUTOR_EXAMPLES.math.why_wrong.learner);
+    expect(prompt).toContain('LESSON NOTES:\nLesson: Transitions');
+    expect(prompt.indexOf('LESSON NOTES:')).toBeGreaterThan(prompt.indexOf('CONTEXT:'));
+    expect(buildTutorSystemPrompt(base)).not.toContain('LESSON NOTES');
+  });
+
+  it('keeps every example reply short and its maths well formed', () => {
+    const all = [
+      ...Object.values(TUTOR_EXAMPLES).flatMap((m) => Object.values(m)),
+      GENERAL_EXAMPLE,
+    ];
+    for (const e of all) {
+      expect(e.tutor.split(/\s+/).length).toBeLessThan(150);
+      expect((e.tutor.match(/\$/g) ?? []).length % 2).toBe(0);
+      expect((e.context.match(/\$/g) ?? []).length % 2).toBe(0);
+    }
   });
 });
